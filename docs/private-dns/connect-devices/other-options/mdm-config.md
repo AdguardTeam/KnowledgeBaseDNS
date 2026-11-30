@@ -38,8 +38,8 @@ The app is compatible with any EMM systems that support the AppConfig.org standa
 | **App lock** (`lock_type`) | Choice | No | `block`, `pin`, `passcode`, `unlock` | Controls the MDM App lock that prevents the device user from accessing the app or disabling DNS filtering. `block` applies a full lock with no way to enter a code. `pin` and `passcode` apply a code-protected lock and require `lock_code`. `unlock` removes the MDM lock. | Applies the specified lock command. | Applies the specified lock command. Missing or invalid values do not change the current lock state. `unlock` is the only value that removes an MDM lock. | No lock is applied unless one was previously configured. If the app is already locked, omitting this parameter or removing the entire configuration does not remove the lock. |
 | **App lock code** (`lock_code`) | String | Yes (when `lock_type` is `pin` or `passcode`) | A code set by the administrator: at least 4 characters; `pin` — digits only; `passcode` — Latin letters and digits. | Specifies the code required to unlock the app when `lock_type` is set to `pin` or `passcode`. | Applies the specified unlock code. | Applies the specified unlock code when `lock_type` is set to `pin` or `passcode`. | If `lock_type` is `pin` or `passcode` and `lock_code` is not specified, the app falls back to `block`: the app stays fully locked with no way to enter a code. |
 | **Install type** (`installation_type`) | Choice | No | single_touch | Defines the installation flow for the app. When set to `single_touch`, the app automatically performs device setup without user interaction, skipping the onboarding flow entirely — user only needs to launch the app. | App enters managed mode; if `single_touch` is specified along with a valid `setup_id` (in case of device setup ID) or with a valid `setup_id` and `device_name` (in case of server setup ID), the app immediately enters the automated install flow; a loading screen is displayed while the app performs setup and connection; on success, EULA is automatically accepted, onboarding is marked as passed, and the user is taken to the main screen; otherwise, the app falls back the onboarding screen or to the lock screen (if `lock_type` is set). | No effect after initial installation is complete. | Standard manual onboarding flow is used. |
-| **EULA accepted** (`eula_accepted`) | Boolean | No | true, false. | Automatically accepts End User License Agreement on behalf of the user, skipping EULA consent screen during the app's onboarding. | App enters managed mode; if `true`, the EULA is marked as accepted and the EULA screen is skipped during onboarding and user proceeds directly to the setup screen; this setting is applied once on each app start. | Nothing happens. | The user must accept the EULA manually during onboarding. |
-| **Stats enabled** (`stats_enabled`) | Boolean | No | true, false. | Controls whether crash reporting and app usage statistics are enabled, allowing administrators to remotely manage the telemetry preference. | App enters managed mode; if specified, the crash reporting preference is set to the provided value, overwriting any previous user choice; only applied when `installation_type` is set **or** `eula_accepted` is `true`; the setting is applied once on each app start. | Enables the setting when value is changed to `true`; disables the setting when value is changed to `false`. | User's existing preference is preserved; user can change the setting manually. |
+| **EULA accepted** (`eula_accepted`) | Boolean | No | true, false. | Automatically accepts End User License Agreement on behalf of the user, skipping EULA consent screen during the app’s onboarding. | App enters managed mode; if `true`, the EULA is marked as accepted and the EULA screen is skipped during onboarding and user proceeds directly to the setup screen; this setting is applied once on each app start. | Nothing happens. | The user must accept the EULA manually during onboarding. |
+| **Stats enabled** (`stats_enabled`) | Boolean | No | true, false. | Controls whether crash reporting and app usage statistics are enabled, allowing administrators to remotely manage the telemetry preference. | App enters managed mode; if specified, the crash reporting preference is set to the provided value, overwriting any previous user choice; only applied when `installation_type` is set **or** `eula_accepted` is `true`; the setting is applied once on each app start. | Enables the setting when value is changed to `true`; disables the setting when value is changed to `false`. | User’s existing preference is preserved; user can change the setting manually. |
 
 :::info
 
@@ -49,11 +49,11 @@ The parameter `installation_type` has higher priority than `eula_accepted`. If b
 
 ## App lock
 
-The `lock_type` parameter controls **App lock**, which prevents the device user from disabling DNS filtering or changing the app's settings.
+The `lock_type` parameter controls *App lock*, which prevents the device user from disabling DNS filtering or changing the app’s settings.
 
 :::note
 
-Fail-safe App lock behavior is available in AdGuard DNS app v 1.4 and later. In earlier versions, removing `lock_type` or the entire configuration unlocked the app. Starting with v1.4, removing the parameter no longer unlocks the app: a locked device stays locked.
+Fail-safe App lock behavior is available in AdGuard DNS app v1.4 and later. In earlier versions, removing `lock_type` or the entire configuration unlocked the app. Starting with v1.4, removing the parameter no longer unlocks the app: a locked device stays locked.
 
 :::
 
@@ -75,11 +75,11 @@ Fail-safe App lock behavior is available in AdGuard DNS app v 1.4 and later. In 
 
 For MDM-managed devices, assign a configuration with `lock_type` set to `unlock`. In mobiconnect, for example, this is done in the managed configuration settings of the app.
 
-For devices no longer managed by MDM, reinstall the app to remove the lock. A fully locked screen with no option to enter a code will appear.
+For devices no longer managed by MDM, reinstall the app to remove the lock.
 
 :::caution[Recommendation for admins]
 
-Before removing a device from MDM management (for example, when reassigning a device or ending an employee's contract), assign a configuration with `lock_type` set to `unlock`. Otherwise the device stays locked after the configuration is removed, and the user will not be able to access the app.
+Before removing a device from MDM management (for example, when reassigning a device or ending an employee’s contract), assign a configuration with `lock_type` set to `unlock`. Otherwise the device stays locked after the configuration is removed, and the user will not be able to access the app.
 
 :::
 
