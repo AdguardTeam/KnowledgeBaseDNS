@@ -76,7 +76,7 @@ Your customers won’t be able to use the domain between the moment you delete i
 
 :::
 
-## 制限事項
+## Limitations
 
 An _Account IP_ changes the address your domain resolves to. A few things it doesn’t cover:
 

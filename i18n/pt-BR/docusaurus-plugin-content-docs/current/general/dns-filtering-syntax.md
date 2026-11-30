@@ -131,6 +131,8 @@ Você pode alterar o comportamento de uma regra adicionando modificadores. Os mo
 
 If a rule contains a modifier not listed in this document, the whole rule **must be ignored**. This way we avoid false-positives when people are trying to use unmodified browser ad blockers’ filter lists like EasyList or EasyPrivacy.
 
+This rule applies to the filtering engine. Some compilers can remove unsupported modifiers before the engine receives the list. Removing a modifier can widen a rule’s scope, so do this only when the wider scope is acceptable.
+
 :::
 
 #### `client` {#client-modifier}
@@ -497,15 +499,15 @@ The list of allowed tags:
 
 :::note
 
-O modificador `respgeo` só pode ser usado no AdGuard DNS.
+The `respgeo` modifier can only be used in AdGuard DNS.
 
 :::
 
-O modificador `respgeo` permite aplicar regras com base no país ou no ASN do endereço IP retornado na resposta DNS. Ele verifica o endereço IP de **destino** — o endereço IP para o qual o domínio resolve. Ele **não** verifica o endereço IP, o país ou o ASN do usuário, dispositivo ou cliente DNS.
+The `respgeo` modifier allows you to apply rules based on the country or ASN of the IP address returned in the DNS response. It checks the **destination** IP address — the IP address the domain resolves to. It does **not** check the IP address, country, or ASN of the user, device, or DNS client.
 
 ##### Bloqueio por país de resposta
 
-O valor do modificador deve ser um código de país de duas letras no formato ISO 3166-1 alpha-2. Você também pode usar `--` para corresponder a respostas em que o país não pôde ser determinado.
+The value of the modifier must be a two-letter country code in ISO 3166-1 alpha-2 format. You can also use `--` to match responses where the country could not be determined.
 
 **Exemplos:**
 
@@ -525,29 +527,29 @@ O valor do modificador deve ser um código de país de duas letras no formato IS
 
   `@@||whitehouse.gov^$respgeo=US` **não** permitirá `whitehouse.gov`, porque a primeira regra bloqueia a consulta ao inspecionar os dados da requisição, enquanto a segunda tenta permiti-la ao inspecionar a resposta.
 
-Você pode usar `~` para inverter a condição:
+You can use `~` to invert the condition:
 
 - `||*^$respgeo=~DE`: bloqueia domínios se o endereço IP na resposta DNS **não** estiver associado à Alemanha.
 
-**Limitações**
+**Limitations**
 
-O modificador `respgeo` usa um único endereço IP e país calculados de acordo com a lógica atual do *Log de consultas*. Se um domínio for resolvido para vários endereços IP ou países, o AdGuard DNS não analisa todos os endereços IP retornados.
+The `respgeo` modifier uses a single calculated IP address and country according to the current *Query log* logic. If a domain resolves to multiple IP addresses or countries, AdGuard DNS does not analyze all returned IP addresses.
 
-Como muitos domínios usam CDNs, balanceamento de carga ou infraestrutura distribuída geograficamente, o país detectado pode mudar ao longo do tempo.
+Because many domains use CDNs, load balancing, or geographically distributed infrastructure, the detected country may change over time.
 
-Se o país não puder ser determinado, a condição GeoIP não corresponderá. Use `respgeo=--` para corresponder a respostas com um país desconhecido.
+If the country cannot be determined, the GeoIP condition will not match. Use `respgeo=--` to match responses with an unknown country.
 
-Regras com o modificador `respgeo` são exibidas no *Registro de consultas* como regras regulares.
+Rules with the `respgeo` modifier are displayed in the *Query log* as regular rules.
 
 ##### Bloqueio por ASN
 
-O modificador `respgeo` também pode ser usado para aplicar regras com base no ASN do endereço IP retornado na resposta DNS.
+The `respgeo` modifier can also be used to apply rules based on the ASN of the IP address returned in the DNS response.
 
-ASN significa **Número de Sistema Autônomo**. Ele identifica um sistema autônomo — uma rede operada por um ISP, provedor de hospedagem, provedor de nuvem, empresa ou outra organização.
+ASN stands for **Autonomous System Number**. It identifies an autonomous system — a network operated by an ISP, hosting provider, cloud provider, company, or other organization.
 
-Este modificador verifica o **ASN de destino** — o ASN associado ao endereço IP para o qual o domínio resolve. Isso **não** verifica o ASN do usuário, do dispositivo ou do cliente DNS.
+This modifier checks the **destination ASN** — the ASN associated with the IP address the domain resolves to. It does **not** check the ASN of the user, device, or DNS client.
 
-O valor do modificador deve ser um ASN no formato `AS<número>`, por exemplo `AS15169`.
+The value of the modifier must be an ASN in the `AS<number>` format, for example `AS15169`.
 
 **Exemplos:**
 
@@ -566,21 +568,21 @@ O valor do modificador deve ser um ASN no formato `AS<número>`, por exemplo `AS
 
   `@@||google.com^$respgeo=AS15169` **não** permitirá `google.com`, porque a primeira regra bloqueia a consulta ao inspecionar os dados da solicitação, enquanto a segunda tenta permiti-la ao inspecionar a resposta.
 
-Você pode usar `~` para inverter a condição:
+You can use `~` to invert the condition:
 
 - `||*^$respgeo=~AS15169`: bloqueia domínios se o endereço IP na resposta DNS **não** pertencer ao ASN AS15169.
 
-**Limitações**
+**Limitations**
 
-O modificador `respgeo` usa um único endereço IP e ASN calculados de acordo com a lógica atual do *Registro de consultas*. Se um domínio for resolvido para vários endereços IP ou ASNs, o AdGuard DNS não analisa todos os ASNs retornados.
+The `respgeo` modifier uses a single calculated IP address and ASN according to the current *Query log* logic. If a domain resolves to multiple IP addresses or ASNs, AdGuard DNS does not analyze all returned ASNs.
 
-Grandes ASNs de CDN, nuvem ou hospedagem podem conter muitos sites não relacionados. Bloquear um ASN pode, portanto, afetar mais domínios do que o esperado.
+Large CDN, cloud, or hosting ASNs may contain many unrelated websites. Blocking an ASN may therefore affect more domains than expected.
 
-Se o ASN não puder ser determinado, a condição de ASN não corresponderá. Use `respgeo=AS--` para corresponder respostas com um ASN desconhecido.
+If the ASN cannot be determined, the ASN condition will not match. Use `respgeo=AS--` to match responses with an unknown ASN.
 
-O ASN nem sempre corresponde a uma empresa, produto ou serviço específico. Ele apenas identifica a rede associada ao endereço IP resolvido.
+ASN does not always correspond to a specific company, product, or service. It only identifies the network associated with the resolved IP address.
 
-Regras com o modificador `respgeo` são exibidas no *Registro de consultas* como regras regulares.
+Rules with the `respgeo` modifier are displayed in the *Query log* as regular rules.
 
 ## `/etc/hosts`-style syntax {#etc-hosts-syntax}
 
@@ -632,6 +634,8 @@ What it’s capable of:
 
 3. Limpe a lista resultante: remova a duplicação, remova regras inválidas e compacte a lista.
 
+Unsupported modifiers are normally ignored by the filtering engine. The compiler can remove them with the opt-in `RemoveModifiers` transformation. This can widen a rule to the whole domain, so review the [transformation documentation][] before you enable it.
+
 <!-- local links -->
 
 
@@ -649,3 +653,4 @@ What it’s capable of:
 [regexp]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
 [rfc1035]: https://tools.ietf.org/html/rfc1035#section-3.5
 [traditional Adblock-style syntax]: https://adguard.com/kb/general/ad-filtering/create-own-filters/
+[transformation documentation]: https://github.com/AdguardTeam/HostlistCompiler#remove-modifiers

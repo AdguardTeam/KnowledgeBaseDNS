@@ -131,17 +131,19 @@ Puoi modificare il comportamento di una regola aggiungendo i modificatori. I mod
 
 Se una regola contiene un modificatore non elencato in questo documento, l'intera regola **dev'essere ignorata**. Così, evitiamo i falsi positivi quando le persone provano a usare liste filtri dei blocca-inserzioni del browser non modificate, come EasyList o EasyPrivacy.
 
+This rule applies to the filtering engine. Some compilers can remove unsupported modifiers before the engine receives the list. Removing a modifier can widen a rule’s scope, so do this only when the wider scope is acceptable.
+
 :::
 
 #### `client` {#client-modifier}
 
 :::note
 
-Il modificatore `client` può essere utilizzato solo in AdGuard Home e AdGuard DNS.
+The `client` modifier can only be used in AdGuard Home and AdGuard DNS.
 
 :::
 
-Il modificatore `client` consente di specificare i client a cui è applicata questa regola. Esistono due metodi principali per identificare un client:
+The `client` modifier allows specifying clients this rule is applied to. There are two main ways to identify a client:
 
 - Secondo il suo indirizzo IP o secondo il prefisso CIDR. Questo metodo funziona per tutti i tipi di client.
 
@@ -153,23 +155,23 @@ Il modificatore `client` consente di specificare i client a cui è applicata que
 
   :::
 
-La sintassi è:
+The syntax is:
 
 ```none
 $client=value1|value2|...
 ```
 
-Inoltre, puoi escludere i client aggiungendo un carattere `~` prima del valore. In questo caso, la regola non è da applicarsi alle richieste DNS del client.
+You can also exclude clients by adding a `~` character before the value. In this case, the rule is not be applied to this client’s DNS requests.
 
 ```none
 $client=~value1
 ```
 
-Solitamente, i nomi del client contengono spazi o altri caratteri speciali, per cui dovresti racchiudere il nome tra virgolette. Sono supportate sia le virgolette singole che doppie, in ASCII. Utilizza la barra rovesciata (`\`) per evadere le virgolette (`"` e `'`), le virgole (`,`) e le barre verticali (`|`).
+Client names usually contain spaces or other special characters, which is why you should enclose the name in quotes. Both single and double ASCII quotes are supported. Use the backslash (`\`) to escape quotes (`"` and `'`), commas (`,`), and pipes (`|`).
 
 :::note
 
-Quando escludi un client, **devi** posizionare `~` all'esterno delle virgolette.
+When excluding a client, you **must** place `~` outside the quotes.
 
 :::
 
@@ -187,15 +189,15 @@ Quando escludi un client, **devi** posizionare `~` all'esterno delle virgolette.
 
 #### `denyallow` {#denyallow-modifier}
 
-Puoi utilizzare il modificatore `denyallow` per escludere i domini dalla regola di blocco. Per aggiungere più domini a una regola, utilizza il carattere `|` come un separatore.
+You can use the `denyallow` modifier to exclude domains from the blocking rule. To add multiple domains to one rule, use the `|` character as a separator.
 
-La sintassi è:
+The syntax is:
 
 ```none
 $denyallow=domain1|domain2|...
 ```
 
-Questo modificatore consente di evitare la creazione di regole d'eccezione non necessarie quando la regola di blocco copre troppi domini. Potresti voler bloccare tutto tranne un paio di domini TLS. Puoi utilizzare l'approccio standard, ovvero regole come questa:
+This modifier allows avoiding creating unnecessary exception rules when our blocking rule covers too many domains. You may want to block everything except for a couple of TLD domains. You could use the standard approach, i.e. rules like this:
 
 ```none
 ! Blocca tutto.
@@ -206,7 +208,7 @@ Questo modificatore consente di evitare la creazione di regole d'eccezione non n
 @@||net^
 ```
 
-Il problema con questo approccio è che, così, sbloccherai anche i domini di tracciamento situati su quei TLD (ad esempio, `google-analytics.com`). Ecco come risolvere questo con `denyallow`:
+The problem with this approach is that this way you will also unblock tracking domains that are located on those TLDs (i.e. `google-analytics.com`). Here’s how to solve this with `denyallow`:
 
 ```none
 *$denyallow=com|net
@@ -222,24 +224,24 @@ Il problema con questo approccio è che, così, sbloccherai anche i domini di tr
 
 #### `dnstype` {#dnstype-modifier}
 
-Il modificatore `dnstype` consente di specificare il tipo di richiesta o risposta DNS su cui sarà innescata questa regola.
+The `dnstype` modifier allows specifying DNS request or response type on which this rule will be triggered.
 
-La sintassi è:
+The syntax is:
 
 ```none
 $dnstype=value1|value2|...
 $dnstype=~value1|~value2|~...
 ```
 
-I nomi dei tipi non fanno distinzione tra maiuscole e minuscole, ma sono convalidati rispetto a una serie di tipi di registri di risorse DNS reali (RR).
+The names of the types are case-insensitive, but are validated against a set of actual DNS resource record (RR) types.
 
-Non combinare le regole d'esclusione con quelle d'inclusione. Questo:
+Do not combine exclusion rules with inclusion ones. This:
 
 ```none
 $dnstype=~value1|value2
 ```
 
-equivale a questo:
+is equivalent to this:
 
 ```none
 $dnstype=value2
@@ -253,7 +255,7 @@ $dnstype=value2
 
 :::note
 
-Prima della versione **v0.108.0**, AdGuard Home usava il tipo di richiesta per filtrare i registri delle risposte, invece che il tipo degli stessi registri di risposte.  Ciò causava problemi, poiché ciò significava che non era possibile scrivere regole che consentissero certi registri `CNAME` nelle risposte, nelle richieste `A` e `AAAA`. Nella **v0.108.0**, tale comportamento è stato modificato, cosicché ora:
+Before version **v0.108.0,** AdGuard Home would use the type of the request to filter the response records, as opposed to the type of the response record itself.  That caused issues, since that meant that you could not write rules that would allow certain `CNAME` records in responses in `A` and `AAAA` requests. In **v0.108.0** that behaviour was changed, so now this:
 
 :::
 
@@ -261,7 +263,7 @@ Prima della versione **v0.108.0**, AdGuard Home usava il tipo di richiesta per f
 ||canon.example.com^$dnstype=~CNAME
 ```
 
-ti consente di evitare il filtraggio della seguente risposta:
+allows you to avoid filtering of the following response:
 
 ```none
 ANSWERS:
@@ -275,17 +277,17 @@ ANSWERS:
 
 #### `dnsrewrite` {#dnsrewrite-modifier}
 
-Il modificatore della risposta `dnsrewrite` consente la sostituzione dei contenuti della risposta alla richiesta DNS per gli host corrispondenti. Nota che questo modificatore in AdGuard Home, funziona in tutte le regole, mentre in AdGuard DNS privato soltanto in quelle personalizzate.
+The `dnsrewrite` response modifier allows replacing the content of the response to the DNS request for the matching hosts. Note that this modifier in AdGuard Home works in all rules, but in Private AdGuard DNS — only in custom ones.
 
 :::note
 
-Le regole con il modificatore di risposta `dnsrewrite` hanno una priorità maggiore rispetto alle altre regole in AdGuard Home e AdGuard DNS.
+Rules with the `dnsrewrite` response modifier have higher priority than other rules in AdGuard Home and AdGuard DNS.
 
 :::
 
-Le risposte a tutte le richieste per un host che corrisponde a una regola `dnsrewrite` verranno sostituite. La sezione delle risposte della risposta sostitutiva conterrà solo i record di risorse (RR) che corrispondono al tipo di query della richiesta e, possibilmente, i record di risorse CNAME. Si noti che questo significa che le risposte a alcune richieste potrebbero diventare vuote (`NODATA`) se l'host corrisponde a una regola `dnsrewrite`.
+Responses to all requests for a host matching a `dnsrewrite` rule will be replaced. The answer section of the replacement response will only contain RRs that match the request’s query type and, possibly, CNAME RRs. Note that this means that responses to some requests may become empty (`NODATA`) if the host matches a `dnsrewrite` rule.
 
-La sintassi abbreviata è:
+The shorthand syntax is:
 
 ```none
 $dnsrewrite=1.2.3.4
@@ -294,9 +296,9 @@ $dnsrewrite=example.net
 $dnsrewrite=REFUSED
 ```
 
-Le parole chiave DEVONO essere in maiuscole (es. `NOERROR`). La riscrittura delle parole chiave ha la precedenza sulle altre e risulterà in una risposta vuota con un codice di risposta appropriato.
+The keywords MUST be in all caps (e.g. `NOERROR`). Keyword rewrites take precedence over the other and will result in an empty response with an appropriate response code.
 
-La sintassi completa è nella forma `RCODE;RRTYPE;VALUE`:
+The full syntax is of the form `RCODE;RRTYPE;VALUE`:
 
 ```none
 $dnsrewrite=NOERROR;A;1.2.3.4
@@ -305,9 +307,9 @@ $dnsrewrite=NOERROR;CNAME;example.net
 $dnsrewrite=REFUSED;;
 ```
 
-Il modificatore `$dnsrewrite` con il codice di risposta `NOERROR` potrebbe anche avere i campi vuoti `RRTYPE` e `VALUE`.
+The `$dnsrewrite` modifier with the `NOERROR` response code may also has empty `RRTYPE` and `VALUE` fields.
 
-Il campo `CNAME` è speciale perché AdGuard Home risolverà lo host e ne aggiungerà le informazioni alla risposta. Cioè, se `example.net` ha un IP `1.2.3.4` e l'utente ha questo nelle proprie regole del filtro:
+The `CNAME` one is special because AdGuard Home will resolve the host and add its info to the response. That is, if `example.net` has IP `1.2.3.4`, and the user has this in their filter rules:
 
 ```none
 ||example.com^$dnsrewrite=example.net
@@ -315,7 +317,7 @@ Il campo `CNAME` è speciale perché AdGuard Home risolverà lo host e ne aggiun
 ||example.com^$dnsrewrite=NOERROR;CNAME;example.net
 ```
 
-allora la risposta somiglierà a questa:
+then the response will be something like:
 
 ```sh
 nslookup example.com my.adguard.local
@@ -331,16 +333,16 @@ Name: example.net
 Address: 1.2.3.4
 ```
 
-Poi, `CNAME` viene riscritto. Dopodiché, tutti gli altri valori delle registrazioni sono sommati come una risposta, cosicché:
+Next, the `CNAME` rewrite. After that, all other records’ values are summed as one response, so this:
 
 ```none
 ||example.com^$dnsrewrite=NOERROR;A;1.2.3.4
 ||example.com^$dnsrewrite=NOERROR;A;1.2.3.5
 ```
 
-risulterà in una risposta con due registri `A`.
+will result in a response with two `A` records.
 
-Tipi RR supportati al momento con esempi:
+Currently supported RR types with examples:
 
 - `||4.3.2.1.in-addr.arpa^$dnsrewrite=NOERROR;PTR;example.net.` aggiunge un registro `PTR` per il DNS inverso. Le richieste al DNS inverso per `1.2.3.4` al server DNS risulteranno in `example.net`.
 
@@ -379,7 +381,7 @@ Tipi RR supportati al momento con esempi:
 
 - `$dnstype=AAAA,denyallow=example.org,dnsrewrite=NOERROR;;` risponde con una risposta `NOERROR` vuota per tutte le richieste `AAAA` tranne quelle per `example.org`.
 
-Le regole di eccezione sbloccano una o tutte le regole:
+Exception rules unblock one or all rules:
 
 - `@@||example.com^$dnsrewrite` sblocca tutte le regole di riscrittura DNS.
 
@@ -387,13 +389,13 @@ Le regole di eccezione sbloccano una o tutte le regole:
 
 :::info
 
-Se mantieni una lista di blocco inclusa in AdGuard DNS e AdGuard Home (ossia inclusa in [HostlistsRegistry][hostlistsregistry]), le regole `$dnsrewrite` verranno escluse automaticamente. Se queste regole sono necessarie per la tua lista blocchi, ti preghiamo di richiedere permesso aprendo un nuovo problema nel [dispensario HostlistsRegistry][hostlistsregistry].
+If you are maintaining a blocklist that is included in AdGuard DNS and AdGuard Home (i.e. included into [HostlistsRegistry][hostlistsregistry]), `$dnsrewrite` rules will be automatically filtered out. If these rules are required for your blocklist, please request permission by opening a new issue in the [HostlistsRegistry][hostlistsregistry] repo.
 
 :::
 
 #### `important` {#important-modifier}
 
-Il modificatore `important` applicato a una regola ne incrementa la priorità rispetto qualsiasi altra regola priva del modificatore. Anche rispetto alle regole d'eccezione di base.
+The `important` modifier applied to a rule increases its priority over any other rule without the modifier. Even over basic exception rules.
 
 **Esempi:**
 
@@ -417,7 +419,7 @@ Il modificatore `important` applicato a una regola ne incrementa la priorità ri
 
 #### `badfilter` {#badfilter-modifier}
 
-Le regole con il modificatore `badfilter` disabilitano le altre regole di base a cui fanno riferimento. Ciò significa che il testo della regola disabilitata dovrebbe corrispondre al testo della regola `badfilter` (senza il modificatore `badfilter`).
+The rules with the `badfilter` modifier disable other basic rules to which they refer. It means that the text of the disabled rule should match the text of the `badfilter` rule (without the `badfilter` modifier).
 
 **Esempi:**
 
@@ -435,25 +437,25 @@ Le regole con il modificatore `badfilter` disabilitano le altre regole di base a
 
 :::note
 
-Il modificatore `ctag` è utilizzabile soltanto su AdGuard Home.
+The `ctag` modifier can only be used in AdGuard Home.
 
 :::
 
-Consente di bloccare i domini soltanto per tipi specifici di tag del client DNS. Puoi assegnare tag ai client nell'interfaccia utente di AdGuard Home. In futuro, pianifichiamo di assegnare i tag automaticamente, analizzando il comportamento di ogni client.
+It allows to block domains only for specific types of DNS client tags. You can assign tags to clients in the AdGuard Home UI. In the future, we plan to assign tags automatically by analyzing the behavior of each client.
 
-La sintassi è:
+The syntax is:
 
 ```none
 $ctag=value1|value2|...
 ```
 
-Se i tag di uno dei client corrispondono ai valori `ctag`, questa regola si applica al client. La sintassi per l'esclusione è:
+If one of client’s tags matches the `ctag` values, this rule applies to the client. The syntax for exclusion is:
 
 ```none
 $ctag=~value1|~value2|...
 ```
 
-Se uno dei tag del client corrisponde ai valori dell'esclusione `ctag`, questa regola non si applica al client.
+If one of client’s tags matches the exclusion `ctag` values, this rule doesn’t apply to the client.
 
 **Esempi:**
 
@@ -461,7 +463,7 @@ Se uno dei tag del client corrisponde ai valori dell'esclusione `ctag`, questa r
 
 - `||example.org^$ctag=~device_phone`: blocca `example.org` per tutti i client tranne quelli contrassegnati come `device_phone`.
 
-L'elenco di tag consentiti:
+The list of allowed tags:
 
 - Per tipo di dispositivo:
 
@@ -497,15 +499,15 @@ L'elenco di tag consentiti:
 
 :::note
 
-Il modificatore `respgeo` può essere utilizzato solo in AdGuard DNS.
+The `respgeo` modifier can only be used in AdGuard DNS.
 
 :::
 
-Il modificatore `respgeo` consente di applicare regole in base al Paese o all'ASN dell'indirizzo IP restituito nella risposta DNS. Controlla l'indirizzo IP di **destinazione**, ovvero l'indirizzo IP a cui viene risolto il dominio. **Non** verifica l'indirizzo IP, il Paese o l'ASN dell'utente, del dispositivo o del client DNS.
+The `respgeo` modifier allows you to apply rules based on the country or ASN of the IP address returned in the DNS response. It checks the **destination** IP address — the IP address the domain resolves to. It does **not** check the IP address, country, or ASN of the user, device, or DNS client.
 
 ##### Blocco in base al Paese della risposta
 
-Il valore del modificatore deve essere un codice paese di due lettere nel formato ISO 3166-1 alpha-2. Puoi anche usare `--` per trovare le risposte per le quali non è stato possibile determinare il Paese.
+The value of the modifier must be a two-letter country code in ISO 3166-1 alpha-2 format. You can also use `--` to match responses where the country could not be determined.
 
 **Esempi:**
 
@@ -525,29 +527,29 @@ Il valore del modificatore deve essere un codice paese di due lettere nel format
 
   `@@||whitehouse.gov^$respgeo=US` **non** consentirà `whitehouse.gov`, perché la prima regola blocca la query esaminando i dati della richiesta, mentre la seconda tenta di consentirla esaminando la risposta.
 
-Puoi usare `~` per invertire la condizione:
+You can use `~` to invert the condition:
 
 - `||*^$respgeo=~DE`: blocca i domini se l'indirizzo IP nella risposta DNS **non** è associato alla Germania.
 
-**Limitazioni**
+**Limitations**
 
-Il modificatore `respgeo` utilizza un unico indirizzo IP calcolato e un unico paese in base alla logica corrente del *Registro delle richieste*. Se un dominio viene risolto in più indirizzi IP o paesi, AdGuard DNS non analizza tutti gli indirizzi IP restituiti.
+The `respgeo` modifier uses a single calculated IP address and country according to the current *Query log* logic. If a domain resolves to multiple IP addresses or countries, AdGuard DNS does not analyze all returned IP addresses.
 
-Poiché molti domini utilizzano CDN, bilanciamento del carico o infrastrutture distribuite geograficamente, il Paese rilevato può cambiare nel tempo.
+Because many domains use CDNs, load balancing, or geographically distributed infrastructure, the detected country may change over time.
 
-Se non è possibile determinare il Paese, la condizione GeoIP non troverà corrispondenza. Usa `respgeo=--` per trovare corrispondenze con le risposte provenienti da un Paese sconosciuto.
+If the country cannot be determined, the GeoIP condition will not match. Use `respgeo=--` to match responses with an unknown country.
 
-Le regole con il modificatore `respgeo` vengono visualizzate nel *Registro delle richieste* come regole normali.
+Rules with the `respgeo` modifier are displayed in the *Query log* as regular rules.
 
 ##### Blocco per ASN
 
-Il modificatore `respgeo` può essere utilizzato anche per applicare regole basate sull'ASN dell'indirizzo IP restituito nella risposta DNS.
+The `respgeo` modifier can also be used to apply rules based on the ASN of the IP address returned in the DNS response.
 
-ASN sta per **numero di sistema autonomo**. Identifica un sistema autonomo, ovvero una rete gestita da un ISP, un provider di hosting, un provider cloud, un'azienda o un'altra organizzazione.
+ASN stands for **Autonomous System Number**. It identifies an autonomous system — a network operated by an ISP, hosting provider, cloud provider, company, or other organization.
 
-Questo modificatore controlla l'**ASN di destinazione**, ovvero l'ASN associato all'indirizzo IP in cui viene risolto il dominio. **Non** verifica l'ASN dell'utente, del dispositivo o del client DNS.
+This modifier checks the **destination ASN** — the ASN associated with the IP address the domain resolves to. It does **not** check the ASN of the user, device, or DNS client.
 
-Il valore del modificatore deve essere un ASN nel formato `AS<number>`, ad esempio `AS15169`.
+The value of the modifier must be an ASN in the `AS<number>` format, for example `AS15169`.
 
 **Esempi:**
 
@@ -566,33 +568,33 @@ Il valore del modificatore deve essere un ASN nel formato `AS<number>`, ad esemp
 
   `@@||google.com^$respgeo=AS15169` **non** consentirà `google.com`, perché la prima regola blocca la query esaminando i dati della richiesta, mentre la seconda tenta di consentirla esaminando la risposta.
 
-Puoi usare `~` per invertire la condizione:
+You can use `~` to invert the condition:
 
 - `||*^$respgeo=~AS15169`: blocca i domini se l'indirizzo IP nella risposta DNS **non** appartiene all'ASN AS15169.
 
-**Limitazioni**
+**Limitations**
 
-Il modificatore `respgeo` utilizza un singolo indirizzo IP calcolato e un ASN in base alla logica corrente del *Registro delle richieste*. Se un dominio viene risolto in più indirizzi IP o ASN, AdGuard DNS non analizza tutti gli ASN restituiti.
+The `respgeo` modifier uses a single calculated IP address and ASN according to the current *Query log* logic. If a domain resolves to multiple IP addresses or ASNs, AdGuard DNS does not analyze all returned ASNs.
 
-Gli ASN di grandi dimensioni relativi a CDN, cloud o hosting possono contenere numerosi siti web non correlati tra loro. Il blocco di un ASN potrebbe pertanto interessare più domini del previsto.
+Large CDN, cloud, or hosting ASNs may contain many unrelated websites. Blocking an ASN may therefore affect more domains than expected.
 
-Se non è possibile determinare l'ASN, la condizione ASN non corrisponderà. Usa `respgeo=AS--` per trovare corrispondenza con risposte con un ASN sconosciuto.
+If the ASN cannot be determined, the ASN condition will not match. Use `respgeo=AS--` to match responses with an unknown ASN.
 
-L'ASN non corrisponde sempre a un'azienda, un prodotto o un servizio specifico. Identifica solo la rete associata all'indirizzo IP risolto.
+ASN does not always correspond to a specific company, product, or service. It only identifies the network associated with the resolved IP address.
 
-Le regole con il modificatore `respgeo` vengono visualizzate nel *Registro delle richieste* come regole normali.
+Rules with the `respgeo` modifier are displayed in the *Query log* as regular rules.
 
 ## Sintassi in stile `/etc/hosts` {#etc-hosts-syntax}
 
-Per ogni host, una singola riga dovrebbe presentare le seguenti informazioni:
+For each host a single line should be present with the following information:
 
 ```none
 IP_address canonical_hostname [aliases...]
 ```
 
-I campi delle voci sono separati da un numero qualsiasi di caratteri di spazio o tabulazione. Il testo dal carattere `#` fino alla fine della riga è un commento e viene ignorato.
+Fields of the entries are separated by any number of space or tab characters. Text from the `#` character until the end of the line is a comment and is ignored.
 
-I nomi del host potrebbero contenere soltanto caratteri alfanumerici, segni meno (`-`) e punti (`.`). Devono iniziare per un carattere alfabetico e terminare per un carattere alfanumerico. Gli alias facoltativi forniscono modifiche al nome, ortografie alternative, nomi degli host più brevi o generici (ad esempio, `localhost`).
+Hostnames may contain only alphanumeric characters, hyphen-minus signs (`-`), and periods (`.`). They must begin with an alphabetic character and end with an alphanumeric character. Optional aliases provide for name changes, alternate spellings, shorter hostnames, or generic hostnames (for example, `localhost`).
 
 **Esempio:**
 
@@ -603,11 +605,11 @@ I nomi del host potrebbero contenere soltanto caratteri alfanumerici, segni meno
 127.0.0.1 example.net # anche questo è un commento
 ```
 
-Su AdGuard Home, gli indirizzi IP sono utilizzati per rispondere alle richieste DNS per tali domini. Su AdGuard DNS privato, questi indirizzi sono semplicemente bloccati.
+In AdGuard Home, the IP addresses are used to respond to DNS queries for these domains. In Private AdGuard DNS, these addresses are simply blocked.
 
 ## Sintassi esclusiva per domini {#domains-only-syntax}
 
-Un semplice elenco di nomi di dominio, uno per riga.
+A simple list of domain names, one name per line.
 
 **Esempio:**
 
@@ -618,19 +620,21 @@ example.org
 example.net # anche questo è un commento
 ```
 
-Se una stringa non è un dominio valido (ad es. `*.example.org`), AdGuard Home la considererà una regola con [sintassi in stile Adblock][].
+If a string is not a valid domain (e.g. `*.example.org`), AdGuard Home will consider it to be an [Adblock-style syntax][] rule.
 
 ## Compilatore di elenchi di host {#hostlist-compiler}
 
-Se stai mantenendo una lista blocchi e vi usi fonti differenti, il [Compilatore di elenchi di host][] può tornarti utile. È un semplice strumento che facilita la compilazione di una lista di blocco degli host compatibile con AdGuard Home, AdGuard DNS Privato o qualsiasi altro prodotto AdGuard dotato di filtraggio DNS.
+If you are maintaining a blocklist and use different sources in it, [Hostlist compiler][] may be useful to you. It is a simple tool that makes it easier to compile a hosts blocklist compatible with AdGuard Home, Private AdGuard DNS or any other AdGuard product with DNS filtering.
 
-Cosa può fare:
+What it’s capable of:
 
 1. Compilare un singolo elenco di blocco da più fonti.
 
 2. Escludere le regole che non ti sono necessarie.
 
 3. Ripulisci l'elenco risultante: elimina i duplicati, rimuovi le regole non valide e comprimi l'elenco.
+
+Unsupported modifiers are normally ignored by the filtering engine. The compiler can remove them with the opt-in `RemoveModifiers` transformation. This can widen a rule to the whole domain, so review the [transformation documentation][] before you enable it.
 
 <!-- local links -->
 
@@ -640,18 +644,18 @@ Cosa può fare:
 
 [hostlistsregistry]: https://github.com/AdguardTeam/HostlistsRegistry
 
-[hostlistsregistry]: https://github.com/AdguardTeam/HostlistsRegistry
-
 [Sintassi in stile Adblock]: #adblock-style-syntax
 
 [sintassi in stile adblock]: #adblock-style-syntax
 [`client`]: #client-modifier
 
-[sintassi in stile Adblock]: #adblock-style-syntax
+[Adblock-style syntax]: #adblock-style-syntax
 [`dnstype`]: #dnstype-modifier
 
 [filtro di AdGuard DNS]: https://github.com/AdguardTeam/AdGuardSDNSFilter
 [Compilatore di elenchi di host]: https://github.com/AdguardTeam/HostlistCompiler
+[Hostlist compiler]: https://github.com/AdguardTeam/HostlistCompiler
 [regexp]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
 [rfc1035]: https://tools.ietf.org/html/rfc1035#section-3.5
 [sintassi tradizionale in stile Adblock]: https://adguard.com/kb/general/ad-filtering/create-own-filters/
+[transformation documentation]: https://github.com/AdguardTeam/HostlistCompiler#remove-modifiers
