@@ -53,7 +53,7 @@ The `lock_type` parameter controls **App lock**, which prevents the device user 
 
 :::note
 
-Fail-safe App lock behavior is available in AdGuard DNS 1.4 and later. In earlier versions, removing `lock_type` or the entire configuration unlocked the app. Starting with v1.4, this no longer works: devices that were previously unlocked this way will remain locked after the update.
+Fail-safe App lock behavior is available in AdGuard DNS app v 1.4 and later. In earlier versions, removing `lock_type` or the entire configuration unlocked the app. Starting with v1.4, removing the parameter no longer unlocks the app: a locked device stays locked.
 
 :::
 
