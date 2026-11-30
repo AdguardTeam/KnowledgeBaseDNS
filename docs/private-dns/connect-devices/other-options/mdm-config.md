@@ -77,7 +77,7 @@ For MDM-managed devices, assign a configuration with `lock_type` set to `unlock`
 
 For devices no longer managed by MDM, reinstall the app to remove the lock.
 
-:::caution[Recommendation for admins]
+:::caution [Recommendation for admins]
 
 Before removing a device from MDM management (for example, when reassigning a device or ending an employee’s contract), assign a configuration with `lock_type` set to `unlock`. Otherwise the device stays locked after the configuration is removed, and the user will not be able to access the app.
 
