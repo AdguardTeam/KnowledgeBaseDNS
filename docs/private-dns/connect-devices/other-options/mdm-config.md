@@ -62,7 +62,7 @@ Fail-safe App lock behavior is available in AdGuard DNS 1.4 and later. In earlie
 ### Lock commands
 
 - `block` — the app is fully locked: the lock screen has no code entry, and the user can neither use the app nor disable filtering.
-- `pin`, `passcode` — the app is locked, and the user unlocks it with the code from `lock_code`.
+- `pin`, `passcode` — the app is locked, and the user unlocks it with the code from `lock_code` (`pin`: digits only; `passcode`: Latin letters and digits).
 - `unlock` — the only command that removes an MDM lock.
 
 ### Fail-safe behavior
