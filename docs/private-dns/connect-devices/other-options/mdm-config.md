@@ -68,6 +68,7 @@ Fail-safe App lock behavior is available in AdGuard DNS 1.4 and later. In earlie
 ### Fail-safe behavior
 
 - If `lock_type` is missing or contains an invalid value, the previous lock state is preserved. A typo in the value does not unlock the app.
+- If `lock_type` is `pin` or `passcode` and `lock_code` is missing, the app falls back to `block`: the user sees a locked screen with no way to enter a code.
 - Removing all Managed App Configuration parameters does not remove an existing lock. A device that was locked stays locked.
 
 ### Removing a lock
