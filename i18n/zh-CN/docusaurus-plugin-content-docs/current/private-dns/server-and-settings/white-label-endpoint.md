@@ -76,7 +76,7 @@ sidebar_position: 7
 
 :::
 
-## 限制
+## Limitations
 
 「账号 IP」会更改您的域名解析到的地址。它不涵盖以下几点：
 

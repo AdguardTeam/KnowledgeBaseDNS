@@ -19,7 +19,7 @@ FRITZ!Box giver maksimal fleksibilitet for alle enheder ved samtidig brug af 2,4
 
 Brug denne vejledning, hvis FritzBox-routeren ikke understøtter opsætning af DNS-over-TLS:
 
-1. Åbn routerens admin-panel. Den kan tilgås på `192.168.1.1` eller `192.168.0.1`.
+1. Åbn routerens admin-panel. Det kan tilgås på `192.168.1.1` eller `192.168.0.1`.
 2. Angiv routerens administratorbrugernavn (normalt admin) samt adgangskode.
 3. Åbn _Internet_ eller _Hjemmenetværk_.
 4. Vælg _DNS_ eller _DNS-indstillinger_.

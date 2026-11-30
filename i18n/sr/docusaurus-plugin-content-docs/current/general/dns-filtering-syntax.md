@@ -131,6 +131,8 @@ You can change the behavior of a rule by adding modifiers. Modifiers must be loc
 
 If a rule contains a modifier not listed in this document, the whole rule **must be ignored**. This way we avoid false-positives when people are trying to use unmodified browser ad blockers’ filter lists like EasyList or EasyPrivacy.
 
+This rule applies to the filtering engine. Some compilers can remove unsupported modifiers before the engine receives the list. Removing a modifier can widen a rule’s scope, so do this only when the wider scope is acceptable.
+
 :::
 
 #### `client` {#client-modifier}
@@ -632,6 +634,8 @@ What it’s capable of:
 
 3. Cleanup the resulting list: deduplicate, remove invalid rules, and compress the list.
 
+Unsupported modifiers are normally ignored by the filtering engine. The compiler can remove them with the opt-in `RemoveModifiers` transformation. This can widen a rule to the whole domain, so review the [transformation documentation][] before you enable it.
+
 <!-- local links -->
 
 
@@ -649,3 +653,4 @@ What it’s capable of:
 [regexp]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
 [rfc1035]: https://tools.ietf.org/html/rfc1035#section-3.5
 [traditional Adblock-style syntax]: https://adguard.com/kb/general/ad-filtering/create-own-filters/
+[transformation documentation]: https://github.com/AdguardTeam/HostlistCompiler#remove-modifiers

@@ -99,7 +99,7 @@ AdGuard Home er dybest set en DNS-proxy, der sender DNS-forespørgsler til upstr
 
 Der kan angives upstreams til brug for specifikke domæner vha. den dnsmasq-lignende syntaks (se dokumentationen for indstillingen `--server` [her][dnsmasq-man]). Denne funktion er beregnet til private navneservere, som håndterer intranetdomæner.
 
-Syntaksen er:
+The syntax is:
 
 ```none
 [/domæne1/domæne2/domæneN/]<upstreamString>

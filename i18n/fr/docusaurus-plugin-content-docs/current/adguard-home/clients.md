@@ -32,9 +32,9 @@ Runtime clients sources can be disabled via the [`clients.runtime_sources`][sour
 [whois]: https://en.wikipedia.org/wiki/WHOIS
 [sources]: /adguard-home/configuration#clients
 
-## Persistent clients {#persistent-clients}
+## Clients persistants {#persistent-clients}
 
-If you want more than just the client names, you will need to configure each client manually. To do so, go to _Settings_ → _Client settings_ and click _Add client_.
+Si vous souhaitez plus que les simples noms des clients, vous devrez configurer chaque client manuellement. To do so, go to _Settings_ → _Client settings_ and click _Add client_.
 
 ![new client](https://cdn.adtidy.org/content/kb/dns/adguard-home/agh-new-client.png)
 
@@ -42,81 +42,81 @@ If you want more than just the client names, you will need to configure each cli
 
 <!-- TODO(m.kazantsev): When the DHCP server article is moved, add a link to this article.-->
 
-First of all, you need to decide how you would like to identify the client. There are several options to do this.
+Tout d'abord, vous devez décider comment vous souhaitez identifier le client. Il existe plusieurs façons de procéder.
 
-1. **IP address.** For instance, `192.168.0.1`. This is the easiest way to do this, but it may be not good enough if the IP address changes too often.
+1. **Adresse IP.** Par exemple, `192.168.0.1`. C'est la méthode la plus simple, mais elle risque de ne pas suffire si l'adresse IP change trop souvent.
 
-2. **CIDR range.** For instance, `192.168.0.1/24`. It allows attributing a whole range of IP addresses (in this example, `192.168.0.*`) to the same client.
+2. **Plage CIDR.** Par exemple, `192.168.0.1/24`. Cela permet d'attribuer toute une plage d'adresses IP (dans cet exemple, `192.168.0.*`) au même client.
 
-3. **MAC address.** Using MAC as a client identifier is **only** possible when AdGuard Home works as the network’s DHCP server.
+3. **Adresse MAC.** L'utilisation de l'adresse MAC comme identifiant de client n'est possible **que** lorsque AdGuard Home fait office de serveur DHCP du réseau.
 
-4. **ClientIDs.** Special identifiers that can be used with some encrypted DNS protocols. [See below](#client-id).
+4. **ClientIDs.** Identifiants spéciaux pouvant être utilisés avec certains protocoles DNS chiffrés. [Voir ci-dessous](#client-id).
 
 #### ClientID {#client-id}
 
-ClientIDs are identifiers that can be used with the following DNS protocols: DNS-over-HTTPS, DNS-over-TLS, and DNS-over-QUIC. To use this identifier, clients should perform queries using a special domain name or URL. Par exemple :
+Les ClientIDs sont des identifiants qui peuvent être utilisés avec les protocoles DNS suivants : DNS-over-HTTPS, DNS-over-TLS et DNS-over-QUIC. Pour utiliser cet identifiant, les clients doivent effectuer leurs requêtes en utilisant un nom de domaine ou une URL spécifique. Par exemple :
 
-- AdGuard Home has the domain name `example.org`.
+- AdGuard Home possède le nom de domaine `example.org`.
 
-- In AdGuard Home, add a persistent client with the ClientID `my-client`.
+- Dans AdGuard Home, ajoutez un client permanent avec l'identifiant ClientID `mon-client`.
 
-- On the client device, you can now configure the following:
+- Sur l'appareil client, vous pouvez désormais configurer les éléments suivants :
 
   :::note
 
-  The URL ClientID has higher priority than the server-name ClientID. If you use both, only the URL ClientID is used.
+  Le ClientID de l’URL a une priorité plus élevée que le ClientID du nom de serveur. Si vous utilisez les deux, seul le ClientID de l'URL est pris en compte.
 
   :::
 
-  - **DNS-over-HTTPS:**
+  - **DNS-over-HTTPS :**
 
-    - URL ClientID: `https://example.org/dns-query/my-client`.
+    - URL ClientID : `https://example.org/dns-query/mon-client`.
 
-    - Server-name ClientID: `https://my-client.example.org/dns-query` (requires a [wildcard certificate][wild]).
+    - Nom du serveur ClientID : `https://mon-client.example.org/dns-query` (nécessite un [certificat générique][wild]).
 
-  - **DNS-over-QUIC:** `quic://my-client.example.org` (requires a [wildcard certificate][wild]).
+  - **DNS-over-QUIC :** `quic://mon-client.example.org` (nécessite un [certificat générique][wild]).
 
-  - **DNS-over-TLS:** `tls://my-client.example.org` (requires a [wildcard certificate][wild]).
+  - **DNS-over-TLS :** `tls://mon-client.example.org` (nécessite un [certificat générique][wild]).
 
-Note that the TLS certificate must be valid **both** for `*.example.org` **and** `example.org`.
+Notez que le certificat TLS doit être valide **à la fois** pour `*.example.org` **et** pour `example.org`.
 
-[wild]: https://en.wikipedia.org/wiki/Wildcard_certificate
+[wild]: https://fr.wikipedia.org/wiki/Certificat_%C3%A9lectronique#Certificats_X.509_omnidomaines
 
-### Settings {#settings}
+### Paramètres {#settings}
 
-Each client can be configured individually. You may choose what to block, what settings should be used, or you could even configure a completely different set of upstream DNS servers to be used for this client.
+Chaque client peut être configuré individuellement. Vous pouvez choisir quoi bloquer, quels paramètres doivent être utilisés, ou même configurer un ensemble complètement différent de serveurs DNS en amont à utiliser pour ce client.
 
-![client settings](https://cdn.adtidy.org/content/kb/dns/adguard-home/agh-client-settings.png)
+![Paramètres du client](https://cdn.adtidy.org/content/kb/dns/adguard-home/agh-client-settings.png)
 
-## Per-client blocking {#per-client-blocking}
+## Blocage par client {#per-client-blocking}
 
-There are two ways of how you can configure blocking on the per-client basis. Both of them are based on using AdGuard blocklist rules syntax for the rules you’re adding to _Custom filtering rules_.
+Il existe deux façons de configurer le blocage par client. Toutes deux sont basées sur l'utilisation de la syntaxe des règles de liste de blocage AdGuard pour les règles que vous ajoutez aux _Règles de filtrage personnalisées_.
 
-### `client` rules {#client-rules}
+### Règles `client` {#client-rules}
 
-The first method uses the `client` modifier. It allows you to limit the rule to a specific client or clients.
-
-Exemple :
-
-- `@@||*^$client=127.0.0.1`: Unblock everything for localhost.
-
-- `||example.org^$client='Frank\'s laptop'`: Block `example.org` for the client named `Frank's laptop` only. Note that quote (`'`) in the name must be escaped.
-
-- `||example.org^$client=192.168.0.0/24`: Block `example.org` for all clients with the IP addresses in the range `192.168.0.0-192.168.0.255`.
-
-You can find more `client` examples in the [article about the filtering rules syntax][filtering-syntax-client].
-
-### `ctag` rules {#ctag-rules}
-
-The second way is to use another modifier called `ctag`. When you create a new client, tags can be assigned to it. These tags can then be used in the filtering rules.
+La première méthode utilise le modificateur `client`. Cela vous permet de limiter l'application de la règle à un ou plusieurs clients spécifiques.
 
 Exemple :
 
-- `||example.org^$ctag=device_pc|device_phone`: Block `example.org` for clients tagged as `device_pc` or `device_phone`.
+- `@@||*^$client=127.0.0.1`: Débloque tout pour localhost.
 
-- `||example.org^$ctag=~device_phone`: Block `example.org` for all clients except those tagged as `device_phone`.
+- `||example.org^$client='Ordinateur portable de Frank'`: Bloque `example.org` uniquement pour le client nommé `Ordinateur portable de Frank`. Notez que l'apostrophe (`'`) dans le nom doit être échappée.
 
-You can find more `ctag` examples as well as the full list of tags in the [article about the filtering rules syntax][filtering-syntax-ctag].
+- `||example.org^$client=192.168.0.0/24`: Bloque `example.org` pour tous les clients dont l'adresse IP se situe dans la plage `192.168.0.0-192.168.0.255`.
+
+Vous pouvez trouver davantage d’exemples de `client` dans l’[article sur la syntaxe des règles de filtrage][filtering-syntax-client].
+
+### Règles `ctag` {#ctag-rules}
+
+La deuxième méthode consiste à utiliser un autre modificateur appelé `ctag`. Lorsque vous créez un nouveau client, vous pouvez lui attribuer des étiquettes. Ces étiquettes peuvent ensuite être utilisées dans les règles de filtrage.
+
+Exemple :
+
+- `||example.org^$ctag=device_pc|device_phone` : Bloque `example.org` pour les clients identifiés comme `device_pc` ou `device_phone`.
+
+- `||example.org^$ctag=~device_phone` : Bloque `example.org` pour tous les clients, à l'exception de ceux identifiés comme `device_phone`.
+
+Vous pouvez trouver davantage d’exemples de `ctag` ainsi que la liste complète des étiquettes dans l'[article consacré à la syntaxe des règles de filtrage][filtering-syntax-ctag].
 
 [filtering-syntax-client]: /general/dns-filtering-syntax.md#client-modifier
 [filtering-syntax-ctag]: /general/dns-filtering-syntax.md#ctag-modifier

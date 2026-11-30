@@ -131,13 +131,15 @@ You can change the behavior of a rule by adding modifiers. Modifiers must be loc
 
 Als een regel een modifier bevat die niet in dit document is opgenomen, moet de hele regel **genegeerd worden**. Op deze manier voorkomen we vals-positieven wanneer mensen proberen ongewijzigde filterlijsten van browser-advertentieblokkeerders zoals EasyList of EasyPrivacy te gebruiken.
 
+This rule applies to the filtering engine. Some compilers can remove unsupported modifiers before the engine receives the list. Removing a modifier can widen a rule’s scope, so do this only when the wider scope is acceptable.
+
 :::
 
 #### `cliënt` {#client-modifier}
 
 :::note
 
-De `client`-modifier kan alleen worden gebruikt in AdGuard Home en AdGuard DNS.
+The `client` modifier can only be used in AdGuard Home and AdGuard DNS.
 
 :::
 
@@ -159,7 +161,7 @@ The syntax is:
 $client=value1|value2|...
 ```
 
-You can also exclude clients by adding a `~` character before the value. In dit geval wordt de regel niet toegepast op de DNS-verzoeken van deze client.
+You can also exclude clients by adding a `~` character before the value. In this case, the rule is not be applied to this client’s DNS requests.
 
 ```none
 $client=~value1
@@ -169,7 +171,7 @@ Client names usually contain spaces or other special characters, which is why yo
 
 :::note
 
-Als je een cliënt uitsluit, **moet** je `~` buiten de aanhalingstekens plaatsen.
+When excluding a client, you **must** place `~` outside the quotes.
 
 :::
 
@@ -206,7 +208,7 @@ This modifier allows avoiding creating unnecessary exception rules when our bloc
 @@||net^
 ```
 
-The problem with this approach is that this way you will also unblock tracking domains that are located on those TLDs (i.e. `google-analytics.com`). Hier zie je hoe je dit oplost met `denyallow`:
+The problem with this approach is that this way you will also unblock tracking domains that are located on those TLDs (i.e. `google-analytics.com`). Here’s how to solve this with `denyallow`:
 
 ```none
 *$denyallow=com|net
@@ -253,7 +255,7 @@ $dnstype=value2
 
 :::note
 
-Voor versie **v0.108.0,** gebruikte AdGuard Home het type van het verzoek om de antwoordrecords te filteren, in tegenstelling tot het type van het antwoordrecord zelf.  That caused issues, since that meant that you could not write rules that would allow certain `CNAME` records in responses in `A` and `AAAA` requests. In **v0.108.0** that behaviour was changed, so now this:
+Before version **v0.108.0,** AdGuard Home would use the type of the request to filter the response records, as opposed to the type of the response record itself.  That caused issues, since that meant that you could not write rules that would allow certain `CNAME` records in responses in `A` and `AAAA` requests. In **v0.108.0** that behaviour was changed, so now this:
 
 :::
 
@@ -283,7 +285,7 @@ Rules with the `dnsrewrite` response modifier have higher priority than other ru
 
 :::
 
-Responses to all requests for a host matching a `dnsrewrite` rule will be replaced. Het antwoordgedeelte van het vervangende antwoord bevat alleen RR's die overeenkomen met het querytype van het Verzoek en mogelijk ook CNAME RR's. Note that this means that responses to some requests may become empty (`NODATA`) if the host matches a `dnsrewrite` rule.
+Responses to all requests for a host matching a `dnsrewrite` rule will be replaced. The answer section of the replacement response will only contain RRs that match the request’s query type and, possibly, CNAME RRs. Note that this means that responses to some requests may become empty (`NODATA`) if the host matches a `dnsrewrite` rule.
 
 The shorthand syntax is:
 
@@ -331,7 +333,7 @@ Name: example.net
 Address: 1.2.3.4
 ```
 
-Next, the `CNAME` rewrite. Daarna worden de waarden van alle andere records samengeteld als één antwoord, dus dit:
+Next, the `CNAME` rewrite. After that, all other records’ values are summed as one response, so this:
 
 ```none
 ||example.com^$dnsrewrite=NOERROR;A;1.2.3.4
@@ -406,7 +408,7 @@ The `important` modifier applied to a rule increases its priority over any other
 
   `||example.org^$important` will block all requests to `*.example.org` despite the exception rule.
 
-- In dit voorbeeld:
+- In this example:
 
   ```none
   ||example.org^$important
@@ -447,13 +449,13 @@ The syntax is:
 $ctag=value1|value2|...
 ```
 
-Als een van de tags van de client overeenkomt met de `ctag`-waarden, wordt deze regel toegepast op de client. The syntax for exclusion is:
+If one of client’s tags matches the `ctag` values, this rule applies to the client. The syntax for exclusion is:
 
 ```none
 $ctag=~value1|~value2|...
 ```
 
-Als een van de tags van de client overeenkomt met de uitsluiting `ctag` waarden, wordt deze regel niet toegepast op de client.
+If one of client’s tags matches the exclusion `ctag` values, this rule doesn’t apply to the client.
 
 **Examples:**
 
@@ -624,13 +626,15 @@ If a string is not a valid domain (e.g. `*.example.org`), AdGuard Home will cons
 
 If you are maintaining a blocklist and use different sources in it, [Hostlist compiler][] may be useful to you. It is a simple tool that makes it easier to compile a hosts blocklist compatible with AdGuard Home, Private AdGuard DNS or any other AdGuard product with DNS filtering.
 
-Waar het toe in staat is:
+What it’s capable of:
 
 1. Compile a single blocklist from multiple sources.
 
 2. Exclude the rules you don’t need.
 
 3. Cleanup the resulting list: deduplicate, remove invalid rules, and compress the list.
+
+Unsupported modifiers are normally ignored by the filtering engine. The compiler can remove them with the opt-in `RemoveModifiers` transformation. This can widen a rule to the whole domain, so review the [transformation documentation][] before you enable it.
 
 <!-- local links -->
 
@@ -649,3 +653,4 @@ Waar het toe in staat is:
 [regexp]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
 [rfc1035]: https://tools.ietf.org/html/rfc1035#section-3.5
 [traditional Adblock-style syntax]: https://adguard.com/kb/general/ad-filtering/create-own-filters/
+[transformation documentation]: https://github.com/AdguardTeam/HostlistCompiler#remove-modifiers

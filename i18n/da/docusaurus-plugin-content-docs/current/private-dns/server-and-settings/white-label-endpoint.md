@@ -76,7 +76,7 @@ Dine kunder vil ikke kunne bruge domænet fra dét øjeblik, du sletter det, og 
 
 :::
 
-## Begrænsninger
+## Limitations
 
 En _Konto IP_ ændrer den adresse, dit domæne opløses til. Et par ting, den ikke dækker:
 

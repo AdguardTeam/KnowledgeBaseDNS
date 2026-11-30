@@ -99,7 +99,7 @@ AdGuard Home is basically a DNS proxy that sends your DNS queries to upstream se
 
 You can specify upstreams that will be used for specific domains using the dnsmasq-like syntax (see the documentation for the option `--server` [here][dnsmasq-man]). This feature is intended for private nameservers which deal with intranet domains.
 
-La sintassi è:
+The syntax is:
 
 ```none
 [/domain1/domain2/domainN/]<upstreamString>
