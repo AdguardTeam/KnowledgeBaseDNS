@@ -28,7 +28,7 @@ The app is compatible with any EMM systems that support the AppConfig.org standa
 
 ## Supported parameters
 
-### Managed App Configuration Parameters
+### Managed App Configuration parameters
 
 | **Parameter** | **Type** | **Required** | **Valid values** | **What the parameter does** | **On initial installation** | **When value changes** | **If not specified** |
 | --- | --- | --- | --- | --- | --- | --- | --- |
