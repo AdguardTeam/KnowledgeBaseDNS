@@ -90,7 +90,7 @@ An MDM lock takes precedence over a lock the user set in the app settings. The `
 
 The app automatically enters managed mode when the MDM system provides at least one configuration parameter. In this mode, MDM settings always take priority over user preferences: any parameter configured through MDM cannot be changed by the user, while parameters not defined by MDM remain editable.
 
-When the MDM configuration is updated, all changes are applied automatically. If the MDM system removes all configuration parameters at once, the app exits managed mode and previously locked settings become available again — except for the app lock, which persists until unlock is deployed through MDM or the app is reinstalled.
+When the MDM configuration is updated, all changes are applied automatically. If the MDM system removes all configuration parameters at once, the app exits managed mode and previously locked settings become available again — except for the App lock, which persists until `lock_type` is set to `unlock` through MDM or the app is reinstalled.
 
 ## Configuration updates
 
