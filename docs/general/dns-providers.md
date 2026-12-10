@@ -1217,47 +1217,47 @@ For more information, see [HostuxDNS profiles](https://dns.hostux.net/en/profile
 
 #### Non-filtering
 
-| Protocol        | Address                                                                         |                                                         |
-| --------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| DNS, IPv4       | `46.226.108.173` and `46.226.109.82`                                            | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
-| DNS, IPv6       | `2001:4b98:dc2:41:216:3eff:fe16:1080` and `2001:4b98:dc2:41:216:3eff:fece:3e55` | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
-| DNS-over-HTTPS  | `https://dns.hostux.net/dns-query`                                              | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
-| DNS-over-HTTP/3 | `h3://dns.hostux.net/dns-query`                                                 | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
-| DNS-over-TLS    | `tls://dns.hostux.net`                                                          | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
-| DNS-over-QUIC   | `quic://dns.hostux.net`                                                         | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
+| Protocol | Address | |
+| ---------------- | ---------------------------------------------------- | ---------------- |
+| DNS, IPv4 | `46.226.108.173` and `46.226.109.82` | [Add to AdGuard](adguard:add_dns_server?address=46.226.108.173&name=dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=46.226.108.173&name=dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=46.226.108.173&name=dns.hostux.net) |
+| DNS, IPv6 | `2001:4b98:dc2:41:216:3eff:fe16:1080` and `2001:4b98:dc2:41:216:3eff:fece:3e55` | [Add to AdGuard](adguard:add_dns_server?address=2001:4b98:dc2:41:216:3eff:fe16:1080&name=dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=2001:4b98:dc2:41:216:3eff:fe16:1080&name=dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=2001:4b98:dc2:41:216:3eff:fe16:1080&name=dns.hostux.net) |
+| DNS-over-HTTPS | `https://dns.hostux.net/dns-query` | [Add to AdGuard](adguard:add_dns_server?address=https://dns.hostux.net/dns-query&name=dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=https://dns.hostux.net/dns-query&name=dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=https://dns.hostux.net/dns-query&name=dns.hostux.net) |
+| DNS-over-HTTP/3 | `h3://dns.hostux.net/dns-query` | [Add to AdGuard](adguard:add_dns_server?address=h3://dns.hostux.net/dns-query&name=dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=h3://dns.hostux.net/dns-query&name=dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=h3://dns.hostux.net/dns-query&name=dns.hostux.net) |
+| DNS-over-TLS | `tls://dns.hostux.net` | [Add to AdGuard](adguard:add_dns_server?address=tls://dns.hostux.net&name=dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=tls://dns.hostux.net&name=dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=tls://dns.hostux.net&name=dns.hostux.net) |
+| DNS-over-QUIC | `quic://dns.hostux.net` | [Add to AdGuard](adguard:add_dns_server?address=quic://dns.hostux.net&name=dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=quic://dns.hostux.net&name=dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=quic://dns.hostux.net&name=dns.hostux.net) |
 
 #### Balanced
 
-Blocks ads and common trackers using OISD Big blocklists.
+Blocks ads and common trackers using the OISD Big blocklist.
 
-| Protocol        | Address                      |                                                         |
-| --------------- | ---------------------------- | ------------------------------------------------------- |
-| DNS-over-HTTPS  | `https://dns.hostux.net/ads` | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
-| DNS-over-HTTP/3 | `h3://dns.hostux.net/ads`    | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
-| DNS-over-TLS    | `tls://ads.dns.hostux.net`   | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
-| DNS-over-QUIC   | `quic://ads.dns.hostux.net`  | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
+| Protocol | Address | |
+| ---------------- | ------------------------------------- | ---------------- |
+| DNS-over-HTTPS | `https://dns.hostux.net/ads` | [Add to AdGuard](adguard:add_dns_server?address=https://dns.hostux.net/ads&name=ads.dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=https://dns.hostux.net/ads&name=ads.dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=https://dns.hostux.net/ads&name=ads.dns.hostux.net) |
+| DNS-over-HTTP/3 | `h3://dns.hostux.net/ads` | [Add to AdGuard](adguard:add_dns_server?address=h3://dns.hostux.net/ads&name=ads.dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=h3://dns.hostux.net/ads&name=ads.dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=h3://dns.hostux.net/ads&name=ads.dns.hostux.net) |
+| DNS-over-TLS | `tls://ads.dns.hostux.net` | [Add to AdGuard](adguard:add_dns_server?address=tls://ads.dns.hostux.net&name=ads.dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=tls://ads.dns.hostux.net&name=ads.dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=tls://ads.dns.hostux.net&name=ads.dns.hostux.net) |
+| DNS-over-QUIC | `quic://ads.dns.hostux.net` | [Add to AdGuard](adguard:add_dns_server?address=quic://ads.dns.hostux.net&name=ads.dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=quic://ads.dns.hostux.net&name=ads.dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=quic://ads.dns.hostux.net&name=ads.dns.hostux.net) |
 
 #### Family protection
 
 Balanced filtering plus adult content and gambling blocking.
 
-| Protocol        | Address                         |                                                         |
-| --------------- | ------------------------------- | ------------------------------------------------------- |
-| DNS-over-HTTPS  | `https://dns.hostux.net/family` | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
-| DNS-over-HTTP/3 | `h3://dns.hostux.net/family`    | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
-| DNS-over-TLS    | `tls://family.dns.hostux.net`   | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
-| DNS-over-QUIC   | `quic://family.dns.hostux.net`  | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
+| Protocol | Address | |
+| ---------------- | ------------------------------------- | ---------------- |
+| DNS-over-HTTPS | `https://dns.hostux.net/family` | [Add to AdGuard](adguard:add_dns_server?address=https://dns.hostux.net/family&name=family.dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=https://dns.hostux.net/family&name=family.dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=https://dns.hostux.net/family&name=family.dns.hostux.net) |
+| DNS-over-HTTP/3 | `h3://dns.hostux.net/family` | [Add to AdGuard](adguard:add_dns_server?address=h3://dns.hostux.net/family&name=family.dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=h3://dns.hostux.net/family&name=family.dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=h3://dns.hostux.net/family&name=family.dns.hostux.net) |
+| DNS-over-TLS | `tls://family.dns.hostux.net` | [Add to AdGuard](adguard:add_dns_server?address=tls://family.dns.hostux.net&name=family.dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=tls://family.dns.hostux.net&name=family.dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=tls://family.dns.hostux.net&name=family.dns.hostux.net) |
+| DNS-over-QUIC | `quic://family.dns.hostux.net` | [Add to AdGuard](adguard:add_dns_server?address=quic://family.dns.hostux.net&name=family.dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=quic://family.dns.hostux.net&name=family.dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=quic://family.dns.hostux.net&name=family.dns.hostux.net) |
 
 #### Strict
 
 Balanced filtering plus extended tracking, phishing, and malware blocking.
 
-| Protocol        | Address                         |                                                         |
-| --------------- | ------------------------------- | ------------------------------------------------------- |
-| DNS-over-HTTPS  | `https://dns.hostux.net/strict` | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
-| DNS-over-HTTP/3 | `h3://dns.hostux.net/strict`    | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
-| DNS-over-TLS    | `tls://strict.dns.hostux.net`   | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
-| DNS-over-QUIC   | `quic://strict.dns.hostux.net`  | Add to AdGuard, Add to AdGuard Mini, Add to AdGuard VPN |
+| Protocol | Address | |
+| ---------------- | ------------------------------------- | ---------------- |
+| DNS-over-HTTPS | `https://dns.hostux.net/strict` | [Add to AdGuard](adguard:add_dns_server?address=https://dns.hostux.net/strict&name=strict.dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=https://dns.hostux.net/strict&name=strict.dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=https://dns.hostux.net/strict&name=strict.dns.hostux.net) |
+| DNS-over-HTTP/3 | `h3://dns.hostux.net/strict` | [Add to AdGuard](adguard:add_dns_server?address=h3://dns.hostux.net/strict&name=strict.dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=h3://dns.hostux.net/strict&name=strict.dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=h3://dns.hostux.net/strict&name=strict.dns.hostux.net) |
+| DNS-over-TLS | `tls://strict.dns.hostux.net` | [Add to AdGuard](adguard:add_dns_server?address=tls://strict.dns.hostux.net&name=strict.dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=tls://strict.dns.hostux.net&name=strict.dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=tls://strict.dns.hostux.net&name=strict.dns.hostux.net) |
+| DNS-over-QUIC | `quic://strict.dns.hostux.net` | [Add to AdGuard](adguard:add_dns_server?address=quic://strict.dns.hostux.net&name=strict.dns.hostux.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=quic://strict.dns.hostux.net&name=strict.dns.hostux.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=quic://strict.dns.hostux.net&name=strict.dns.hostux.net) |
 
 ### ibksturm DNS
 
