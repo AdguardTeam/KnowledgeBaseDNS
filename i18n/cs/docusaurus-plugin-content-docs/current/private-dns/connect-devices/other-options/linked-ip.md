@@ -102,7 +102,7 @@ V systémech MacOS a Linux je nejjednodušší použít příkaz `cron`:
    - V Terminalu spusťte `crontab -e`.
 2. Přidejte úlohu:
    - Vložte následující řádek:
-     `/5 * * * * curl https://linkip.adguard dns.com/linkip/{ServerID}/{UniqueKey}`
+    `/5 * * * * curl https://linkip.adguard dns.com/linkip/{ServerID}/{UniqueKey}`
    - Tato úloha se spustí každých 5 minut
 3. Uložte crontab.
 

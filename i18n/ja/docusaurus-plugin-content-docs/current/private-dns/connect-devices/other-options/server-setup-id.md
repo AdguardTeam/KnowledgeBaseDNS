@@ -24,14 +24,14 @@ If you’re configuring AdGuard on multiple managed devices, consider using mana
 1. [「_ダッシュボード_」 → 「_サーバー_」](https://adguard-dns.io/dashboard/servers)に移動してください。
 2. 必要なサーバーを選択します。
 3. 下にスクロールして「_Setup ID_」をクリックします。
-   ![Setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/server_settings_setup_ID.png)
+  ![Setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/server_settings_setup_ID.png)
 4. **Setup ID** をコピーします。
-   ![Server setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/settings_setup_ID.png)
+  ![Server setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/settings_setup_ID.png)
 5. AdGuard DNS アプリを開き、**Setup ID** を貼り付けます。
-   ![セットアップ ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/setup-id-ja.png)
+  ![セットアップ ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/setup-id-ja.png)
 6. デバイス名を指定します。
 7. 「**接続する**」をタップします。
-   ![Connect \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/ConnectMobile.png)
+  ![Connect \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/ConnectMobile.png)
 
 これで完了です。デバイスはDNSサーバー接続され、ダッシュボードにもデバイスが自動的に追加されます。
 

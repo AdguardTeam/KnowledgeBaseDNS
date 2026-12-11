@@ -246,25 +246,25 @@ Objekt `log` konfiguruje protokolování. Vyznačuje se těmito vlastnostmi:
 
   Přípustné hodnoty:
 
-  - `default`: Jednoduchý formát. Příklad:
+  - `default`: Jednoduchý formát. Example:
 
     ```none
     INFO service started prefix=program addr=127.0.0.1:53
     ```
 
-  - `json`: Strukturovaný formát JSON. Příklad:
+  - `json`: Strukturovaný formát JSON. Example:
 
     ```json
     {"level":"INFO","msg":"service started","prefix":"program","addr":"127.0.0.1:53"}
     ```
 
-  - `jsonhybrid`: Stejně jako `json`, ale s omezeným počtem polí. Příklad:
+  - `jsonhybrid`: Stejně jako `json`, ale s omezeným počtem polí. Example:
 
     ```json
     {"level":"INFO","msg":"service started, attrs: prefix=program addr=127.0.0.1:53"}
     ```
 
-  - `json`: Strukturovaný textový formát. Příklad:
+  - `json`: Strukturovaný textový formát. Example:
 
     ```none
     level=INFO msg="service started" prefix=program addr=127.0.0.1:53

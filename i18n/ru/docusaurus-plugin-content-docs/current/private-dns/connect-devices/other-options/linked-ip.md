@@ -102,7 +102,7 @@ The following instructions describe how to **unassign your linked IP address**:
    - В терминале выполните `crontab -e`.
 2. Добавьте задачу:
    - Добавьте следующую строку:
-     `/5 * * * * curl https://linkip.adguard-dns.com/linkip/{ServerID}/{UniqueKey}`
+    `/5 * * * * curl https://linkip.adguard-dns.com/linkip/{ServerID}/{UniqueKey}`
    - Эта задача будет выполняться каждые 5 минут
 3. Сохраните crontab.
 

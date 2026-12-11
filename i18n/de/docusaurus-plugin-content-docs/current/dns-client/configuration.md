@@ -246,25 +246,25 @@ Das Objekt `log` konfiguriert die Protokollierung. Es hat folgende Eigenschaften
 
   Mögliche Werte:
 
-  - `default`: Ein einfaches Format. Beispiel:
+  - `default`: Ein einfaches Format. Example:
 
     ```none
     INFO service started prefix=program addr=127.0.0.1:53
     ```
 
-  - `json`: Ein strukturiertes JSON-Format. Beispiel:
+  - `json`: Ein strukturiertes JSON-Format. Example:
 
     ```json
     {"level":"INFO","msg":"service started","prefix":"program","addr":"127.0.0.1:53"}
     ```
 
-  - `jsonhybrid`: Identisch mit `json`, aber mit einer begrenzten Anzahl von Feldern. Beispiel:
+  - `jsonhybrid`: Identisch mit `json`, aber mit einer begrenzten Anzahl von Feldern. Example:
 
     ```json
     {"level":"INFO","msg":"service started, attrs: prefix=program addr=127.0.0.1:53"}
     ```
 
-  - `text`: Ein strukturiertes Textformat. Beispiel:
+  - `text`: Ein strukturiertes Textformat. Example:
 
     ```none
     level=INFO msg="service started" prefix=program addr=127.0.0.1:53

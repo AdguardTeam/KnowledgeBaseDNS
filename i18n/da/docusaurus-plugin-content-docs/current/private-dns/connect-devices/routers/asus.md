@@ -9,7 +9,7 @@ Dette er en generel vejledning til opsætning af Private AdGuard DNS på Asus-ro
 
 Opsætningsinformationen i denne vejledning er taget fra en bestemt routermodel og kan derfor afvige fra brugerfladen på en individuel enhed.
 
-Om nødvendigt: Opsæt DNS-over-TLS på ASUS, installér på computeren [ASUS Merlin-firmwaren](https://www.asuswrt-merlin.net/download) til den aktuelle routerversion.
+Om nødvendigt: Opsæt DNS-over-TLS på ASUS, installér [ASUS Merlin-firmwaren](https://www.asuswrt-merlin.net/download) på computeren til den aktuelle routerversion.
 
 1. Log ind på Asus-routerens admin-panel. Det kan tilgås via [http://router.asus.com](http://router.asus.com/), [http://192.168.1.1](http://192.168.1.1/), [http://192.168.0.1](http://192.168.0.1/) eller [http://192.168.2.1](http://192.168.2.1/).
 2. Angiv routerens administratorbrugernavn (normalt admin) samt adgangskode.
@@ -27,7 +27,9 @@ Om nødvendigt: Opsæt DNS-over-TLS på ASUS, installér på computeren [ASUS Me
 
 ## Brug routerens håndteringspanel
 
-1. Åbn routerens admin-panel. Den kan tilgås på `192.168.1.1` eller `192.168.0.1`.
+Brug denne vejledning, hvis Asus-routeren ikke understøtter opsætning af DNS-over-TLS:
+
+1. Åbn routerens admin-panel. Det kan tilgås på `192.168.1.1` eller `192.168.0.1`.
 2. Angiv routerens administratorbrugernavn (normalt admin) samt adgangskode.
 3. Åbn _Avancerede indstillinger_ eller _Avanceret_.
 4. Vælg _WAN_ eller _Internet_.
@@ -36,6 +38,6 @@ Om nødvendigt: Opsæt DNS-over-TLS på ASUS, installér på computeren [ASUS Me
    - IPv4: `94.140.14.49` and `94.140.14.59`
    - IPv6: `2a10:50c0:0:0:0:0:ded:ff` and `2a10:50c0:0:0:0:0:dad:ff`
 7. Gem indstillingerne.
-8. Tilslut IP'en (eller den dedikerede IP, hvis man har et Team-abonnement).
+8. Link IP'en (eller den dedikerede IP i tilfælde af et Team-abonnement).
    - [Dedikerede IP'er](/private-dns/connect-devices/other-options/dedicated-ip.md)
    - [Linkede IP'er](/private-dns/connect-devices/other-options/linked-ip.md)

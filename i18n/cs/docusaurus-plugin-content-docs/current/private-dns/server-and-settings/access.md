@@ -1,5 +1,5 @@
 ---
-title: Nastavení přístupu
+title: Access settings
 sidebar_position: 3
 ---
 

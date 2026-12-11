@@ -102,7 +102,7 @@ On macOS and Linux, the easiest way is to use `cron`:
    - In the terminal, run `crontab -e`.
 2. Add a task:
    - Insert the following line:
-     `/5 * * * * curl https://linkip.adguard-dns.com/linkip/{ServerID}/{UniqueKey}`
+    `/5 * * * * curl https://linkip.adguard-dns.com/linkip/{ServerID}/{UniqueKey}`
    - This job will run every 5 minutes
 3. Save crontab.
 

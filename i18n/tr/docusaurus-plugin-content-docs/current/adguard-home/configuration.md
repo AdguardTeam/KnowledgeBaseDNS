@@ -378,6 +378,12 @@ The `dns` object configures the DNS server. Aşağıdaki özelliklere sahiptir:
 
 - `ratelimit`: DDoS protection, specifies how many queries per second AdGuard Home should handle. Anything above that is silently dropped. To disable set to `0`, default is `20`. Safe to disable if DNS server is not available from internet.
 
+  :::note Not
+
+  The `ratelimit`, `ratelimit_subnet_len_ipv4`, `ratelimit_subnet_len_ipv6`, and `ratelimit_whitelist` settings currently apply only to plain DNS over UDP. See [issue 8809][8809] for progress.
+
+  :::
+
 - `ratelimit_subnet_len_ipv4`: Subnet length for IPv4 addresses used for rate limiting requests. Default is `24`.
 
 - `ratelimit_subnet_len_ipv6`: Subnet length for IPv6 addresses used for rate limiting requests. Default is `56`.
@@ -828,6 +834,7 @@ Log settings.
 
 Removing an entry from settings file will reset it to the default value. Deleting the file will reset all settings to the default values.
 
+[8809]: https://github.com/AdguardTeam/AdGuardHome/issues/8809
 [DDR]: https://www.ietf.org/archive/id/draft-ietf-add-ddr-06.html
 [DHCPv4]: /adguard-home/dhcp#dhcpv4-options
 [DHCPv6]: /adguard-home/dhcp#dhcpv6-options

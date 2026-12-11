@@ -246,25 +246,25 @@ Pprof` nesnesi [`pprof\`][pkg-pprof] HTTP işleyicilerini yapılandırır. Aşa�
 
   Olası değerler:
 
-  - `default`: Basit bir biçim. Örnek:
+  - `default`: Basit bir biçim. Example:
 
     ```none
     INFO service started prefix=program addr=127.0.0.1:53
     ```
 
-  - `json`: Yapılandırılmış bir JSON biçimi. Örnek:
+  - `json`: Yapılandırılmış bir JSON biçimi. Example:
 
     ```json
     {"level":"INFO","msg":"service started","prefix":"program","addr":"127.0.0.1:53"}
     ```
 
-  - `jsonhybrid`: json\` ile aynıdır ancak sınırlı sayıda alana sahiptir. Örnek:
+  - `jsonhybrid`: json\` ile aynıdır ancak sınırlı sayıda alana sahiptir. Example:
 
     ```json
     {"level":"INFO","msg":"service started, attrs: prefix=program addr=127.0.0.1:53"}
     ```
 
-  - `text`: Yapılandırılmış bir metin biçimi. Örnek:
+  - `text`: Yapılandırılmış bir metin biçimi. Example:
 
     ```none
     level=INFO msg="service started" prefix=program addr=127.0.0.1:53

@@ -246,25 +246,25 @@ L'oggetto `log` configura la registrazione. Ha le seguenti proprietà:
 
   Valori possibili:
 
-  - `default`: Un formato semplice. Esempio:
+  - `default`: Un formato semplice. Example:
 
     ```none
     INFO service started prefix=program addr=127.0.0.1:53
     ```
 
-  - `json`: Un formato JSON strutturato. Esempio:
+  - `json`: Un formato JSON strutturato. Example:
 
     ```json
     {"level":"INFO","msg":"service started","prefix":"program","addr":"127.0.0.1:53"}
     ```
 
-  - `jsonhybrid`: Stesso di `json` ma con un numero limitato di campi. Esempio:
+  - `jsonhybrid`: Stesso di `json` ma con un numero limitato di campi. Example:
 
     ```json
     {"level":"INFO","msg":"service started, attrs: prefix=program addr=127.0.0.1:53"}
     ```
 
-  - `text`: Un formato di testo strutturato. Esempio:
+  - `text`: Un formato di testo strutturato. Example:
 
     ```none
     level=INFO msg="service started" prefix=program addr=127.0.0.1:53

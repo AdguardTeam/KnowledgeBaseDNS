@@ -378,6 +378,12 @@ The `dns` object configures the DNS server. It has the following properties:
 
 - `ratelimit`: DDoS protection, specifies how many queries per second AdGuard Home should handle. Anything above that is silently dropped. To disable set to `0`, default is `20`. Safe to disable if DNS server is not available from internet.
 
+  :::note
+
+  De instellingen `ratelimit`, `ratelimit_subnet_len_ipv4`, `ratelimit_subnet_len_ipv6` en `ratelimit_whitelist` zijn momenteel alleen van toepassing op standaard DNS-over-UDP. Zie [issue 8809][8809] voor de voortgang.
+
+  :::
+
 - `ratelimit_subnet_len_ipv4`: Subnet length for IPv4 addresses used for rate limiting requests. Default is `24`.
 
 - `ratelimit_subnet_len_ipv6`: Subnet length for IPv6 addresses used for rate limiting requests. Default is `56`.
@@ -440,7 +446,7 @@ The `dns` object configures the DNS server. It has the following properties:
 
 - `blocked_hosts`: The list of domain names, wildcards or filtering rules to match requests that shouldn't be processed at all. These are ignored by statistics and query log as well.
 
-  See also the note in the [Docker wiki page][docker-conf] about using this property within a container.
+  Zie ook de opmerking op de [Docker-wikipagina][docker-conf] over het gebruik van deze eigenschap binnen een container.
 
 - `trusted_proxies`: The list of IP addresses and CIDR prefixes of trusted HTTP proxy servers. If a DNS-over-HTTPS request comes from one of these addresses or networks, AdGuard Home uses the provided proxy headers, such as `X-Real-IP`, to get the real IP address of the client. Requests from HTTP proxies outside of these networks are considered to be requests from the proxy itself. That is, the proxy headers are ignored. The full list of proxy headers, in the order AdGuard Home inspects them:
 
@@ -828,6 +834,7 @@ Log settings.
 
 Removing an entry from settings file will reset it to the default value. Deleting the file will reset all settings to the default values.
 
+[8809]: https://github.com/AdguardTeam/AdGuardHome/issues/8809
 [DDR]: https://www.ietf.org/archive/id/draft-ietf-add-ddr-06.html
 [DHCPv4]: /adguard-home/dhcp#dhcpv4-options
 [DHCPv6]: /adguard-home/dhcp#dhcpv6-options
@@ -840,7 +847,7 @@ Removing an entry from settings file will reset it to the default value. Deletin
 
 Please follow these steps to create a new password for your user account:
 
-1. Installeer `htpasswd`. Installeer onder Linux het hulpprogrammapakket in plaats van de Apache2-webserver:
+1. Install `htpasswd`. On Linux, install the utility package instead of the Apache2 Web Server:
 
    - Ubuntu:
 
