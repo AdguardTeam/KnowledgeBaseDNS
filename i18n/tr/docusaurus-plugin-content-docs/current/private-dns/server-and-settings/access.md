@@ -1,5 +1,5 @@
 ---
-title: Erişim ayarları
+title: Access settings
 sidebar_position: 3
 ---
 

@@ -35,6 +35,18 @@ If you are creating a blocklist, we recommend using the [Adblock-style syntax][]
 
 If you’re maintaining either a `/etc/hosts`-style blocklist or multiple filtering lists (regardless of type), we provide a tool for blocklist compilation. We named it [Hostlist compiler][] and we use it ourselves to create [AdGuard DNS filter][].
 
+## What the filtering engine checks {#what-the-filtering-engine-checks}
+
+The filtering engine checks both DNS queries and DNS responses. It applies rules to:
+
+- the query domain name;
+- the targets of `CNAME` records in the response;
+- the IP addresses in the `A` and `AAAA` records in the response.
+
+A rule can therefore block a response even when the query name does not match the rule. For example, the rule `||roblox.com.` matches the CNAME target `clientsettingscdn.roblox.com.edgekey.net`. A query for `clientsettingscdn.roblox.com` can be blocked, even though the query name does not match the rule.
+
+A pattern without an end anchor (`^` or a trailing `|`) does not require the hostname to end at the pattern. A trailing dot does not anchor the pattern to the end of the name. Such a pattern can match a longer name, including a CNAME target. To require the hostname to end at the pattern, add `^`. For example, `||roblox.com^` matches `roblox.com` and `sub.roblox.com`, but not `roblox.com.edgekey.net`.
+
 ## Basic examples {#basic-examples}
 
 - `||example.org^`: block access to the `example.org` domain and all its subdomains, like `www.example.org`.
@@ -130,6 +142,8 @@ You can change the behavior of a rule by adding modifiers. Modifiers must be loc
 :::note
 
 If a rule contains a modifier not listed in this document, the whole rule **must be ignored**. This way we avoid false-positives when people are trying to use unmodified browser ad blockers’ filter lists like EasyList or EasyPrivacy.
+
+This rule applies to the filtering engine. Some compilers can remove unsupported modifiers before the engine receives the list. Removing a modifier can widen a rule’s scope, so do this only when the wider scope is acceptable.
 
 :::
 
@@ -397,7 +411,7 @@ The `important` modifier applied to a rule increases its priority over any other
 
 **例:**
 
-- この例では:
+- In this example:
 
   ```none
   ||example.org^$important
@@ -406,7 +420,7 @@ The `important` modifier applied to a rule increases its priority over any other
 
   `||example.org^$important` will block all requests to `*.example.org` despite the exception rule.
 
-- この例では:
+- In this example:
 
   ```none
   ||example.org^$important
@@ -497,92 +511,92 @@ The list of allowed tags:
 
 :::note
 
-`respgeo` は AdGuard DNS でのみ使用できます。
+The `respgeo` modifier can only be used in AdGuard DNS.
 
 :::
 
-`respgeo` 修飾子を使用すると、DNS 応答で返される IP アドレスの国または ASN に基づいてルールを適用できます。この修飾子は**宛先**IPアドレス（ドメイン解決によって引き出されるIPアドレス）を確認します。ユーザー、デバイス、DNSクライアントのIPアドレス、国、ASNの確認は**行いません**。
+The `respgeo` modifier allows you to apply rules based on the country or ASN of the IP address returned in the DNS response. It checks the **destination** IP address — the IP address the domain resolves to. It does **not** check the IP address, country, or ASN of the user, device, or DNS client.
 
 ##### 応答の国によるブロック
 
-修飾子の値は、ISO 3166-1 alpha-2 形式で2文字の国コードである必要があります。国を特定できない応答に一致させるには、`--`を使用することもできます。
+The value of the modifier must be a two-letter country code in ISO 3166-1 alpha-2 format. You can also use `--` to match responses where the country could not be determined.
 
 **例:**
 
-- `||*^$respgeo=US`：DNS応答内のIPアドレスが米国（US）に関連付けられている場合、ドメインをブロックします。
-- `||*^$respgeo=FR|DE`：DNS応答内のIPアドレスがフランスまたはドイツに関連付けられている場合、ドメインをブロックします。
-- `||*^$respgeo=--`：DNS応答内のIPアドレスの国が不明な場合にドメインをブロックします。
-- `||*^$respgeo=~--`：DNS応答に含まれるIPアドレスの国が判明している場合、ドメインをブロックします。
-- `@@||whitehouse.gov^`：`whitehouse.gov` が `respgeo` 修飾子付きのワイルドカードルールでブロックされている場合でも、`whitehouse.gov` を許可します。
-- `@@||example.org^$respgeo=US`：DNS応答内のIPアドレスが米国（US）に関連付けられている場合、`example.org` を許可します。
-- `||whitehouse.gov^$respgeo=US`：DNS応答内のIPアドレスが米国（US）に関連付けられている場合にのみ、`whitehouse.gov` をブロックします。
-- この例では:
+- `||*^$respgeo=US`: block domains if the IP address in the DNS response is associated with the United States.
+- `||*^$respgeo=FR|DE`: block domains if the IP address in the DNS response is associated with France or Germany.
+- `||*^$respgeo=--`: block domains if the country of the IP address in the DNS response is unknown.
+- `||*^$respgeo=~--`: block domains if the country of the IP address in the DNS response is known.
+- `@@||whitehouse.gov^`: allow `whitehouse.gov`, even if it is blocked by a wildcard rule with the `respgeo` modifier.
+- `@@||example.org^$respgeo=US`: allow `example.org` if the IP address in the DNS response is associated with the United States.
+- `||whitehouse.gov^$respgeo=US`: blocks `whitehouse.gov` only if the IP address in the DNS response is associated with the United States.
+- In this example:
 
   ```none
   ||whitehouse.gov^
   @@||whitehouse.gov^$respgeo=US
   ```
 
-  `@@||whitehouse.gov^$respgeo=US` は `whitehouse.gov` を**許可しません**。これは、最初のルールがリクエストデータを検査してクエリをブロックする一方で、2番目のルールは応答を検査して許可しようとするためです。
+  `@@||whitehouse.gov^$respgeo=US` will **not** allow `whitehouse.gov`, because the first rule blocks the query by inspecting request data, while the second tries to allow it by inspecting the response.
 
-条件を反転するには、`~` を使用します:
+You can use `~` to invert the condition:
 
-- `||*^$respgeo=~DE`：DNS応答内のIPアドレスがドイツに関連付けられてい**ない**場合、ドメインをブロックします。
+- `||*^$respgeo=~DE`: block domains if the IP address in the DNS response is **not** associated with Germany.
 
-**制限事項**
+**Limitations**
 
-`respgeo` 修飾子は、現在の*クエリログ*のロジックに従って、単一の計算されたIPアドレスと国を使用します。ドメインが複数のIPアドレスまたは国に解決される場合、AdGuard DNSは返されたすべてのIPアドレスを解析するわけではありません。
+The `respgeo` modifier uses a single calculated IP address and country according to the current *Query log* logic. If a domain resolves to multiple IP addresses or countries, AdGuard DNS does not analyze all returned IP addresses.
 
-多くのドメインはCDN、ロードバランシング、または地理的に分散したインフラストラクチャを使用しているため、検出される国は時間の経過とともに変わる可能性があります。
+Because many domains use CDNs, load balancing, or geographically distributed infrastructure, the detected country may change over time.
 
-国を特定できない場合、GeoIP条件は一致しません。不明な国の応答に一致させるには、`respgeo=--` を使用してください。
+If the country cannot be determined, the GeoIP condition will not match. Use `respgeo=--` to match responses with an unknown country.
 
-`respgeo` 修飾子を使ったルールは、「*クエリログ*」では通常のルールとして表示されます。
+Rules with the `respgeo` modifier are displayed in the *Query log* as regular rules.
 
 ##### ASNによるブロッキング
 
-`respgeo` 修飾子は、DNS 応答で返される IP アドレスの ASN に基づくルールの適用に使用することもできます。
+The `respgeo` modifier can also be used to apply rules based on the ASN of the IP address returned in the DNS response.
 
-ASN は「**自律システム番号**（Autonomous System Number）」の略です。自律システム（ISP、ホスティングプロバイダー、クラウドプロバイダー、企業、その他の組織によって運用されるネットワーク）を識別する番号なのです。
+ASN stands for **Autonomous System Number**. It identifies an autonomous system — a network operated by an ISP, hosting provider, cloud provider, company, or other organization.
 
-この修飾子は**宛先**ASN（ドメイン解決によって引き出されるIPアドレスに属しているASN）を確認します。ユーザー、デバイス、DNSクライアントのASNの確認は**行いません**。
+This modifier checks the **destination ASN** — the ASN associated with the IP address the domain resolves to. It does **not** check the ASN of the user, device, or DNS client.
 
-修飾子の値は、`AS<number>` 形式のASNである必要があります。例えば `AS15169` です。
+The value of the modifier must be an ASN in the `AS<number>` format, for example `AS15169`.
 
 **例:**
 
-- `||*^$respgeo=AS15169`：DNS応答内のIPアドレスがASN AS15169に属している場合、ドメインをブロックします。
-- `||*^$respgeo=AS15169|AS8075`：DNS応答内のIPアドレスがASN AS15169またはAS8075に属している場合、ドメインをブロックします。
-- `||*^$respgeo=AS--`：DNS応答内のIPアドレスのASNが不明な場合、ドメインをブロックします。
-- `||*^$respgeo=~AS--`：DNS応答内のIPアドレスのASNが判明している場合、ドメインをブロックします。
-- `@@||google.com^$respgeo=AS15169`：DNS応答内のIPアドレスがASN AS15169に属する場合、`google.com`を許可します。
-- `||google.com^$respgeo=AS15169`：DNS応答内のIPアドレスがASN AS15169に属する場合にのみ、`google.com`をブロックします。
-- この例では:
+- `||*^$respgeo=AS15169`: block domains if the IP address in the DNS response belongs to ASN AS15169.
+- `||*^$respgeo=AS15169|AS8075`: block domains if the IP address in the DNS response belongs to ASN AS15169 or AS8075.
+- `||*^$respgeo=AS--`: block domains if the ASN of the IP address in the DNS response is unknown.
+- `||*^$respgeo=~AS--`: block domains if the ASN of the IP address in the DNS response is known.
+- `@@||google.com^$respgeo=AS15169`: allow `google.com` if the IP address in the DNS response belongs to ASN AS15169.
+- `||google.com^$respgeo=AS15169`: block `google.com` only if the IP address in the DNS response belongs to ASN AS15169.
+- In this example:
 
   ```none
   ||google.com^
   @@||google.com^$respgeo=AS15169
   ```
 
-  `@@||google.com^$respgeo=AS15169` は `google.com` を**許可しません**。これは、最初のルールがリクエストデータを検査してクエリをブロックする一方で、2番目のルールは応答を検査して許可しようとするためです。
+  `@@||google.com^$respgeo=AS15169` will **not** allow `google.com`, because the first rule blocks the query by inspecting request data, while the second tries to allow it by inspecting the response.
 
-条件を反転するには、`~` を使用します:
+You can use `~` to invert the condition:
 
-- `||*^$respgeo=~AS15169`：DNS応答内のIPアドレスがASN AS15169に**属さない**場合、ドメインをブロックします。
+- `||*^$respgeo=~AS15169`: block domains if the IP address in the DNS response does **not** belong to ASN AS15169.
 
-**制限事項**
+**Limitations**
 
-`respgeo` 修飾子は、現在の*クエリログ*のロジックに従って、単一の計算されたIPアドレスとASNを使用します。ドメインが複数のIPアドレスまたはASNに解決される場合、AdGuard DNSは返されたすべてのASNを解析するわけではありません。
+The `respgeo` modifier uses a single calculated IP address and ASN according to the current *Query log* logic. If a domain resolves to multiple IP addresses or ASNs, AdGuard DNS does not analyze all returned ASNs.
 
-大規模なCDN、クラウド、またはホスティングのASNには、多くの無関係なウェブサイトが含まれている場合があります。 ASNをブロックすると、想定よりも多くのドメインに影響を及ぼす可能性があります。
+Large CDN, cloud, or hosting ASNs may contain many unrelated websites. Blocking an ASN may therefore affect more domains than expected.
 
-ASNを特定できない場合、ASN条件は一致しません。不明なASNの応答に一致させるには、`respgeo=AS--` を使用してください。
+If the ASN cannot be determined, the ASN condition will not match. Use `respgeo=AS--` to match responses with an unknown ASN.
 
-ASNは必ず特定の企業、製品、またはサービスに当てはまるわけではありません。 ASNは解決されたIPアドレスに関連付けられたネットワークのみを識別するのです。
+ASN does not always correspond to a specific company, product, or service. It only identifies the network associated with the resolved IP address.
 
-`respgeo` 修飾子を使ったルールは、「*クエリログ*」では通常のルールとして表示されます。
+Rules with the `respgeo` modifier are displayed in the *Query log* as regular rules.
 
-## `/etc/hosts`風の構文 {#etc-hosts-syntax}
+## `/etc/hosts`-style syntax {#etc-hosts-syntax}
 
 For each host a single line should be present with the following information:
 
@@ -632,6 +646,8 @@ What it’s capable of:
 
 3. Cleanup the resulting list: deduplicate, remove invalid rules, and compress the list.
 
+Unsupported modifiers are normally ignored by the filtering engine. The compiler can remove them with the opt-in `RemoveModifiers` transformation. This can widen a rule to the whole domain, so review the [transformation documentation][] before you enable it.
+
 <!-- local links -->
 
 
@@ -649,3 +665,4 @@ What it’s capable of:
 [regexp]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
 [rfc1035]: https://tools.ietf.org/html/rfc1035#section-3.5
 [traditional Adblock-style syntax]: https://adguard.com/kb/general/ad-filtering/create-own-filters/
+[transformation documentation]: https://github.com/AdguardTeam/HostlistCompiler#remove-modifiers

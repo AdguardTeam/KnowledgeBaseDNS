@@ -76,7 +76,7 @@ Tus clientes no podrán usar el dominio entre el momento en que lo elimines y el
 
 :::
 
-## Limitaciones
+## Limitations
 
 Un _Account IP_ cambia la dirección a la que se resuelve tu dominio. Esto es lo que no cubre:
 

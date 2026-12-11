@@ -5,7 +5,7 @@ sidebar_position: 9
 
 :::warning
 
-Work on this article is still in progress. It may be reworked.
+Cet article est encore en cours de rédaction. It may be reworked.
 
 :::
 
@@ -99,7 +99,7 @@ AdGuard Home is basically a DNS proxy that sends your DNS queries to upstream se
 
 You can specify upstreams that will be used for specific domains using the dnsmasq-like syntax (see the documentation for the option `--server` [here][dnsmasq-man]). This feature is intended for private nameservers which deal with intranet domains.
 
-La syntaxe est :
+The syntax is:
 
 ```none
 [/domain1/domain2/domainN/]<upstreamString>
@@ -378,6 +378,12 @@ The `dns` object configures the DNS server. Il a les propriétés suivantes :
 
 - `ratelimit`: DDoS protection, specifies how many queries per second AdGuard Home should handle. Anything above that is silently dropped. To disable set to `0`, default is `20`. Safe to disable if DNS server is not available from internet.
 
+  :::note
+
+  The `ratelimit`, `ratelimit_subnet_len_ipv4`, `ratelimit_subnet_len_ipv6`, and `ratelimit_whitelist` settings currently apply only to plain DNS over UDP. See [issue 8809][8809] for progress.
+
+  :::
+
 - `ratelimit_subnet_len_ipv4`: Subnet length for IPv4 addresses used for rate limiting requests. Default is `24`.
 
 - `ratelimit_subnet_len_ipv6`: Subnet length for IPv6 addresses used for rate limiting requests. Default is `56`.
@@ -638,13 +644,13 @@ The `querylog` object configures _Query log_ settings. Il a les propriétés sui
 
 ### `statistics` {#statistics}
 
-The `statistics` object configures statistics settings. Il a les propriétés suivantes :
+L'objet `statistics` configure les paramètres de statistiques. Il a les propriétés suivantes :
 
-- `enabled`: Defines, whether statistics are enabled.
+- `enabled` : Indique si les statistiques sont activées.
 
-- `interval`: Time interval for statistics. It is a string with human-readable duration between an hour (1h) and a year (8760h).
+- `interval` : Intervalle de temps pour les statistiques. C'est une chaîne de caractères avec une durée lisible par l'humain entre une heure (1h) et une année (18760h).
 
-- `ignored`: List of host names, which should not be counted. It supports AdBlock rule syntax.
+- `ignored` : Liste des noms d'hôtes qui ne doivent pas être comptés. It supports AdBlock rule syntax.
 
 - `ignored_enabled`: Indicates whether or not to ignore hosts from the `ignored` list.
 
@@ -654,35 +660,35 @@ The `statistics` object configures statistics settings. Il a les propriétés su
 
 List of filters. Each filter has the following properties:
 
-- `enabled`: Current filter’s status (enabled/disabled).
+- `enabled` : Statut du filtre actuel (activé/désactivé).
 
-- `url`: URL pointing to the filter contents (filtering rules).
+- `url` : URL pointant vers le contenu du filtre (règles de filtrage).
 
-- `name`: The name of the filter. If it’s an AdGuard syntax filter, it will be updated automatically; otherwise, it will stay unchanged.
+- `name` : Le nom du filtre. S'il s'agit d'un filtre de syntaxe AdGuard, il sera mis à jour automatiquement ; sinon, il restera inchangé.
 
-- `last_updated`: Time when the filter was last updated from server.
+- `last_updated` : Heure de la denière mise à jour du filtre depuis le serveur.
 
-- `id`: Filter ID (must be unique).
+- `id` : ID du filtre (doit être unique).
 
 ### `dhcp` {#dhcp}
 
-Built-in DHCP server configuration. See also the [DHCP][DHCPv4] article. Il a les propriétés suivantes :
+Configuration intégrée du serveur DHCP. Voir aussi l'article [DHCP][DHCPv4]. Il a les propriétés suivantes :
 
-- `enabled`: DHCP server status.
+- `enabled` : Statut du serveur DHCP.
 
-- `interface_name`: Network interface name (`eth0`, `en0`, and so on).
+- `interface_name` : Nom de l'interface réseau (`eth0`, `en0`, etc.).
 
-- `dhcpv4`: DHCPv4 settings. Il a les propriétés suivantes :
+- `dhcpv4` : Paramètres DHCPv4. Il a les propriétés suivantes :
 
-  - `gateway_ip`: Gateway IP address.
+  - `gateway_ip` : Adresse IP de la passerelle.
 
-  - `subnet_mask`: Subnet mask.
+  - `subnet_mask` : Masque de sous-réseau.
 
-  - `range_start`, `range_end`: The start and the end of the leased IP address range.
+  - `range_start`, `range_end` : Le début et la fin de la plage d'adresses IP louées.
 
-  - `lease_duration`: Lease duration in seconds. If `0`, use the default duration of 24 hours.
+  - `lease_duration` : Durée du bail en secondes. Si `0`, utilise la durée par défaut de 24 heures.
 
-  - `icmp_timeout_msec`: Time to wait for an ICMP reply to detect an IP conflict, in milliseconds. If `0`, the feature is disabled.
+  - `icmp_timeout_msec` : Délai d'attente d'une réponse ICMP pour détecter un conflit d'adresses IP, en millisecondes. Si `0`, la fonctionnalité est désactivée.
 
   - `options`: Custom DHCP options. See the [DHCP][DHCPv4] article section on these options for more information.
 
@@ -828,6 +834,7 @@ Log settings.
 
 Removing an entry from settings file will reset it to the default value. Deleting the file will reset all settings to the default values.
 
+[8809]: https://github.com/AdguardTeam/AdGuardHome/issues/8809
 [DDR]: https://www.ietf.org/archive/id/draft-ietf-add-ddr-06.html
 [DHCPv4]: /adguard-home/dhcp#dhcpv4-options
 [DHCPv6]: /adguard-home/dhcp#dhcpv6-options

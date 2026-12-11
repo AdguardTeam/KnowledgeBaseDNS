@@ -24,14 +24,14 @@ If you’re configuring AdGuard on multiple managed devices, consider using mana
 1. 前往「控制面板」→「[服务器](https://adguard-dns.io/dashboard/servers)」
 2. 选择所需的服务器
 3. 向下滚动并单击「Setup ID」
-   ![Setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/server_settings_setup_ID.png)
+  ![Setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/server_settings_setup_ID.png)
 4. 复制 **Setup ID**
-   ![服务器 setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/settings_setup_ID.png)
+  ![服务器 setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/settings_setup_ID.png)
 5. 打开应用并粘贴 **Setup ID**
-   ![粘贴 Setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/setup-id-zh_cn.png)
+  ![粘贴 Setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/setup-id-zh_cn.png)
 6. 输入设备名称
 7. 点击「**连接**」
-   ![连接 \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/ConnectMobile.png)
+  ![连接 \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/ConnectMobile.png)
 
 完成！设备已成功连接，并将在控制面板中自动生成设备记录。
 

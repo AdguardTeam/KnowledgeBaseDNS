@@ -5,83 +5,105 @@ sidebar_position: 4
 
 Tato stránka obsahuje seznam dalších doporučení, která vám pomohou zajistit bezpečnost vašeho AdGuard Home.
 
-## Výběr adres serveru
+:::warning
 
-Při prvním spuštění AdGuard Home budete dotázáni, které rozhraní má použít k obsluze běžného DNS. Nejbezpečnější a nejpohodlnější možnost závisí na tom, jak chcete AdGuard Home provozovat. Adresy můžete později změnit tak, že ukončíte AdGuard Home, upravíte pole `dns.bind_hosts` v konfiguračním souboru a znovu AdGuard Home spustíte.
-
-:::note
-
-Uživatelské rozhraní v současné době umožňuje vybrat pouze jedno rozhraní, ale ve skutečnosti můžete prostřednictvím konfiguračního souboru vybrat více adres. V dalších verzích budeme uživatelské rozhraní vylepšovat.
+AdGuard Home is designed primarily for small home and office networks. Running it on a publicly accessible server is possible, but it is not intended to withstand heavy traffic or targeted DDoS attacks.
 
 :::
 
-Pokud hodláte spustit AdGuard Home pouze na **svém počítači,** vyberte zařízení zpětné smyčky (známé také jako "localhost"). Obvykle se nazývá `localhost`, `lo` nebo podobně a má adresu `127.0.0.1`.
+## Choosing server addresses
 
-Pokud plánujete spustit AdGuard Home na **routeru v rámci malé izolované sítě**, vyberte rozhraní s lokální obsluhou. Názvy se mohou lišit, ale obvykle obsahují slova `wlan` nebo `wlp` a mají adresu začínající na `192.168.`. Pokud chcete, aby software v samotném routeru používal také AdGuard Home, měli byste pravděpodobně přidat také adresu zpětné smyčky.
-
-Pokud hodláte spustit AdGuard Home na **veřejně přístupném serveru**, pravděpodobně budete chtít vybrat možnost _Všechna rozhraní_. Upozorňujeme, že tím může být váš server vystaven útokům DDoS, proto si přečtěte níže uvedené části o nastavení přístupu a omezení rychlosti.
-
-## Nastavení přístupu
+The first time you start AdGuard Home, you will be asked which interface it should use to serve plain DNS. The most secure and convenient option depends on how you want to run AdGuard Home. You can change the address(es) later, by stopping your AdGuard Home, editing the `dns.bind_hosts` field in the configuration file, and restarting AdGuard Home.
 
 :::note
 
-Pokud váš AdGuard Home není přístupný zvenčí, můžete tuto část přeskočit.
+The UI currently only allows you to select one interface, but you can actually select multiple addresses through the configuration file. We will be improving the UI in future releases.
 
 :::
 
-V dolní části stránky _Nastavení_ → _Nastavení DNS_ najdete část _Nastavení přístupu_. Tato nastavení umožňují zakázat klienty, o kterých je známo, že zneužívají instanci AdGuard Home, nebo povolit režim seznamu povolených klientů. Režim Seznam povolených se doporučuje pro veřejné instance, kde je znám počet klientů a kde všichni klienti mohou používat zabezpečený DNS.
+If you intend to run AdGuard Home on **your computer only,** select the loopback device (also known as “localhost”). It is usually called `localhost`, `lo`, or something similar and has the address `127.0.0.1`.
 
-Chcete-li povolit režim Seznam povolených, zadejte do pole _Povolení klienti_ [ClientIDs][cid] (doporučeno) nebo IP adresy povolených klientů.
+If you plan to run AdGuard Home on a **router within a small isolated network**, select the locally-served interface. The names can vary, but they usually contain the words `wlan` or `wlp` and have an address starting with `192.168.`. You should probably also add the loopback address as well, if you want software on the router itself to use AdGuard Home too.
+
+If you intend to run AdGuard Home on a **publicly accessible server,** you’ll probably want to select the _All interfaces_ option.
+
+:::warning
+
+Running AdGuard Home on a publicly accessible server exposes it to the internet and may make it a target for DDoS attacks. If you do this, read the sections on access settings, rate limiting, and resource limits below.
+
+:::
+
+## Access settings
+
+:::note
+
+If your AdGuard Home is not accessible from the outside, you can skip this section.
+
+:::
+
+At the bottom of the _Settings_ → _DNS settings_ page you will find the _Access settings_ section. These settings allow you to either ban clients that are known to abuse your AdGuard Home instance or to enable the Allowlist mode. The Allowlist mode is recommended for public instances where the number of clients is known and all of the clients are able to use secure DNS.
+
+To enable the Allowlist mode, enter [ClientIDs][cid] (recommended) or IP addresses for allowed clients in the _Allowed clients_ field.
 
 [cid]: /adguard-home/clients#client-id
 
-## Zakázání běžného DNS
+## Disabling plain DNS
 
 :::note
 
-Pokud váš AdGuard Home není přístupný zvenčí, můžete tuto část přeskočit.
+If your AdGuard Home is not accessible from the outside, you can skip this section.
 
 :::
 
-Pokud všichni klienti používající váš AdGuard Home mohou používat šifrované protokoly, je vhodné zakázat běžný DNS nebo jej znepřístupnit zvenčí.
+If all clients using your AdGuard Home are able to use encrypted protocols, it is a good idea to disable plain DNS or make it inaccessible from the outside.
 
-Pokud chcete zcela zakázat běžný DNS, můžete tak učinit na stránce _Nastavení_ → _Nastavení šifrování_.
+If you want to completely disable plain DNS serving, you can do so on the _Settings_ → _Encryption settings_ page.
 
-Pokud chcete omezit běžný DNS pouze na interní použití, ukončete AdGuard Home, upravte pole `dns.bind_hosts` v konfiguračním souboru tak, aby obsahovalo pouze adresy zpětné smyčky a restartujte AdGuard Home.
+If you want to restrict plain DNS to internal use only, stop your AdGuard Home, edit the `dns.bind_hosts` field in the configuration file to contain only the loopback address(es), and restart AdGuard Home.
 
-## Omezení rychlosti běžného DNS
+## Plain-DNS ratelimiting
 
 :::note
 
-Pokud váš AdGuard Home není přístupný zvenčí, můžete tuto část přeskočit.
+If your AdGuard Home is not accessible from the outside, you can skip this section.
 
 :::
 
-Výchozí omezení rychlosti běžného DNS na 20 by mělo být obecně dostačující, ale pokud máte seznam známých klientů, můžete je přidat do seznamu povolených klientů a pro ostatní klienty nastavit přísnější omezení rychlosti.
+:::warning
 
-## Obavy týkající se služeb OS
+The `dns.ratelimit` settings currently apply only to plain DNS over UDP. Rate limiting for other protocols, such as plain DNS over TCP, DNS-over-TLS, DNS-over-HTTPS, and DNS-over-QUIC, is not implemented yet. See [issue 8809][ratelimit-issue] for progress.
 
-Aby se zabránilo zvýšení oprávnění prostřednictvím binárního podvržení, je důležité, aby adresář, do kterého je AdGuard Home nainstalován, měl správně nastavené vlastnictví a oprávnění.
+:::
 
-Děkujeme Go Compile za pomoc při psaní této sekce.
+The default plain-DNS ratelimit of 20 should generally be sufficient, but if you have a list of known clients, you can add them to the allowlist and set a stricter ratelimit for other clients.
+
+## Limiting resource usage
+
+The `dns.max_goroutines` setting limits how many incoming requests AdGuard Home processes in parallel. If the number of clients exceeds this value, responses will be delayed and the server may slow down.
+
+## OS service concerns
+
+In order to prevent privilege escalations through binary planting, it is important that the directory where AdGuard Home is installed to has proper ownership and permissions set.
+
+We thank Go Compile for assistance in writing this section.
 
 ### Unix (FreeBSD, Linux, macOS, OpenBSD)
 
-Pracovní adresář AdGuard Home, který je ve výchozím nastavení `/Applications/AdGuardHome` v macOS a `/opt/AdGuardHome` v ostatních unixových systémech, stejně jako samotná binárka, by měl mít obecně vlastnictví `root:root` a neměl by do něj mít možnost zápisu nikdo jiný než `root`. To můžete zkontrolovat následujícím příkazem, ve kterém nahradíte `/opt/AdGuardHome` svým adresářem a `/opt/AdGuardHome/AdGuardHome` svou binárkou:
+AdGuard Home working directory, which is by default `/Applications/AdGuardHome` on macOS and `/opt/AdGuardHome` on other Unix systems, as well as the binary itself should generally have `root:root` ownership and not be writeable by anyone but `root`. You can check this with the following command, replacing `/opt/AdGuardHome` with your directory and `/opt/AdGuardHome/AdGuardHome` with your binary:
 
 ```sh
 ls -d -l /opt/AdGuardHome
 ls -l /opt/AdGuardHome/AdGuardHome
 ```
 
-Poměrně bezpečný výstup by měl vypadat takto:
+A reasonably secure output should look something like this:
 
 ```none
 drwxr-xr-x 4 root root 4096 Jan 1 12:00 /opt/AdGuardHome/
 -rwxr-xr-x 1 root root 29409280 Jan 1 12:00 /opt/AdGuardHome/AdGuardHome
 ```
 
-Všimněte si, že nikdo kromě `root` nemá oprávnění k zápisu, stejně jako vlastnictví `root`. Pokud nejsou oprávnění a/nebo vlastnictví správná, spusťte následující příkazy pod `root`:
+Note the lack of write permission for anyone but `root` as well as `root` ownership. If the permissions and/or ownership are not correct, run the following commands under `root`:
 
 ```sh
 chmod 755 /opt/AdGuardHome/ /opt/AdGuardHome/AdGuardHome
@@ -90,25 +112,25 @@ chown root:root /opt/AdGuardHome/ /opt/AdGuardHome/AdGuardHome
 
 ### Windows
 
-Princip je stejný i ve Windows: ujistěte se, že adresář AdGuard Home, obvykle `C:\Program Files\AdGuardHome`, a binární soubor `AdGuardHome.exe` mají oprávnění, která umožní čtení a spuštění/vypsání pouze běžným uživatelům.
+The principle is the same on Windows: make sure that the AdGuard Home directory, typically `C:\Program Files\AdGuardHome`, and the `AdGuardHome.exe` binary have the permissions that would only allow regular users to read and execute/list them.
 
-V budoucnu plánujeme vydat sestavení pro Windows jako instalační soubory MSI, které zajistí, že se tato funkce provede automaticky.
+In the future we plan to release Windows builds as MSI installer files that make sure that this is performed automatically.
 
-## Ověření verze {#verify-releases}
+## Verify releases {#verify-releases}
 
-Spustitelné soubory, které sestavujeme, podepisujeme, abyste si mohli ověřit, že byly vytvořeny námi a nikým jiným. V archivu se nachází malý soubor s příponou `.sig`, který obsahuje údaje o podpisu. Pokud někdo nahradí binární soubor v archivu, budete vědět, že se nejedná o oficiální verzi od společnosti AdGuard.
+We sign the executable files that we build so that you can verify that they were created by us and not by anyone else. Inside an archive file, there is a small file with a `.sig` extension that contains the signature data. If someone replaces the binary file inside an archive, you’ll know it isn’t an official release from AdGuard.
 
-### Jak ověřit, že spustitelný soubor byl vytvořen AdGuardem? {#how-to-verify-executable}
+### How to verify that the executable file was built by AdGuard? {#how-to-verify-executable}
 
-1. Rozbalte archivní soubor AdGuard Home.
+1. Unpack the AdGuard Home archive file.
 
-2. Načtěte veřejný klíč AdGuard Home z klíčového serveru. Pro **aktuální verze** spusťte:
+2. Import the AdGuard Home public key from the keyserver. For **current releases,** run:
 
    ```sh
    gpg --keyserver 'keys.openpgp.org' --recv-key '28645AC9776EC4C00BCE2AFC0FE641E7235E2EC6'
    ```
 
-   Výše uvedený příkaz vypíše něco podobného tomuto:
+   The above command will print something similar to:
 
    ```none
    gpg: key 0FE641E7235E2EC6: public key "AdGuard <devteam@adguard.com>" imported
@@ -116,21 +138,21 @@ Spustitelné soubory, které sestavujeme, podepisujeme, abyste si mohli ověřit
    gpg:               imported: 1
    ```
 
-3. Ověřte.
+3. Verify.
 
-   - V UNIX:
+   - On UNIX:
 
      ```sh
      gpg --verify AdGuardHome/AdGuardHome.sig
      ```
 
-   - Ve Windows (možná budete muset nainstalovat PGP):
+   - On Windows (you might need to install PGP):
 
      ```ps1
      gpg --verify AdGuardHome/AdGuardHome.exe.sig
      ```
 
-   Uvidíte něco takového:
+   You'll see something like this:
 
    ```none
    gpg: assuming signed data in 'AdGuardHome/AdGuardHome'
@@ -140,13 +162,13 @@ Spustitelné soubory, které sestavujeme, podepisujeme, abyste si mohli ověřit
    gpg: Good signature from "AdGuard <devteam@adguard.com>" [ultimate]
    ```
 
-   Zkontrolujte následující:
+   Check the following:
 
-   - RSA klíč: musí být `28645AC9776EC4C00BCE2AFC0FE641E7235E2EC6`;
-   - název vydavatele: musí být `AdGuard`;
-   - E-mailová adresa: musí být `devteam@adguard.com`;
+   - RSA key: must be `28645AC9776EC4C00BCE2AFC0FE641E7235E2EC6`;
+   - issuer name: must be `AdGuard`;
+   - E-mail address: must be `devteam@adguard.com`;
 
-   Může se také zobrazit následující varování:
+   There may also be the following warning:
 
    ```none
    gpg: WARNING: The key's User ID is not certified with a trusted signature!
@@ -154,9 +176,10 @@ Spustitelné soubory, které sestavujeme, podepisujeme, abyste si mohli ověřit
    Primary key fingerprint: 2864 5AC9 776E C4C0 0BCE  2AFC 0FE6 41E7 235E 2EC6
    ```
 
-### Reprodukce sestavení AdGuard Home {#reproducing-builds}
+### Reproducing AdGuard Home builds {#reproducing-builds}
 
-AdGuard Home používá [reprodukovatelná sestavení][repr]. Podívejte se na `build-release.sh` v naší [dokumentaci ke skriptům pro sestavení][build].
+AdGuard Home uses [reproducible builds][repr]. See the `build-release.sh` section in our [build script documentation][build].
 
 [build]: https://github.com/AdguardTeam/AdGuardHome/tree/master/scripts
+[ratelimit-issue]: https://github.com/AdguardTeam/AdGuardHome/issues/8809
 [repr]: https://reproducible-builds.org/

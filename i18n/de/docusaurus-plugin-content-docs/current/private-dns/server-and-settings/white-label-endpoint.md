@@ -76,7 +76,7 @@ Ihre Kunden können die Domain zwischen dem Zeitpunkt der Löschung und der Veri
 
 :::
 
-## Einschränkungen
+## Limitations
 
 Eine _Konto-IP_ ändert die Adresse, zu der Ihre Domain aufgelöst wird. Einige Dinge deckt sie nicht ab:
 

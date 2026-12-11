@@ -246,25 +246,25 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
 
   Возможные значения:
 
-  - `default`: простой формат. Пример:
+  - `default`: простой формат. Example:
 
     ```none
     INFO service started prefix=program addr=127.0.0.1:53
     ```
 
-  - 'json': структурированный формат JSON. Пример:
+  - 'json': структурированный формат JSON. Example:
 
     ```json
     {"level":"INFO","msg":"service started","prefix":"program","addr":"127.0.0.1:53"}
     ```
 
-  - `jsonhybrid`: то же, что `json`, но с ограниченным количеством полей. Пример:
+  - `jsonhybrid`: то же, что `json`, но с ограниченным количеством полей. Example:
 
     ```json
     {"level":"INFO","msg":"service started, attrs: prefix=program addr=127.0.0.1:53"}
     ```
 
-  - `text`: структурированный текстовый формат. Пример:
+  - `text`: структурированный текстовый формат. Example:
 
     ```none
     level=INFO msg="service started" prefix=program addr=127.0.0.1:53

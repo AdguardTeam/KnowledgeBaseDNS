@@ -24,14 +24,14 @@ If you’re configuring AdGuard on multiple managed devices, consider using mana
 1. Перейдите на _Панель управления_ → [_Серверы_](https://adguard-dns.io/dashboard/servers).
 2. Выберите нужный сервер.
 3. Прокрутите вниз и нажмите _ID установки_.
-   ![ID установки \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/server_settings_setup_ID.png)
+  ![ID установки \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/server_settings_setup_ID.png)
 4. Скопируйте **ID установки**.
-   ![ID установки сервера \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/settings_setup_ID.png)
+  ![ID установки сервера \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/settings_setup_ID.png)
 5. Откройте приложение и вставьте **ID установки**.
-   ![Вставить ID установки сервера \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/SetupIDMobile.png)
+  ![Вставить ID установки сервера \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/SetupIDMobile.png)
 6. Выберите название устройства.
 7. Нажмите **Подключиться**.
-   ![Подключиться \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/ConnectMobile.png)
+  ![Подключиться \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/ConnectMobile.png)
 
 Готово! Теперь вы подключены, и устройство будет автоматически добавлено на Панель управления.
 

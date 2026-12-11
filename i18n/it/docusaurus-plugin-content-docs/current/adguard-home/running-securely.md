@@ -5,83 +5,105 @@ sidebar_position: 4
 
 Questa pagina contiene un elenco di consigli aggiuntivi per garantire la sicurezza di AdGuard Home.
 
-## Scegliere gli indirizzi del server
+:::warning
 
-Al primo avvio di AdGuard Home, ti sarà chiesto quale interfaccia dovrebbe utilizzare per servire il DNS semplice. L'opzione più sicura e conveniente dipende da come vuoi eseguire AdGuard Home. Puoi modificare gli indirizzi in seguito, arrestando AdGuard Home, modificando il campo `dns.bind_hosts` nel file di configurazione, e riavviando AdGuard Home.
-
-:::note
-
-Al momento, l'UI ti consente soltanto di selezionare un'interfaccia, ma puoi selezionarne più di una tramite il file di configurazione. Miglioreremo l'UI nelle versioni future.
+AdGuard Home is designed primarily for small home and office networks. Running it on a publicly accessible server is possible, but it is not intended to withstand heavy traffic or targeted DDoS attacks.
 
 :::
 
-Se intendi eseguire AdGuard Home **solo sul tuo computer**, seleziona il dispositivo di loopback (noto anche come "localhost"). Solitamente si chiama `localhost`, `lo`, o qualcosa di simile, e ha l'indirizzo `127.0.0.1`.
+## Choosing server addresses
 
-Se prevedi di eseguire AdGuard Home su un **router all'interno di una piccola rete isolata**, seleziona l'interfaccia servita localmente. I nomi possono variare, ma solitamente contengono le parole `wlan` o `wlp` e hanno un indirizzo che inizia per `192.168.`. Probabilmente dovresti anche aggiungere l'indirizzo di loopback, se desideri che il software sia anche sul router stesso, per utilizzare AdGuard Home.
-
-Se intendi eseguire AdGuard Home su un **server pubblicamente accessibile**, vorrai probabilmente selezionare l'opzione "Tutte le interfacce". Nota che, questo, potrebbe esporre il tuo server agli attacchi DDoS, quindi, sei pregato di leggere le sezioni sulle impostazioni d'accesso e sulla limitazione della frequenza, di seguito.
-
-## Impostazioni di accesso
+The first time you start AdGuard Home, you will be asked which interface it should use to serve plain DNS. The most secure and convenient option depends on how you want to run AdGuard Home. You can change the address(es) later, by stopping your AdGuard Home, editing the `dns.bind_hosts` field in the configuration file, and restarting AdGuard Home.
 
 :::note
 
-Se il tuo AdGuard Home non è accessibile dall'esterno, puoi saltare questa sezione.
+The UI currently only allows you to select one interface, but you can actually select multiple addresses through the configuration file. We will be improving the UI in future releases.
 
 :::
 
-Nella parte inferiore della pagina _Impostazioni_ → _Impostazioni DNS_, troverai la sezione _Impostazioni d'accesso_. Queste impostazioni consentono di bloccare i client noti per abusare della tua istanza di AdGuard Home oppure di abilitare la modalità Lista consensi. La Modalità Lista consensi è consigliata per le istanze pubbliche in cui il numero di client è noto e tutti i client possono utilizzare il DNS sicuro.
+If you intend to run AdGuard Home on **your computer only,** select the loopback device (also known as “localhost”). It is usually called `localhost`, `lo`, or something similar and has the address `127.0.0.1`.
 
-Per abilitarla, inserisci [CliendIDs][cid] (consigliato) o gli indirizzi IP per i client consentiti nel campo _Client consentiti_.
+If you plan to run AdGuard Home on a **router within a small isolated network**, select the locally-served interface. The names can vary, but they usually contain the words `wlan` or `wlp` and have an address starting with `192.168.`. You should probably also add the loopback address as well, if you want software on the router itself to use AdGuard Home too.
+
+If you intend to run AdGuard Home on a **publicly accessible server,** you’ll probably want to select the _All interfaces_ option.
+
+:::warning
+
+Running AdGuard Home on a publicly accessible server exposes it to the internet and may make it a target for DDoS attacks. If you do this, read the sections on access settings, rate limiting, and resource limits below.
+
+:::
+
+## Access settings
+
+:::note
+
+If your AdGuard Home is not accessible from the outside, you can skip this section.
+
+:::
+
+At the bottom of the _Settings_ → _DNS settings_ page you will find the _Access settings_ section. These settings allow you to either ban clients that are known to abuse your AdGuard Home instance or to enable the Allowlist mode. The Allowlist mode is recommended for public instances where the number of clients is known and all of the clients are able to use secure DNS.
+
+To enable the Allowlist mode, enter [ClientIDs][cid] (recommended) or IP addresses for allowed clients in the _Allowed clients_ field.
 
 [cid]: /adguard-home/clients#client-id
 
-## Disabilitare il DNS semplice
+## Disabling plain DNS
 
 :::note
 
-Se il tuo AdGuard Home non è accessibile dall'esterno, puoi saltare questa sezione.
+If your AdGuard Home is not accessible from the outside, you can skip this section.
 
 :::
 
-Se tutti i client che utilizzano AdGuard Home possono utilizzare i protocolli crittografati, è una buona idea disabilitare il DNS semplice o renderlo inaccessibile dall'esterno.
+If all clients using your AdGuard Home are able to use encrypted protocols, it is a good idea to disable plain DNS or make it inaccessible from the outside.
 
-Se desideri disabilitare completamente il DNS semplice, puoi farlo sulla pagina _Impostazioni_ → _Impostazioni crittografiche_.
+If you want to completely disable plain DNS serving, you can do so on the _Settings_ → _Encryption settings_ page.
 
-Se desideri limitarlo al solo uso interno, arresta il tuo AdGuard Home, modifica il campo `dns.bind_hosts` nel file di configurazione affinché contenga soltanto gli indirizzi di loopback, e riavvia AdGuard Home.
+If you want to restrict plain DNS to internal use only, stop your AdGuard Home, edit the `dns.bind_hosts` field in the configuration file to contain only the loopback address(es), and restart AdGuard Home.
 
-## Limitazione della frequenza del DNS semplice
+## Plain-DNS ratelimiting
 
 :::note
 
-Se il tuo AdGuard Home non è accessibile dall'esterno, puoi saltare questa sezione.
+If your AdGuard Home is not accessible from the outside, you can skip this section.
 
 :::
 
-Il limite di frequenza predefinito del DNS semplice di 20 dovrebbe essere generalmente sufficiente, ma se hai un elenco dei client noti, puoi aggiungerli all'elenco dei consentiti e impostare un limite più rigido per gli altri client.
+:::warning
 
-## Problemi di servizio dell'OS
+The `dns.ratelimit` settings currently apply only to plain DNS over UDP. Rate limiting for other protocols, such as plain DNS over TCP, DNS-over-TLS, DNS-over-HTTPS, and DNS-over-QUIC, is not implemented yet. See [issue 8809][ratelimit-issue] for progress.
 
-Per poter prevenire l'escalation dei privilegi tramite l'inserimento binario, è importante che la cartella in cui AdGuard Home è installato abbia impostati adeguate proprietà e autorizzazioni.
+:::
 
-Ringraziamo Go Compile per l'assistenza nello scrivere questa sezione.
+The default plain-DNS ratelimit of 20 should generally be sufficient, but if you have a list of known clients, you can add them to the allowlist and set a stricter ratelimit for other clients.
+
+## Limiting resource usage
+
+The `dns.max_goroutines` setting limits how many incoming requests AdGuard Home processes in parallel. If the number of clients exceeds this value, responses will be delayed and the server may slow down.
+
+## OS service concerns
+
+In order to prevent privilege escalations through binary planting, it is important that the directory where AdGuard Home is installed to has proper ownership and permissions set.
+
+We thank Go Compile for assistance in writing this section.
 
 ### Unix (FreeBSD, Linux, macOS, OpenBSD)
 
-La directory di lavoro di AdGuard Home, che per impostazione predefinita è `/Applications/AdGuardHome` su macOS e `/opt/AdGuardHome` su altri sistemi Unix, così come il binario stesso, dovrebbe generalmente avere la proprietà di `root:root` e non essere scrivibile da nessuno se non da `root`. Puoi verificarlo con il seguente comando, sostituendo `/opt/AdGuardHome` con la tua cartella e `/opt/AdGuardHome/AdGuardHome` con il tuo binario:
+AdGuard Home working directory, which is by default `/Applications/AdGuardHome` on macOS and `/opt/AdGuardHome` on other Unix systems, as well as the binary itself should generally have `root:root` ownership and not be writeable by anyone but `root`. You can check this with the following command, replacing `/opt/AdGuardHome` with your directory and `/opt/AdGuardHome/AdGuardHome` with your binary:
 
 ```sh
 ls -d -l /opt/AdGuardHome
 ls -l /opt/AdGuardHome/AdGuardHome
 ```
 
-Un risultato ragionevolmente sicuro dovrebbe somigliare al seguente:
+A reasonably secure output should look something like this:
 
 ```none
 drwxr-xr-x 4 root root 4096 Jan 1 12:00 /opt/AdGuardHome/
 -rwxr-xr-x 1 root root 29409280 Jan 1 12:00 /opt/AdGuardHome/AdGuardHome
 ```
 
-Nota la mancanza delle autorizzazioni di scrittura per tutti tranne `root`, nonché la proprietà di `root`. Se le autorizzazioni e/o la proprietà sono errate, esegui i seguenti comandi sotto `root`:
+Note the lack of write permission for anyone but `root` as well as `root` ownership. If the permissions and/or ownership are not correct, run the following commands under `root`:
 
 ```sh
 chmod 755 /opt/AdGuardHome/ /opt/AdGuardHome/AdGuardHome
@@ -90,25 +112,25 @@ chown root:root /opt/AdGuardHome/ /opt/AdGuardHome/AdGuardHome
 
 ### Windows
 
-Il principio è lo stesso su Windows: assicurati che la directory di AdGuard Home, tipicamente `C:\Program Files\AdGuardHome`, e il binario `AdGuardHome.exe` abbiano le autorizzazioni che consentirebbero soltanto agli utenti regolari di leggerli ed eseguirli/elencarli.
+The principle is the same on Windows: make sure that the AdGuard Home directory, typically `C:\Program Files\AdGuardHome`, and the `AdGuardHome.exe` binary have the permissions that would only allow regular users to read and execute/list them.
 
-In futuro, prevediamo di rilasciare le build per Windows come file d'installazione MSI, che assicurino l'esecuzione automatica.
+In the future we plan to release Windows builds as MSI installer files that make sure that this is performed automatically.
 
-## Verificare le release {#verify-releases}
+## Verify releases {#verify-releases}
 
-Firmiamo i file eseguibili che generiamo affinché tu possa verificare che siano stati creati da noi e non da qualcun altro. All'interno di un file di archivio è presente un piccolo file con estensione `.sig` che contiene i dati della firma. Se qualcuno sostituisce il file binario all’interno di un archivio, saprai che non si tratta di una versione ufficiale di AdGuard.
+We sign the executable files that we build so that you can verify that they were created by us and not by anyone else. Inside an archive file, there is a small file with a `.sig` extension that contains the signature data. If someone replaces the binary file inside an archive, you’ll know it isn’t an official release from AdGuard.
 
-### Come verificare che il file eseguibile sia stato compilato da AdGuard? {#how-to-verify-executable}
+### How to verify that the executable file was built by AdGuard? {#how-to-verify-executable}
 
-1. Decomprimi il file di archivio di AdGuard Home.
+1. Unpack the AdGuard Home archive file.
 
-2. Importa la chiave pubblica di AdGuard Home dal server delle chiavi. Per le **versioni attuali,** esegui:
+2. Import the AdGuard Home public key from the keyserver. For **current releases,** run:
 
    ```sh
    gpg --keyserver 'keys.openpgp.org' --recv-key '28645AC9776EC4C00BCE2AFC0FE641E7235E2EC6'
    ```
 
-   Il comando precedente restituirà qualcosa di simile a:
+   The above command will print something similar to:
 
    ```none
    gpg: key 0FE641E7235E2EC6: public key "AdGuard <devteam@adguard.com>" imported
@@ -116,21 +138,21 @@ Firmiamo i file eseguibili che generiamo affinché tu possa verificare che siano
    gpg:               imported: 1
    ```
 
-3. Verifica.
+3. Verify.
 
-   - Su UNIX:
+   - On UNIX:
 
      ```sh
      gpg --verify AdGuardHome/AdGuardHome.sig
      ```
 
-   - Su Windows (potrebbe essere necessario installare PGP):
+   - On Windows (you might need to install PGP):
 
      ```ps1
      gpg --verify AdGuardHome/AdGuardHome.exe.sig
      ```
 
-   Vedrai qualcosa di simile:
+   You'll see something like this:
 
    ```none
    gpg: assuming signed data in 'AdGuardHome/AdGuardHome'
@@ -140,23 +162,24 @@ Firmiamo i file eseguibili che generiamo affinché tu possa verificare che siano
    gpg: Good signature from "AdGuard <devteam@adguard.com>" [ultimate]
    ```
 
-   Verifica quanto segue:
+   Check the following:
 
-   - Chiave RSA: deve essere `28645AC9776EC4C00BCE2AFC0FE641E7235E2EC6`;
-   - nome dell'emittente: deve essere `AdGuard`;
-   - Indirizzo e-mail: deve essere `devteam@adguard.com`;
+   - RSA key: must be `28645AC9776EC4C00BCE2AFC0FE641E7235E2EC6`;
+   - issuer name: must be `AdGuard`;
+   - E-mail address: must be `devteam@adguard.com`;
 
-   Potrebbe inoltre essere visualizzato il seguente avviso:
+   There may also be the following warning:
 
    ```none
-   gpg: ATTENZIONE: l'ID utente della chiave non è certificato da una firma attendibile!
-   gpg:             Non vi è alcuna indicazione che la firma appartenga al proprietario.
-   Impronta digitale della chiave primaria: 2864 5AC9 776E C4C0 0BCE  2AFC 0FE6 41E7 235E 2EC6
+   gpg: WARNING: The key's User ID is not certified with a trusted signature!
+   gpg:          There is no indication that the signature belongs to the owner.
+   Primary key fingerprint: 2864 5AC9 776E C4C0 0BCE  2AFC 0FE6 41E7 235E 2EC6
    ```
 
-### Riproduzione delle build di AdGuard Home {#reproducing-builds}
+### Reproducing AdGuard Home builds {#reproducing-builds}
 
-AdGuard Home utilizza [rilasci riproducibili][repr]. Consulta la sezione `build-release.sh` nella nostra [documentazione dello script di compilazione][build].
+AdGuard Home uses [reproducible builds][repr]. See the `build-release.sh` section in our [build script documentation][build].
 
 [build]: https://github.com/AdguardTeam/AdGuardHome/tree/master/scripts
+[ratelimit-issue]: https://github.com/AdguardTeam/AdGuardHome/issues/8809
 [repr]: https://reproducible-builds.org/

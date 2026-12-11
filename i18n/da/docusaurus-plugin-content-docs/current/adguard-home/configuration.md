@@ -378,6 +378,12 @@ Objektet `dns` opsætter DNS-serveren. Den har flg. egenskaber:
 
 - `ratelimit`: DDoS-beskyttelse, angiver hvor mange forespørgsler pr. sekund AdGuard Home skal håndtere. Alt derover droppes ubemærket. For at deaktivere, sæt til `0`, standard er `20`. Sikker at deaktivere, hvis DNS-server er utilgængelig fra internet.
 
+  :::note
+
+  Indstillingerne `ratelimit`, `ratelimit_subnet_len_ipv4`, `ratelimit_subnet_len_ipv6` og `ratelimit_whitelist` anvendes p.t. kun på almindelig DNS over UDP. Se [problematik 8809][8809] for fremskridt.
+
+  :::
+
 - `ratelimit_subnet_len_ipv4`: Undernetlængde for IPv4-adresser brugt til hastighedsbegrænsende forespørgsler. Standard er '24'.
 
 - `ratelimit_subnet_len_ipv4`: Undernetlængde for IPv4-adresser brugt til hastighedsbegrænsende forespørgsler. Standard er `56`.
@@ -828,6 +834,7 @@ Logindstillinger.
 
 Fjernes en post fra indstillingsfilen, nulstilles den til standardværdien. Slettes filen, nulstilles alle indstillinger til standardværdierne.
 
+[8809]: https://github.com/AdguardTeam/AdGuardHome/issues/8809
 [DDR]: https://www.ietf.org/archive/id/draft-ietf-add-ddr-06.html
 [DHCPv4]: /adguard-home/dhcp#dhcpv4-options
 [DHCPv6]: /adguard-home/dhcp#dhcpv6-options
@@ -860,7 +867,7 @@ Følg disse trin for at oprette en ny brugerkontoadgangskode:
 
    Andre versioner af `htpasswd` kan bruges, men **kun** såfremt de understøtter _bcrypt_-hashkryptering, hvilket udelukker f.eks. de fleste webbaserede `htpasswd`-generatorer.
 
-2. Brug værktøjet `htpasswd` til at generere en ny hash:
+2. Benyt værktøjet `htpasswd` til at generere en ny hash:
 
    - Ubuntu/Fedora:
 

@@ -35,24 +35,36 @@ Såfrremt en sortliste oprettes, anbefales brug af [Adblock-stil syntaksen][]. D
 
 Vedligeholder man enten en sortliste af typen `/etc/hosts` eller flere filtreringslister (uanset type), tilbyder vi et værktøj til kompilering af sortlister. Vi har kaldt den [Hostlist-kompiler][] og bruger den selv til at oprette [AdGuard DNS-filtre][].
 
+## Hvad filtreringsmotoren tjekker {#what-the-filtering-engine-checks}
+
+Filtreringsmotoren tjekker både DNS-forespørgsler og DNS-svar. Den anvender regler på:
+
+- forespørgselsdomænenavnet;
+- målene for `CNAME`-poster i svaret;
+- IP-adresserne i `A`- og `AAAA`-posterne i svaret.
+
+En regel kan derfor blokere et svar, selv når forespørgselsnavnet ikke matcher reglen. F.eks. matcher reglen `||roblox.com.` CNAME-målet `clientsettingscdn.roblox.com.edgekey.net`. En forespørgsel på `clientsettingscdn.roblox.com` kan blive blokeret, selvom forespørgselsnavnet ikke matcher reglen.
+
+Et mønster uden et slutanker (`^` eller et efterstillet `|`) kræver ikke, at værtsnavnet slutter ved mønsteret. Et efterstillet punktum forankrer ikke mønstret til slutningen af navnet. Et sådant mønster kan matche et længere navn, herunder et CNAME-mål. For at kræve, at værtsnavnet slutter ved mønsteret, tilføj `^`. F.eks. matcher `||roblox.com^` hhv. `roblox.com` og `sub.roblox.com`, men ikke `roblox.com.edgekey.net`.
+
 ## Basiseksempler {#basic-examples}
 
-- `||eksempel.org^`: blokér domæneadgang for `eksempel.org` og alle dets underdomæner, f.eks. `www.eksempel.org`.
+- `||example.org^`: Blokér domæneadgang for `example.org` inkl. underdomæner, f.eks. `www.example.org`.
 
-- `||eksempel.org^`: Afblokér domæneadgang til `eksempel.org` og alle dets underdomæner.
+- `||example.org^`: Afblokér domæneadgang til `example.org` inkl. underdomæner.
 
-- `1.2.3.4 eksempel.org`: (Bemærk, gammel `/etc/hosts`-syntakstype) i AdGuard Home, svar med `1.2.3.4` på forespørgsler for `eksempel.org`-domænet, men **ikke** dets underdomæner. Blokér i Private AdGuard DNS adgangen til `eksempel.org`. `www.eksempel.org` forbliver tilladt.
+- `1.2.3.4 example.org`: (Bemærk, gammel `/etc/hosts`-syntakstype) i AdGuard Home, svar med `1.2.3.4` på forespørgsler for `example.org`-domænet, men **ikke** dets underdomæner. Blokér i Private AdGuard DNS adgangen til `example.org`. `www.example.org` forbliver tilladt.
 
   I AdGuard Home er brug af den uspecificerede IP-adresse (`0.0.0.0`) eller en lokal adresse (`127.0.0.1` o.lign.) for en vært essentielt det samme som at blokere denne vært.
 
   ```none
-  # Returnerer IP-adressen 1.2.3.4 for eksempel.org.
-  1.2.3.4 eksempel.org
-  # Blokerer eksempel.org ved at svare med 0.0.0.0.
-  0.0.0.0 eksempel.org
+  # Returnerer IP-adressen 1.2.3.4 for example.org.
+  1.2.3.4 example.org
+  # Blokerer example.org ved at svare med 0.0.0.0.
+  0.0.0.0 example.org
   ```
 
-- `eksempel.org`: En simpel domæneregel. Blokerer `eksempel.org`-domænet, men **ikke** dets underdomæner. `www.eksempel.org` forbliver tilladt.
+- `example.org`: En simpel domæneregel. Blokerer `example.org`-domænet, men **ikke** dets underdomæner. `www.example.org` forbliver tilladt.
 
 - `! Her angives en kommentar` og `# Også en kommentar`: Kommentarer.
 
@@ -67,25 +79,25 @@ Dette er en delmængde af den [traditionelle Adblock-syntakstype][] brugt af web
 modifikatorer = [modifikator0, modifikator1[, ...[, modifikatorN]]]
 ```
 
-- `mønster`: Værtsnavnmasken. Alle værtsnavne matches mod denne maske. Mønsteret kan også indeholde specialtegn, som beskrevet nedenfor.
+- `mønster`: Værtsnavnsmasken. Alle værtsnavne matches mod denne maske. Mønsteret kan også indeholde specialtegn, som beskrevet nedenfor.
 
-- `@@`: den markør, der bruges i undtagelsesreglerne. Ønskes filtrering for de matchende værtsnavne deaktiveret, så start reglen med denne markør.
+- `@@`: den markør, der bruges i undtagelsesreglerne. Ønskes filtrering for de matchende værtsnavne slået fra, start reglen med denne markør.
 
 - `modifikatorer`: Parametre, som tydeliggør reglen. De kan begrænse reglens udstrækning eller endda helt ændre måden, den fungerer på.
 
 ### Specialtegn {#special-characters}
 
-- `*`: jokertegnet. Det bruges til at repræsentere et hvilket som helst tegn. Dette kan også være en tom streng eller en streng af enhver længde.
+- `*`: jokertegnet. Det bruges til at repræsentere ethvert sæt af tegn. Dette kan også være en tom streng eller en streng af enhver længde.
 
-- `||`: Matcher begyndelsen af et værtsnavn, inkl. ethvert underdomæne. F.eks. så matcher `||eksempel.org` `eksempel.org` og `test.eksempel.org`, men ikke `testeksempel.org`.
+- `||`: Matcher begyndelsen af et værtsnavn, inkl. ethvert underdomæne. F.eks. matcher `||example.org` `example.org` og `test.example.org`, men ikke `testexample.org`.
 
-- `^`: separatortegnet. Ulig webbrowser-adblocking, er der intet at adskille/opdele i et værtsnavn, så det eneste formål med dette tegn er at markere slutningen på værtsnavnet.
+- `^`: separatortegnet. Ulig webbrowser-adblocking er der intet at adskille/opdele i et værtsnavn, så dette tegns eneste formål er at markere slutningen på værtsnavnet.
 
-- `|`: En markør for begyndelsen eller slutningen på værtsnavnet. Værdien afhænger af tegnplaceringen i masken. F.eks. svarer reglen `emple.org|` til `eksempel.org`, men ikke til `eksempel.org.com`. `|eksempe` korresponderer med `eksempel.org`, men ikke med `test.eksempel`.
+- `|`: En markør for begyndelsen eller slutningen på værtsnavnet. Værdien afhænger af tegnplaceringen i masken. F.eks. svarer reglen `ample.org|` til `example.org`, men ikke til `example.org.com`. `|example` modsvarer `example.org`, men ikke `test.example`.
 
 ### Regulære udtryk {#regular-expressions}
 
-Ønskes endnu mere fleksibilitet ved regeludarbejdelse, kan [regulære udtryk][regexp] bruges i stedet for standarden, den forenklede matchningssyntaks. Ønskes et regulært udtryk anvendt, skal mønsteret se således ud:
+Ønskes endnu mere fleksibilitet ved regeludarbejdelse, kan [regulære udtryk][regexp] benyttes i stedet for standarden, den forenklede matchningssyntaks. Ønskes et regulært udtryk anvendt, skal mønsteret se således ud:
 
 ```none
 mønster = "/" regexp "/"
@@ -93,9 +105,9 @@ mønster = "/" regexp "/"
 
 **Eksempler:**
 
-- `/eksempel.*/` blokerer værter matchende `eksempel.*`-regexp'et.
+- `/example.*/` blokerer værter matchende `example.*`-regexp'et.
 
-- `@@/eksempel.*/$important` afblokerer værter matchende `eksempel.*`-regexp'et. Bemærk, at denne regel også forudsætter `important`-modifikatoren.
+- `@@/example.*/$important` afblokerer værter matchende `example.*`-regexp'et. Bemærk, at denne regel også forudsætter `important`-modifikatoren.
 
 ### Kommentarer {#comments}
 
@@ -114,22 +126,24 @@ Adfærden for en regel kan ændres ved at tilføje modifikatorer. Modifikatorer 
 
 **Eksempler:**
 
-- ``` ingen ||eksempel.org^$important
+- ```none ||example.org^$important
    ```
 
-  `||eksempel.org^` er det matchende mønster. `$` er afgrænsningstegnet, der signalerer, at resten af reglen er modifikatorer. "important" er modifikationen.
+  `||example.org^` er det matchende mønster. `$` er afgrænsningstegnet, der signalerer, at resten af reglen er modifikatorer. "important" er modifikationen.
 
 - Man ønsker måske at bruge flere modifikatorer i en regel. Adskil dem i så fald med kommaer:
 
   ```none
-  ||eksempel.org^$client=127.0.0.1,dnstype=A
+  ||example.org^$client=127.0.0.1,dnstype=A
   ```
 
-  `||eksempel.org^` er det matchende mønster. `$` er afgrænsningstegnet, der signalerer, at resten af reglen er modifikatorer. `client=127.0.0.1` er [`klient`][]-modifikatoren med dens værdi, `127.0.0.1`. `,` er afgrænsningen mellem modifikatorer. Til sidst, er `dnstype=A` [`dnstype`][]-modifikatoren med sin værdi `A`.
+  `||example.org^` er det matchende mønster. `$` er afgrænsningstegnet, der signalerer, at resten af reglen er modifikatorer. `client=127.0.0.1` er [`klient`][]-modifikatoren med dens værdi, `127.0.0.1`. `,` er afgrænseren mellem modifikatorer. Til sidst, er `dnstype=A` [`dnstype`][]-modifikatoren med sin værdi, `A`.
 
 :::note
 
 Indeholder en regel en modifikator, der ikke er angivet i dette dokument, skal hele regel **ignoreres**. På denne måde undgås falske positiver, når folk forsøger at bruge umodificerede webbrowser-adblockeres filterlister, såsom EasyList eller EasyPrivacy.
+
+Denne regel gælder for filtreringsmotoren. Nogle compilere kan fjerne uunderstøttede modifikatorer, før motoren modtager listen. Fjernelse af en modifikator kan udvide en regels omfang, så gør kun dette, når det udvidede omfang er acceptabelt.
 
 :::
 
@@ -137,19 +151,19 @@ Indeholder en regel en modifikator, der ikke er angivet i dette dokument, skal h
 
 :::note
 
-Modifikatoren `client` kan kun bruges i AdGuard Home og AdGuard DNS.
+Modifikatoren `client` kan kun anvendes i AdGuard Home og AdGuard DNS.
 
 :::
 
-Modifikatoren `client` muliggør at angive de klienter, for hvilke reglen anvendes. Der er to hovedmåder at identificere en klient på:
+Modifikatoren `client` muliggør at angive de klienter, for hvilke reglen anvendes. Der er to primære måder at identificere en klient på:
 
 - Via deres IP-adresse eller CIDR-præfiks. Denne måde fungerer for alle slags klienter.
 
-- Via deres navn. Denne måde fungerer kun for vedvarende klienter (i AdGuard Home) og enheder (i Private AdGuard DNS), som man manuelt har tilføjet.
+- Via deres navn. Denne måde fungerer kun for vedvarende klienter (i AdGuard Home) og enheder (i Private AdGuard DNS), som er blevet tilføjet manuelt.
 
   :::note
 
-  AdGuard Home understøttes p.t. ikke ClientID'er, kun navne. Har man tilføjet en klient med navnet "Min Klient" og ClientID `min-klient`, så bogstavér modifikatoren `$client='Min Klient'` i modsætning til `$client=min-klient`.
+  AdGuard Home understøtter p.t. ikke ClientID'er, kun navne. Er der tilføjet en klient med navnet "Min Klient" og ClientID `min-klient`, så bogstavér modifikatoren `$client='Min Klient'` i modsætning til `$client=min-klient`.
 
   :::
 
@@ -159,7 +173,7 @@ Syntaksen er:
 $client=værdi1|værdi2|...
 ```
 
-Klienter kan også undtages ved at tilføje et `~`-tegn før værdien. I så tilfælde anvendes reglen så ikke på klientens DNS-forespørgsler.
+Klienter kan også undtages ved at tilføje tegnet `~` før værdien. I så tilfælde anvendes reglen ikke på denne klients DNS-forespørgsler.
 
 ```none
 $client=~værdi1
@@ -177,13 +191,13 @@ Når en klient undtages, **skal** man placere `~` uden for anførselstegnene.
 
 - `@@||*^$client=127.0.0.1`: Afblokér alt for localhost.
 
-- `||eksempel.org^$client='Frank\'s bærbare'`: Blokér kun `eksempel.org` for klienten med navnet `Frank's bærbare`. Bemærk, at anførselstegnet (`'`) i navnet skal escapes.
+- `||example.org^$client='Frank\'s laptop'`: Blokér kun `example.org` for klienten med navnet `Frank's laptop`. Bemærk, at anførselstegnet (`'`) i navnet skal escapes.
 
-- `||eksmpel.org^$client=~'Mary\'s\, John\'s\ og Boris\'s bærbarer'`: Blokér `eksmpel.org` for alle undtagen for klientnavnene `Mary's, John's og Boris' bærbarer`. Bemærk, at komma (`,`) også skal escapes.
+- `||example.org^$client=~'Mary\'s\, John\'s\, and Boris\'s laptops'`: Blokér `example.org` for alle undtagen for klientnavnene `Mary's, John's og Boris's laptops`. Bemærk, at komma (`,`) også skal escapes.
 
-- `||eksempel.org^$client=~Mor|~Far|Børn`: Blokér `eksempel.org` for `Børn`, men ikke for `Mor` og `Far`. Dette eksempel viser, hvordan man angiver flere klienter i én regel.
+- `||example.org^$client=~Mom|~Dad|Kids`: Blokér `example.org` for `Kids`, men ikke for `Mom` og `Dad`. Dette eksempel viser, hvordan der angives flere klienter i én regel.
 
-- `||eksempel.org^$client=192.168.0.0/24`: Blokér `eksempel.org` for alle klienter med IP-adresser i området fra `192.168.0.0` til `192.168.0.255`.
+- `||example.org^$client=192.168.0.0/24`: Blokér `example.org` for alle klienter med IP-adresser i området fra `192.168.0.0` til `192.168.0.255`.
 
 #### `denyallow` {#denyallow-modifier}
 
@@ -195,7 +209,7 @@ Syntaksen er:
 $denyallow=domæne1|domæne2|...
 ```
 
-Denne modifikator muliggør at undgå at oprette unødvendige undtagelsesregler, når vores blokeringsregel dækker for mange domæner. Man ønsker måske at blokere alt undtagen nogle få TLD-domæner. Man kan bruge standardmetoden, dvs. regler såsom denne:
+Denne modifikator muliggør at undgå oprettelse af unødvendige undtagelsesregler, når vores blokeringsregel dækker for mange domæner. Man ønsker måske at blokere alt undtagen nogle få TLD-domæner. Så kan standardmetoden benyttes, dvs. regler såsom denne:
 
 ```none
 ! Blokér alt.
@@ -206,7 +220,7 @@ Denne modifikator muliggør at undgå at oprette unødvendige undtagelsesregler,
 @@||net^
 ```
 
-Problemet med denne tilgang er, at man på denne måde også afblokerer sporingsdomæner, som findes på disse TLD'er (f.eks. `google-analytics.com`). Sådan løses dette med `denyallow`:
+Problemet med denne tilgang er, at der på denne måde også afblokeres sporingsdomæner, som findes på disse TLD'er (f.eks. `google-analytics.com`). Sådan løses dette med `denyallow`:
 
 ```none
 *$denyallow=com|net
@@ -218,7 +232,7 @@ Problemet med denne tilgang er, at man på denne måde også afblokerer sporings
 
 - `@@*$denyallow=com|net`: Afblokér alt, undtagen `*.com` og `*.net`.
 
-- `||eksempel.org^$denyallow=sub.eksempel.org`: Blokér `eksempel.org` og `*.eksempel.org`, men ikke `sub.eksempel.org`.
+- `||example.org^$denyallow=sub.eksempel.org`: Blokér `example.org` og `*. example.org`, men ikke `sub.example.org`.
 
 #### `dnstype` {#dnstype-modifier}
 
@@ -239,7 +253,7 @@ Kombinér ikke undtagelsesregler med inklusionsregler. Dette:
 $dnstype=~værdi1|~værdi2
 ```
 
-svarer til dette:
+modsvarer dette:
 
 ```none
 $dnstype=værdi2
@@ -247,13 +261,13 @@ $dnstype=værdi2
 
 **Eksempler:**
 
-- `||eksemple.org^$dnstype=AAAA`: Blokér DNS-forespørgsler for IPv6-adresserne på `eksemple.org`.
+- `||example.org^$dnstype=AAAA`: Blokér DNS-forespørgsler for IPv6-adresserne på `example.org`.
 
-- `||eksemple.org^$dnstype=~A|~CNAME`: Tillad kun `A` og `CNAME` DNS-forespørgsler for `eksemple.org`, blokér resten.
+- `||example.org^$dnstype=~A|~CNAME`: Tillad kun `A` og `CNAME` DNS-forespørgsler for `example.org`, blokér resten.
 
 :::note
 
-Før version **v0.108.0,** brugte AdGuard Home forespørgselstypen til at filtrere svarposterne, i modsætning til selve svarposttypen.  Det gav problemer, da det betød, at der ikke kunne skrives regler, som ville tillade visse `CNAME`-poster i svar i `A`- og `AAAA`-forespørgsler. I **v0.108.0** blev denne adfærd ændret, så den nu er:
+Før version **v0.108.0,** anvendte AdGuard Home forespørgselstypen til at filtrere svarposterne, i modsætning til selve svarposttypen.  Det gav problemer, da det betød, at der ikke kunne skrives regler, som ville tillade visse `CNAME`-poster i svar i `A`- og `AAAA`-forespørgsler. I **v0.108.0** blev denne adfærd ændret, så den nu er:
 
 :::
 
@@ -261,7 +275,7 @@ Før version **v0.108.0,** brugte AdGuard Home forespørgselstypen til at filtre
 ||canon.eksempel.com^$dnstype=~CNAME
 ```
 
-giver mulighed for at undgå filtrering af det flg. svar:
+muliggør at undgå filtrering af det følgende svar:
 
 ```none
 SVAR:
@@ -283,7 +297,7 @@ Regler med svarmodifikatoren `dnsrewrite` har højere prioritet end øvrige regl
 
 :::
 
-Svar på alle forespørgsler for en vært matchende en `dnsrewrite`-regel bliver erstattet. Svarsafsnittet i erstatningssvaret vil kun indeholde RR'er matchende forespørgslens forespørgselstype, og muligvis CNAME RR'er. Bemærk, at dette betyder, at svar på nogle forespørgsler kan blive tomme (`NODATA`), hvis værten matcher en `dnsrewrite`-regel.
+Svar på alle forespørgsler for en vært matchende en `dnsrewrite`-regel erstattes. Svarsafsnittet i erstatningssvaret vil kun indeholde RR'er matchende forespørgslens forespørgselstype, og muligvis CNAME RR'er. Bemærk, at dette betyder, at svar på nogle forespørgsler kan blive tomme (`NODATA`), hvis værten matcher en `dnsrewrite`-regel.
 
 Stenografisyntaksen er:
 
@@ -294,7 +308,7 @@ $dnsrewrite=eksempel.net
 $dnsrewrite=REFUSED
 ```
 
-Nøgleordene SKAL være majuskler (f.eks. `NOERROR`). Nøgleordsomskrivninger har forrang over de øvrige og vil resultere i et tomt svar med en passende svarkode.
+Nøgleordene SKAL være majuskler (f.eks. `NOERROR`). Nøgleordsomskrivninger har forrang for de øvrige og vil resultere i et tomt svar med en passende svarkode.
 
 Den fulde syntaksform er `RCODE;RRTYPE;VALUE`:
 
@@ -307,7 +321,7 @@ $dnsrewrite=REFUSED;;
 
 Modifikatoren `$dnsrewrite` med `NOERROR`-svarkoden kan også have tomme `RRTYPE`- og `VALUE`-felter.
 
-`CNAME` er speciel, idet AdGuard Home vil opløse værten og føje dens oplysninger til svaret. Dvs., hvis `eksempel.net` har IP `1.2.3.4`, og brugeren har dette i sine filterregler:
+`CNAME` er speciel, idet AdGuard Home vil opløse værten og føje dens oplysninger til svaret. Dvs., hvis `example.net` har IP `1.2.3.4`, og brugeren har dette i sine filterregler:
 
 ```none
 ||eksempel.com^$dnsrewrite=eksempel.net
@@ -331,7 +345,7 @@ Navn: eksempel.net
 Adresse: 1.2.3.4
 ```
 
-Dernæst `CNAME`-omskrivningen. Dernæst opsummeres alle andre posters værdier til ét svar, så dette:
+Dernæst `CNAME`-omskrivningen. Dernæst opsummeres alle øvrige posters værdier til ét svar, så dette:
 
 ```none
 ||eksempel.com^$dnsrewrite=NOERROR;A;1.2.3.4
@@ -342,92 +356,92 @@ vil resultere i et svar med to `A`-poster.
 
 Aktuelt understøttede RR-typer med eksempler:
 
-- `||4.3.2.1.in-addr.arpa^$dnsrewrite=NOERROR;PTR;eksempel.net.` tilføjer en `PTR`-post for reverse DNS. Reverse DNS-forespørgsler for `1.2.3.4` til DNS-serveren vil resultere i `eksempel.net`.
+- `||4.3.2.1.in-addr.arpa^$dnsrewrite=NOERROR;PTR; example.net.` tilføjer en `PTR`-post for reverse DNS. Reverse DNS-forespørgsler for `1.2.3.4` til DNS-serveren vil resultere i `example.net`.
 
   :::note
 
-  IP'en SKAL være i omvendt rækkefølge. Se [RFC 1035][rfc1035].
+  IP'en SKAL være i omvendt (reverse) rækkefølge. Se [RFC 1035][rfc1035].
 
   :::
 
-- `||eksempel.com^$dnsrewrite=NOERROR;A;1.2.3.4` tilføjer en `A`-post med værdien `1.2.3.4`.
+- `||example.com^$dnsrewrite=NOERROR;A;1.2.3.4` tilføjer en `A`-post med værdien `1.2.3.4`.
 
-- `||eksempel.com^$dnsrewrite=NOERROR;AAAA;abcd::1234` tilføjer en `AAAA`-post med værdien `abcd::1234`.
+- `||example.com^$dnsrewrite=NOERROR;AAAA;abcd::1234` tilføjer en `AAAA`-post med værdien `abcd::1234`.
 
-- `||eksempel.com^$dnsrewrite=NOERROR;CNAME;eksempel.org` tilføjer en `CNAME`-post. Se forklaring ovenfor.
+- `||example.com^$dnsrewrite=NOERROR;CNAME;example.org` tilføjer en `CNAME`-post. Se forklaring ovenfor.
 
-- `||eksempel.com^$dnsrewrite=NOERROR;HTTPS;32 eksempel.com alpn=h3` tilføjer en `HTTPS`-post. Kun et undersæt af parameterværdier understøttes: Værdier skal være `sammenhængende`, og hvor en `værdiliste` `forventes`, understøttes pt. kun én værdi:
+- `||example.com^$dnsrewrite=NOERROR;HTTPS;32 example.com alpn=h3` tilføjer en `HTTPS`-post. Kun et delmængde af parameterværdier understøttes: Værdier skal være `sammenhængende`, og hvor en `værdiliste` `forventes`, understøttes p.t. kun én værdi:
 
    ```none
-   ipv4hint=127.0.0.1             // Understøttet.
-   ipv4hint="127.0.0.1"           // Uunderstøttet.
-   ipv4hint=127.0.0.1,127.0.0.2   // Uunderstøttet.
-   ipv4hint="127.0.0.1,127.0.0.2" // Uunderstøttet.
+   ipv4hint=127.0.0.1             // Supported.
+   ipv4hint="127.0.0.1"           // Unsupported.
+   ipv4hint=127.0.0.1,127.0.0.2   // Unsupported.
+   ipv4hint="127.0.0.1,127.0.0.2" // Unsupported.
    ```
 
-  Dette vil blive ændret fremtiden.
+  This will be changed in the future.
 
-- `||eksempel.com^$dnsrewrite=NOERROR;MX;32 eksempel.mail` tilføjer en `MX`-post med forrangsværdien `32` og udvekslingsværdien `eksempel.mail`.
+- `||example.com^$dnsrewrite=NOERROR;MX;32 example.mail` adds an `MX` record with precedence value `32` and exchange value `example.mail`.
 
-- `||eksempel.com^$dnsrewrite=NOERROR;SVCB;32 eksempel.com alpn=h3` tilføjer en `SVCB`-value. Se `HTTPS`-eksemplet ovenfor.
+- `||example.com^$dnsrewrite=NOERROR;SVCB;32 example.com alpn=h3` adds a `SVCB` value. See the `HTTPS` example above.
 
-- `||eksempel.com^$dnsrewrite=NOERROR;TXT;hallo_verden` tilføjer en `TXT`-post med værdien `hallo_verden`.
+- `||example.com^$dnsrewrite=NOERROR;TXT;hello_world` adds a `TXT` record with the value `hello_world`.
 
-- `||_svctype._tcp.eksempel.com^$dnsrewrite=NOERROR;SRV;10 60 8080 eksempel.com` tilføjer en `SRV`-post med prioritetsværdien `10`, vægtværdien `60`, porten`8080` og målværdien `eksempel.com`.
+- `||_svctype._tcp.example.com^$dnsrewrite=NOERROR;SRV;10 60 8080 example.com` adds an `SRV` record with priority value `10`, weight value `60`, port`8080`, and target value `example.com`.
 
-- `||eksempel.com^$dnsrewrite=NXDOMAIN;;` svarer med en `NXDOMAIN`-kode.
+- `||example.com^$dnsrewrite=NXDOMAIN;;` responds with an `NXDOMAIN` code.
 
-- `$dnstype=AAAA,denyallow=eksempel.org,dnsrewrite=NOERROR;;` besvares med tomme `NOERROR`-svar for alle `AAAA`-forespørgsler, undtagen for dem indeholdende `eksempel.org`.
+- `$dnstype=AAAA,denyallow=example.org,dnsrewrite=NOERROR;;` responds with an empty `NOERROR` answers for all `AAAA` requests except the ones for `example.org`.
 
-Undtagelsesregler afblokerer én eller alle regler:
+Exception rules unblock one or all rules:
 
-- `@@||eksempel.com^$dnsrewrite` fjerner alle DNS rewrite-regler.
+- `@@||example.com^$dnsrewrite` unblocks all DNS rewrite rules.
 
-- `@@||eksempel.com^$dnsrewrite=1.2.3.4` fjerner DNS rewrite-reglen, der tilføjer en `A`-post med værdien `1.2.3.4`.
+- `@@||example.com^$dnsrewrite=1.2.3.4` unblocks the DNS rewrite rule that adds an `A` record with the value `1.2.3.4`.
 
 :::info
 
-Vedligeholder man en blokeringsliste inkluderet i AdGuard DNS og AdGuard Home (dvs. inkluderet i [HostlistsRegistry][hostlistsregistry]), vil `$dnsrewrite`-regler automatisk blive filtreret ud. Er disse regler nødvendige for blokeringslisten, bedes man anmode om tilladelse ved at åbn en ny problematik i [HostlistsRegistry][hostlistsregistry]-repo'et.
+If you are maintaining a blocklist that is included in AdGuard DNS and AdGuard Home (i.e. included into [HostlistsRegistry][hostlistsregistry]), `$dnsrewrite` rules will be automatically filtered out. If these rules are required for your blocklist, please request permission by opening a new issue in the [HostlistsRegistry][hostlistsregistry] repo.
 
 :::
 
 #### `important` {#important-modifier}
 
-Modifikatoren `important`, anvendt på en regel, øger dennes prioritet over alle øvrige regler uden modifikatoren. Selv over basisundtagelsesregler.
+The `important` modifier applied to a rule increases its priority over any other rule without the modifier. Even over basic exception rules.
 
 **Eksempler:**
 
-- I dette eksempel:
+- In this example:
 
   ```none
-  ||eksempel.org^$important
-  @@||eksempel.org^
+  ||example.org^$important
+  @@||example.org^
   ```
 
-  `||eksempel.org^$important` blokerer alle forespørgsler til `*.eksempel.org` på trods af undtagelsesreglen.
+  `||example.org^$important` will block all requests to `*.example.org` despite the exception rule.
 
-- I dette eksempel:
+- In this example:
 
   ```none
-  ||eksempel.org^$important
-  @@||eksempel.org^$important
+  ||example.org^$important
+  @@||example.org^$important
   ```
 
-  undtagelsesreglen har også `vigtige`-modifikator, så den vil virke.
+  the exception rule also has the `important` modifier, so it will work.
 
 #### `badfilter` {#badfilter-modifier}
 
-Reglerne med modifikatoren `badfilter` deaktiverer andre basisregler, til hvilke de henviser. Det betyder, at teksten i den deaktiverede regel bør matche teksten i reglen `badfilter` (uden modifikatoren `badfilter`).
+The rules with the `badfilter` modifier disable other basic rules to which they refer. It means that the text of the disabled rule should match the text of the `badfilter` rule (without the `badfilter` modifier).
 
 **Eksempler:**
 
-- `||eksempel.com$badfilter` dealtiverer `||eksempel.com`.
+- `||example.com$badfilter` disables `||example.com`.
 
-- `@@||eksempel.org^$badfilter` deaktiverer `@@||eksempel.org^`.
+- `@@||example.org^$badfilter` disables `@@||example.org^`.
 
   :::note
 
-  Modifikatoren `badfilter` fungerer ikke p.t. med `/etc/hosts`-regeltyper. `127.0.0.1 eksempel.org$badfilter` deaktiverer **ikke** den oprindelige `127.0.0.1 eksempel.org`-regel.
+  The `badfilter` modifier currently doesn’t work with `/etc/hosts`-style rules. `127.0.0.1 example.org$badfilter` will **not** disable the original `127.0.0.1 example.org` rule.
 
   :::
 
@@ -435,11 +449,11 @@ Reglerne med modifikatoren `badfilter` deaktiverer andre basisregler, til hvilke
 
 :::note
 
-Modifikatoren `ctag` kan kun bruges i AdGuard Home.
+The `ctag` modifier can only be used in AdGuard Home.
 
 :::
 
-Det muliggør blokering af kun domæner til bestemte typer af DNS-klienttags. Tags kan tildeles klienter via AdGuard Home-UI'en. Fremadrettet er det planen at tildele tags automatisk ved at analysere hver klients adfærd.
+It allows to block domains only for specific types of DNS client tags. You can assign tags to clients in the AdGuard Home UI. In the future, we plan to assign tags automatically by analyzing the behavior of each client.
 
 Syntaksen er:
 
@@ -447,32 +461,32 @@ Syntaksen er:
 $ctag=værdi1|værdi2|...
 ```
 
-Matcher en af klientens tags `ctag`-værdierne, gælder denne regel for klienten. Syntaksen for undtagelse er:
+If one of client’s tags matches the `ctag` values, this rule applies to the client. The syntax for exclusion is:
 
 ```none
 $ctag=~value1|~value2|...
 ```
 
-Matcher en af klientens tags `ctag`-undtagelsesværdierne, gælder denne regel ikke for klienten.
+If one of client’s tags matches the exclusion `ctag` values, this rule doesn’t apply to the client.
 
 **Eksempler:**
 
-- `||eksempel.org^$ctag=device_pc|device_phone`: Blokerer `eksempel.org` for klienter tagget som `device_pc` eller `device_phone`.
+- `||example.org^$ctag=device_pc|device_phone`: block `example.org` for clients tagged as `device_pc` or `device_phone`.
 
-- `||eksempel.org^$ctag=~device_phone`: Blokerer `eksempel.org` for alle klienter, undtagen for den tagget som `device_phone`.
+- `||example.org^$ctag=~device_phone`: block `example.org` for all clients except those tagged as `device_phone`.
 
-Oversigt over gyldige tags:
+The list of allowed tags:
 
-- Efter enhedstype:
+- By device type:
 
-    - `device_audio`: Lydenheder.
-    - `device_camera`: Kameraer.
-    - `device_gameconsole`: Spillekonsoller.
-    - `device_laptop`: Bærbare.
-    - `device_nas`: NAS (netværkstilsluttede lagerenheder).
-    - `device_pc`: PC'er.
-    - `device_phone`: Mobiler.
-    - `device_printer`: Printere.
+    - `device_audio`: audio devices.
+    - `device_camera`: cameras.
+    - `device_gameconsole`: game consoles.
+    - `device_laptop`: laptops.
+    - `device_nas`: NAS (Network-attached Storages).
+    - `device_pc`: PCs.
+    - `device_phone`: phones.
+    - `device_printer`: printers.
     - `device_securityalarm`: Sikkerhedsalarmer.
     - `device_tablet`: Tablets.
     - `device_tv`: TV.
@@ -505,94 +519,94 @@ Modifikatoren `respgeo` muliggør anvendelse af regler baseret på landet eller 
 
 ##### Blokering efter svarland
 
-Værdien af modifikatoren skal være en tobogstavs landekode i ISO 3166-1 alpha-2-format. Der kan også bruges `--` til at matche svar, hvori landet ikke kunne bestemmes.
+The value of the modifier must be a two-letter country code in ISO 3166-1 alpha-2 format. You can also use `--` to match responses where the country could not be determined.
 
 **Eksempler:**
 
-- `||*^$respgeo=US`: blokér domæner, hvis IP-adressen i DNS-svaret er tilknyttet USA.
-- `||*^$respgeo=FR|DE`: blokér domæner, hvis IP-adressen i DNS-svaret er tilknyttet Frankrig eller Tyskland.
-- `||*^$respgeo=--`: blokér domæner, hvis IP-adressens land i DNS-svaret er ukendt.
-- `||*^$respgeo=~--`: blokér domæner, hvis IP-adressens land i DNS-svaret er kendt.
-- `@@||whitehouse.gov^`: tillad `whitehouse.gov`, selv hvis det er blokeret af en jokertegnsregel med modifikatoren `respgeo`.
-- `@@||example.org^$respgeo=US`: tillad `example.org`, hvis IP-adressen i DNS-svaret er tilknyttet USA.
-- `||whitehouse.gov^$respgeo=US`: blokerer kun `whitehouse.gov`, hvis IP-adressen i DNS-svaret er tilknyttet USA.
-- I dette eksempel:
+- `||*^$respgeo=US`: block domains if the IP address in the DNS response is associated with the United States.
+- `||*^$respgeo=FR|DE`: block domains if the IP address in the DNS response is associated with France or Germany.
+- `||*^$respgeo=--`: block domains if the country of the IP address in the DNS response is unknown.
+- `||*^$respgeo=~--`: block domains if the country of the IP address in the DNS response is known.
+- `@@||whitehouse.gov^`: allow `whitehouse.gov`, even if it is blocked by a wildcard rule with the `respgeo` modifier.
+- `@@||example.org^$respgeo=US`: allow `example.org` if the IP address in the DNS response is associated with the United States.
+- `||whitehouse.gov^$respgeo=US`: blocks `whitehouse.gov` only if the IP address in the DNS response is associated with the United States.
+- In this example:
 
   ```none
   ||whitehouse.gov^
   @@||whitehouse.gov^$respgeo=US
   ```
 
-  `@@||whitehouse.gov^$respgeo=US` vil **ikke** tillade `whitehouse.gov`, da den første regel blokerer forespørgslen ved at inspicere forespørgselsdata, mens den anden forsøger at tillade den ved at inspicere svaret.
+  `@@||whitehouse.gov^$respgeo=US` will **not** allow `whitehouse.gov`, because the first rule blocks the query by inspecting request data, while the second tries to allow it by inspecting the response.
 
-Der kan bruges `~` til at invertere betingelsen:
+You can use `~` to invert the condition:
 
-- `||*^$respgeo=~DE`: blokér domæner, hvis IP-adressen i DNS-svaret **ikke** er tilknyttet Tyskland.
+- `||*^$respgeo=~DE`: block domains if the IP address in the DNS response is **not** associated with Germany.
 
-**Begrænsninger**
+**Limitations**
 
-Modifikatoren `respgeo` bruger en enkelt beregnet IP-adresse og land iht. den aktuelle logik for *Forespørgselslog*. Hvis et domæne opløses til flere IP-adresser eller lande, analyserer AdGuard DNS ikke alle returnerede IP-adresser.
+The `respgeo` modifier uses a single calculated IP address and country according to the current *Query log* logic. If a domain resolves to multiple IP addresses or countries, AdGuard DNS does not analyze all returned IP addresses.
 
-Da mange domæner bruger CDN'er, belastningsfordeling eller geografisk distribueret infrastruktur, kan det registrerede land ændre sig over tid.
+Because many domains use CDNs, load balancing, or geographically distributed infrastructure, the detected country may change over time.
 
-Hvis landet ikke kan bestemmes, vil GeoIP-betingelsen ikke matche. Brug `respgeo=--` til at matche svar med et ukendt land.
+If the country cannot be determined, the GeoIP condition will not match. Use `respgeo=--` to match responses with an unknown country.
 
-Regler med modifikatoren `respgeo` vises i *Forespørgselslog* som almindelige regler.
+Rules with the `respgeo` modifier are displayed in the *Query log* as regular rules.
 
 ##### Blokering efter ASN
 
-Modifikatoren `respgeo` kan også bruges til at anvende regler baseret på ASN for den IP-adresse, der returneres i DNS-svaret.
+The `respgeo` modifier can also be used to apply rules based on the ASN of the IP address returned in the DNS response.
 
-ASN står for **Autonomous System Number**. Det identificerer et autonomt system — et netværk drevet af en ISP, hostingudbyder, cloududbyder, virksomhed eller anden organisation.
+ASN stands for **Autonomous System Number**. It identifies an autonomous system — a network operated by an ISP, hosting provider, cloud provider, company, or other organization.
 
-Denne modifikator tjekker **destinations-ASN** — det ASN, der er tilknyttet den IP-adresse, domænet opløses til. Den tjekker **ikke** brugerens, enhedens eller DNS-klientens ASN.
+This modifier checks the **destination ASN** — the ASN associated with the IP address the domain resolves to. It does **not** check the ASN of the user, device, or DNS client.
 
-Værdien af modifikatoren skal være et ASN i formatet `AS<nummer>`, f.eks. `AS15169`.
+The value of the modifier must be an ASN in the `AS<number>` format, for example `AS15169`.
 
 **Eksempler:**
 
-- `||*^$respgeo=AS15169`: blokér domæner, hvis IP-adressen i DNS-svaret tilhører ASN AS15169.
-- `||*^$respgeo=AS15169|AS8075`: blokér domæner, hvis IP-adressen i DNS-svaret tilhører ASN AS15169 eller AS8075.
-- `||*^$respgeo=AS--`: blokér domæner, hvis IP-adressens ASN i DNS-svaret er ukendt.
-- `||*^$respgeo=~AS--`: blokér domæner, hvis IP-adressens ASN i DNS-svaret er kendt.
-- `@@||google.com^$respgeo=AS15169`: tillad `google.com`, hvis IP-adressen i DNS-svaret tilhører ASN AS15169.
-- `||google.com^$respgeo=AS15169`: blokér kun `google.com`, hvis IP-adressen i DNS-svaret tilhører ASN AS15169.
-- I dette eksempel:
+- `||*^$respgeo=AS15169`: block domains if the IP address in the DNS response belongs to ASN AS15169.
+- `||*^$respgeo=AS15169|AS8075`: block domains if the IP address in the DNS response belongs to ASN AS15169 or AS8075.
+- `||*^$respgeo=AS--`: block domains if the ASN of the IP address in the DNS response is unknown.
+- `||*^$respgeo=~AS--`: block domains if the ASN of the IP address in the DNS response is known.
+- `@@||google.com^$respgeo=AS15169`: allow `google.com` if the IP address in the DNS response belongs to ASN AS15169.
+- `||google.com^$respgeo=AS15169`: block `google.com` only if the IP address in the DNS response belongs to ASN AS15169.
+- In this example:
 
   ```none
   ||google.com^
   @@||google.com^$respgeo=AS15169
   ```
 
-  `@@||google.com^$respgeo=AS15169` vil **ikke** tillade `google.com`, da den første regel blokerer forespørgslen ved at inspicere forespørgselsdata, mens den anden forsøger at tillade den ved at inspicere svaret.
+  `@@||google.com^$respgeo=AS15169` will **not** allow `google.com`, because the first rule blocks the query by inspecting request data, while the second tries to allow it by inspecting the response.
 
-Der kan bruges `~` til at invertere betingelsen:
+You can use `~` to invert the condition:
 
-- `||*^$respgeo=~AS15169`: blokér domæner, hvis IP-adressen i DNS-svaret **ikke** tilhører ASN AS15169.
+- `||*^$respgeo=~AS15169`: block domains if the IP address in the DNS response does **not** belong to ASN AS15169.
 
-**Begrænsninger**
+**Limitations**
 
-Modifikatoren `respgeo` bruger en enkelt beregnet IP-adresse og ASN iht. den aktuelle logik for *Forespørgselslog*. Hvis et domæne opløses til flere IP-adresser eller ASN'er, analyserer AdGuard DNS ikke alle returnerede ASN'er.
+The `respgeo` modifier uses a single calculated IP address and ASN according to the current *Query log* logic. If a domain resolves to multiple IP addresses or ASNs, AdGuard DNS does not analyze all returned ASNs.
 
-Store CDN-, cloud- eller hosting-ASN'er kan indeholde mange urelaterede websteder. Blokering af et ASN kan derfor påvirke flere domæner end forventet.
+Large CDN, cloud, or hosting ASNs may contain many unrelated websites. Blocking an ASN may therefore affect more domains than expected.
 
-Kan ASN'et ikke bestemmes, vil ASN-betingelsen ikke matche. Benyt `respgeo=AS--` til at matche svar med et ukendt ASN.
+If the ASN cannot be determined, the ASN condition will not match. Use `respgeo=AS--` to match responses with an unknown ASN.
 
-ASN korresponderer ikke altid med en bestemt virksomhed/produkt/tjeneste. Det identificerer kun det netværk, der er tilknyttet den opløste IP-adresse.
+ASN does not always correspond to a specific company, product, or service. It only identifies the network associated with the resolved IP address.
 
-Regler med modifikatoren `respgeo` vises i *Forespørgselslog* som almindelige regler.
+Rules with the `respgeo` modifier are displayed in the *Query log* as regular rules.
 
-## `/etc/hosts`-syntakstype {#etc-hosts-syntax}
+## `/etc/hosts`-style syntax {#etc-hosts-syntax}
 
-For hver vært skal én enkelt linje fremgå med flg. oplysninger:
+For each host a single line should be present with the following information:
 
 ```none
 IP_adresse kanonisk_værtsnavn [aliases...]
 ```
 
-Indtastningsfelter adskilles med et vilkårligt antal mellemrum eller tabulatortegn. Tekst efter `#`-tegnet og indtil slutningen af linjen udgør kommentartekst og ignoreres.
+Fields of the entries are separated by any number of space or tab characters. Text from the `#` character until the end of the line is a comment and is ignored.
 
-Værtsnavne må kun indeholde alfanumeriske tegn, bindestreg-/minustegn (`-`) samt punktummer (`.`). De skal både starte og slutte med et alfabetisk tegn. Valgfrie aliasser muliggør navneændringer, alternative stavemåder og kortere eller generiske værtsnavne (f.eks. `localhost`).
+Hostnames may contain only alphanumeric characters, hyphen-minus signs (`-`), and periods (`.`). They must begin with an alphabetic character and end with an alphanumeric character. Optional aliases provide for name changes, alternate spellings, shorter hostnames, or generic hostnames (for example, `localhost`).
 
 **Eksempel:**
 
@@ -603,11 +617,11 @@ Værtsnavne må kun indeholde alfanumeriske tegn, bindestreg-/minustegn (`-`) sa
 127.0.0.1 eksempel.net # dette er også en kommentar
 ```
 
-I AdGuard Home bruges IP-adresserne til at besvare DNS-forespørgsler for disse domæner. I Private AdGuard DNS blokeres disse adresser simpelthen.
+In AdGuard Home, the IP addresses are used to respond to DNS queries for these domains. In Private AdGuard DNS, these addresses are simply blocked.
 
-## Domænespecifik syntaks {#domains-only-syntax}
+## Domains-only syntax {#domains-only-syntax}
 
-En simpel liste over domænenavne, ét navn pr. linje.
+A simple list of domain names, one name per line.
 
 **Eksempel:**
 
@@ -618,19 +632,21 @@ eksempel.org
 eksempel.net # dette er også en kommentar
 ```
 
-Er en streng ikke er et gyldigt domæne (f.eks. `*.eksempel.org`), betragter AdGuard Home den som en [Adblock-stil syntaks][] regel.
+If a string is not a valid domain (e.g. `*.example.org`), AdGuard Home will consider it to be an [Adblock-style syntax][] rule.
 
-## Hostliste-kompiler {#hostlist-compiler}
+## Hostlist compiler {#hostlist-compiler}
 
-Vedligeholder man en sortliste og bruger forskellige kilder heri, kan [Hostlist-kompileren][] være nyttig. Det er et simpelt værktøj, der gør det nemmere at kompilere en værtssortliste, der er kompatibel med AdGuard Home, Private AdGuard DNS eller ethvert andet AdGuard-produkt med DNS-filtrering.
+If you are maintaining a blocklist and use different sources in it, [Hostlist compiler][] may be useful to you. It is a simple tool that makes it easier to compile a hosts blocklist compatible with AdGuard Home, Private AdGuard DNS or any other AdGuard product with DNS filtering.
 
-Hvad den er i stand til:
+What it’s capable of:
 
 1. Kompiler én enkelt blokeringsliste fra flere kilder.
 
 2. Undtag de regler, man ikke behøver.
 
 3. Oprense den resulterende liste: Fjerne dubletter og ugyldige regler, samt komprimere listen.
+
+Unsupported modifiers are normally ignored by the filtering engine. The compiler can remove them with the opt-in `RemoveModifiers` transformation. This can widen a rule to the whole domain, so review the [transformation documentation][] before you enable it.
 
 <!-- local links -->
 
@@ -643,12 +659,15 @@ Hvad den er i stand til:
 [Adblock-stil syntaks]: #adblock-style-syntax
 
 [Adblock-stil syntaksen]: #adblock-style-syntax
+
+[Adblock-style syntax]: #adblock-style-syntax
 [`klient`]: #client-modifier
 [`dnstype`]: #dnstype-modifier
 
 [AdGuard DNS-filtre]: https://github.com/AdguardTeam/AdGuardSDNSFilter
 [Hostlist-kompiler]: https://github.com/AdguardTeam/HostlistCompiler
-[Hostlist-kompileren]: https://github.com/AdguardTeam/HostlistCompiler
+[Hostlist compiler]: https://github.com/AdguardTeam/HostlistCompiler
 [regexp]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
 [rfc1035]: https://tools.ietf.org/html/rfc1035#section-3.5
 [traditionelle Adblock-syntakstype]: https://adguard.com/kb/general/ad-filtering/create-own-filters/
+[transformation documentation]: https://github.com/AdguardTeam/HostlistCompiler#remove-modifiers

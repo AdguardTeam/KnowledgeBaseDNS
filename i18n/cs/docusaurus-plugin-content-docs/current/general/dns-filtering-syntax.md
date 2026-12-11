@@ -35,73 +35,85 @@ Pokud vytváříte seznam zakázaných, doporučujeme použít [syntaxi ve stylu
 
 Pokud udržujete seznam blokování ve stylu `/etc/hosts` nebo více seznamů filtrování (bez ohledu na typ), poskytujeme nástroj pro kompilaci seznamu zakázaných. Pojmenovali jsme ho [Hostlist kompilátor][] a sami ho používáme k vytváření [filtru AdGuard DNS][].
 
-## Základní příklady {#basic-examples}
+## What the filtering engine checks {#what-the-filtering-engine-checks}
 
-- `||example.org^`: blokuje přístup k doméně `example.org` a jejím subdoménám jako `www.example.org`.
+The filtering engine checks both DNS queries and DNS responses. It applies rules to:
 
-- `@@||example.org^`: odblokuje přístup k doméně `example.org` a jejím subdoménám.
+- the query domain name;
+- the targets of `CNAME` records in the response;
+- the IP addresses in the `A` and `AAAA` records in the response.
 
-- `1.2.3.4 example.org`: (pozor, starý styl syntaxe `/etc/hosts`) v AdGuard Home, odezva s `1.2.3.4` do dotazu domény `example.org`, ale **ne** jejích subdomén. V soukromém AdGuard DNS blokuje přístup k `example.org`. Doména `www.example.org` zůstává povolena.
+A rule can therefore block a response even when the query name does not match the rule. For example, the rule `||roblox.com.` matches the CNAME target `clientsettingscdn.roblox.com.edgekey.net`. A query for `clientsettingscdn.roblox.com` can be blocked, even though the query name does not match the rule.
 
-  V AdGuard Home je použití nespecifikované IP adresy (`0.0.0.0`) nebo místní adresy (`127.0.0.1` a pod.) pro hostitele v podstatě stejné jako zablokování tohoto hostitele.
+A pattern without an end anchor (`^` or a trailing `|`) does not require the hostname to end at the pattern. A trailing dot does not anchor the pattern to the end of the name. Such a pattern can match a longer name, including a CNAME target. To require the hostname to end at the pattern, add `^`. For example, `||roblox.com^` matches `roblox.com` and `sub.roblox.com`, but not `roblox.com.edgekey.net`.
+
+## Basic examples {#basic-examples}
+
+- `||example.org^`: block access to the `example.org` domain and all its subdomains, like `www.example.org`.
+
+- `@@||example.org^`: unblock access to the `example.org` domain and all its subdomains.
+
+- `1.2.3.4 example.org`: (attention, old `/etc/hosts`-style syntax) in AdGuard Home, respond with `1.2.3.4` to queries for the `example.org` domain but **not** its subdomains. In Private AdGuard DNS, block access to `example.org`. `www.example.org` remains allowed.
+
+  In AdGuard Home, using the unspecified IP address (`0.0.0.0`) or a local address (`127.0.0.1` and alike) for a host is basically the same as blocking that host.
 
   ```none
-  # Vrátí IP adresu 1.2.3.4 pro example.org.
+  # Returns the IP address 1.2.3.4 for example.org.
   1.2.3.4 example.org
-  # Blokuje doménu example.org odpovědí 0.0.0.0.
+  # Blocks example.org by responding with 0.0.0.0.
   0.0.0.0 example.org
   ```
 
-- `example.org`: jednoduché pravidlo domény. Blokuje doménu `example.org`, ale **ne** její subdomény. Doména `www.example.org` zůstává povolena.
+- `example.org`: a simple domain rule. Blocks the `example.org` domain but **not** its subdomains. `www.example.org` remains allowed.
 
-- `! Zde je komentář` a `# Také komentář`: komentáře.
+- `! Here goes a comment` and `# Also a comment`: comments.
 
-- `/REGEX/`: blokuje přístup doménám, které vyhovují regulárnímu výrazu.
+- `/REGEX/`: block access to the domains matching the specified regular expression.
 
-## Syntaxe ve stylu Adblock {#adblock-style-syntax}
+## Adblock-style syntax {#adblock-style-syntax}
 
-Toto je podmnožina [tradiční syntaxe ve stylu Adblock][], kterou používají blokátory reklam v prohlížečích.
+This is a subset of the [traditional Adblock-style syntax][] which is used by browser ad blockers.
 
 ```none
      rule = ["@@"] pattern [ "$" modifiers ]
 modifiers = [modifier0, modifier1[, ...[, modifierN]]]
 ```
 
-- `pattern`: maska názvu hostitele. Každý název hostitele se shoduje s touto maskou. Vzor může obsahovat také speciální znaky, které jsou popsány níže.
+- `pattern`: the hostname mask. Every hostname is matched against this mask. The pattern can also contain special characters, which are described below.
 
-- `@@`: značka, která se používá v pravidlech pro výjimky. Pokud chcete vypnout filtrování odpovídajících názvů hostitele, začněte pravidlo touto značkou.
+- `@@`: the marker that is used in the exception rules. Start your rule with this marker if you want to turn off filtering for the matching hostnames.
 
-- `modifiers`: parametry, které toto pravidlo upřesňují. Mohou omezit oblast působnosti pravidla nebo dokonce zcela změnit jeho fungování.
+- `modifiers`: parameters that clarify the rule. They may limit the scope of the rule or even completely change the way it works.
 
 ### Speciální znaky {#special-characters}
 
-- `*`: zástupný znak. Používá se k reprezentaci libovolné sady znaků. Může to být také prázdný řetězec nebo řetězec libovolné délky.
+- `*`: the wildcard character. It is used to represent any set of characters. This can also be an empty string or a string of any length.
 
-- `||`: odpovídá začátku názvu hostitele včetně subdomény. Např. `||example.org` odpovídá `example.org` a `test.example.org`, ale ne `testexample.org`.
+- `||`: matches the beginning of a hostname, including any subdomain. For instance, `||example.org` matches `example.org` and `test.example.org` but not `testexample.org`.
 
-- `^`: oddělovací znak. Na rozdíl od blokování reklam v prohlížeči není v názvu hostitele nic odděleno, takže jediný účel tohoto znaku je označit konec názvu hostitele.
+- `^`: the separator character. Unlike browser ad blocking, there’s nothing to separate in a hostname, so the only purpose of this character is to mark the end of the hostname.
 
-- `|`: ukazatel na začátku nebo konci názvu hostitele. Hodnota závisí na umístění znaku v masce. Např. pravidlo `ample.org|` odpovídá `example.org`, ale ne `example.org.com`. `|example` odpovídá `example.org`, ale ne `test.example`.
+- `|`: a pointer to the beginning or the end of the hostname. The value depends on the character placement in the mask. For example, the rule `ample.org|` corresponds to `example.org` but not to `example.org.com`. `|example` corresponds to `example.org` but not to `test.example`.
 
 ### Regulární výrazy {#regular-expressions}
 
-Pokud chcete ještě větší flexibilitu při vytváření pravidel, můžete použít [regulární výrazy][regexp] namísto výchozí zjednodušené syntaxe porovnávání. Pokud chcete použít regulární výraz, musí vzor vypadat takto:
+If you want even more flexibility in making rules, you can use [regular expressions][regexp] instead of the default simplified matching syntax. If you want to use a regular expression, the pattern has to look like this:
 
 ```none
 pattern = "/" regexp "/"
 ```
 
-**Příklady:**
+**Examples:**
 
-- `/example.*/` zablokuje hostitele odpovídající `example.*` regexp.
+- `/example.*/` will block hosts matching the `example.*` regexp.
 
-- `@@/example.*/$important` odblokuje hostitele odpivídající `example.*` regexp. Všimněte si, že toto pravidlo také zahrnuje modifikátor `important`.
+- `@@/example.*/$important` will unblock hosts matching the `example.*` regexp. Note that this rule also implies the `important` modifier.
 
 ### Komentáře {#comments}
 
-Každý řádek, který začíná vykřičníkem nebo znakem hash, je komentář a filtrovací nástroj jej bude ignorovat. Komentáře se obvykle umísťují nad pravidla a slouží k popisu toho, co pravidlo dělá.
+Any line that starts with an exclamation mark or a hash sign is a comment and it will be ignored by the filtering engine. Comments are usually placed above rules and used to describe what a rule does.
 
-**Příklad:**
+**Example:**
 
 ```none
 ! Toto je komentář.
@@ -110,26 +122,28 @@ Každý řádek, který začíná vykřičníkem nebo znakem hash, je komentář
 
 ### Modifikátory pravidel {#rule-modifiers}
 
-Chování pravidla můžete změnit přidáním modifikátorů. Modifikátory musí být umístěny na konci pravidla za znakem `$` a musí být odděleny čárkami.
+You can change the behavior of a rule by adding modifiers. Modifiers must be located at the end of the rule after the `$` character and be separated by commas.
 
-**Příklady:**
+**Examples:**
 
 - ```none ||example.org^$important
    ```
 
-  `||example.org^` je odpovídající vzor. `$` je oddělovač, který signalizuje, že zbytek pravidla jsou modifikátory. `important` je modifikátor.
+  `||example.org^` is the matching pattern. `$` is the delimiter, which signals that the rest of the rule are modifiers. `important` is the modifier.
 
-- V pravidle můžete použít více modifikátorů. V takovém případě je oddělte čárkami:
+- You may want to use multiple modifiers in a rule. In that case, separate them by commas:
 
   ```none
   ||example.org^$client=127.0.0.1,dnstype=A
   ```
 
-  `||example.org^` je odpovídající vzor. `$` je oddělovač, který signalizuje, že zbytek pravidla jsou modifikátory. `client=127.0.0.1` je modifikátor [`client`][] s jeho hodnotou, `127.0.0.1`. `,` je oddělovač mezi modifikátory. A na konec `dnstype=A` je [`dnstype`][] s jeho hodnotou `A`.
+  `||example.org^` is the matching pattern. `$` is the delimiter, which signals that the rest of the rule are modifiers. `client=127.0.0.1` is the [`client`][] modifier with its value, `127.0.0.1`. `,` is the delimiter between modifiers. And finally, `dnstype=A` is the [`dnstype`][] modifier with its value, `A`.
 
 :::note
 
-Pokud pravidlo obsahuje modifikátor, který není uveden v tomto dokumentu, musí být celé pravidlo **ignorováno**. Tímto způsobem se vyhneme falešně pozitivním výsledkům, když se lidé pokoušejí používat seznamy filtrů nemodifikovaných blokátorů reklam v prohlížečích, jako je EasyList nebo EasyPrivacy.
+If a rule contains a modifier not listed in this document, the whole rule **must be ignored**. This way we avoid false-positives when people are trying to use unmodified browser ad blockers’ filter lists like EasyList or EasyPrivacy.
+
+This rule applies to the filtering engine. Some compilers can remove unsupported modifiers before the engine receives the list. Removing a modifier can widen a rule’s scope, so do this only when the wider scope is acceptable.
 
 :::
 
@@ -137,65 +151,65 @@ Pokud pravidlo obsahuje modifikátor, který není uveden v tomto dokumentu, mus
 
 :::note
 
-Modifikátor `client` lze použít pouze v AdGuard Home a AdGuard DNS.
+The `client` modifier can only be used in AdGuard Home and AdGuard DNS.
 
 :::
 
-Modifikátor `client` umožňuje specifikovat klienty, na které se toto pravidlo vztahuje. Existují dva hlavní způsoby identifikace klienta:
+The `client` modifier allows specifying clients this rule is applied to. There are two main ways to identify a client:
 
-- Podle jejich IP adresy nebo prefixu CIDR. Tento způsob funguje pro všechny typy klientů.
+- By their IP address or CIDR prefix. This way works for all kinds of clients.
 
-- Podle jejich názvu. Tento způsob funguje pouze pro trvalé klienty (v AdGuard Home) a zařízení (v soukromý AdGuard DNS), které jste přidali ručně.
+- By their name. This way only works for persistent clients (in AdGuard Home) and devices (in Private AdGuard DNS), which you have manually added.
 
   :::note
 
-  V AdGuard Home nejsou v současné době podporovány identifikátory klientů, ale pouze názvy. Pokud jste přidali klienta s názvem “My Client“ a identifikátor klienta `my-client`, zapište modifikátor jako `$client= 'My Client'` na rozdíl od `$client= my-client`.
+  In AdGuard Home, ClientIDs are not currently supported, only names are. If you have added a client with the name “My Client” and ClientID `my-client` spell your modifier as `$client='My Client'` as opposed to `$client=my-client`.
 
   :::
 
-Syntaxe je:
+The syntax is:
 
 ```none
 $client=value1|value2|...
 ```
 
-Klienty můžete také vyloučit přidáním znaku `~` před hodnotu. V tomto případě se pravidlo na DNS požadavky tohoto klienta neuplatní.
+You can also exclude clients by adding a `~` character before the value. In this case, the rule is not be applied to this client’s DNS requests.
 
 ```none
 $client=~value1
 ```
 
-Názvy klientů obvykle obsahují mezery nebo jiné speciální znaky, proto byste měli název uzavřít do uvozovek. Podporovány jsou jednoduché i dvojité uvozovky ASCII. Zpětné lomítko (`\`) použijte k vynechání uvozovek (`"` a `'`), čárek (`,`) a svislých čar (`|`).
+Client names usually contain spaces or other special characters, which is why you should enclose the name in quotes. Both single and double ASCII quotes are supported. Use the backslash (`\`) to escape quotes (`"` and `'`), commas (`,`), and pipes (`|`).
 
 :::note
 
-Když vyloučíte klienta, **musíte** umístit znak `~` mimo uvozovky.
+When excluding a client, you **must** place `~` outside the quotes.
 
 :::
 
-**Příklady:**
+**Examples:**
 
-- `@@||*^$client=127.0.0.1`: odblokuje vše pro místního hostitele.
+- `@@||*^$client=127.0.0.1`: unblock everything for localhost.
 
-- `||example.org^$client='Frank\'s laptop'`: zablokuje doménu `example.org` pouze pro klienta s názvem `Frank's laptop`. Všimněte si, že uvozovka (`'`) v názvu musí být vynechána ze závorek.
+- `||example.org^$client='Frank\'s laptop'`: block `example.org` for the client named `Frank's laptop` only. Note that quote (`'`) in the name must be escaped.
 
-- `||example.org^$client=~'Mary\'s\, John\'s\, and Boris\'s laptops'`: zablokuje doménu `example.org` pro všechny kromě klienta s názvem `Mary's, John's, and Boris's laptops`. Všimněte si, že čárka (`,`) v názvu musí být též vynechána ze závorek.
+- `||example.org^$client=~'Mary\'s\, John\'s\, and Boris\'s laptops'`: block `example.org` for everyone except for the client named `Mary's, John's, and Boris's laptops`. Note that comma (`,`) must be escaped as well.
 
-- `||example.org^$client=~Mom|~Dad|Kids`: zablokuje doménu `example.org` pro `Kids`, ale ne pro `Mom` and `Dad`. Tento příklad ukazuje, jak zadat více klientů v jednom pravidle.
+- `||example.org^$client=~Mom|~Dad|Kids`: block `example.org` for `Kids`, but not for `Mom` and `Dad`. This example demonstrates how to specify multiple clients in one rule.
 
-- `||example.org^$client=192.168.0.0/24`: zablokuje doménu `example.org` pro všechny klienty s IP adresami v rozsahu od `192.168.0.0` do `192.168.0.255`.
+- `||example.org^$client=192.168.0.0/24`: block `example.org` for all clients with IP addresses in the range from `192.168.0.0` to `192.168.0.255`.
 
 #### `denyallow` {#denyallow-modifier}
 
-Pomocí modifikátoru `denyallow` můžete domény z pravidla blokování vyloučit. Chcete-li do jednoho pravidla přidat více domén, použijte jako oddělovací znak `|`.
+You can use the `denyallow` modifier to exclude domains from the blocking rule. To add multiple domains to one rule, use the `|` character as a separator.
 
-Syntaxe je:
+The syntax is:
 
 ```none
 $denyallow=domain1|domain2|...
 ```
 
-Tento modifikátor umožňuje vyhnout se vytváření zbytečných pravidel výjimek, pokud naše blokovací pravidlo pokrývá příliš mnoho domén. Možná budete chtít zablokovat vše kromě několika domén TLD. Můžete použít standardní přístup, tj. tato pravidla:
+This modifier allows avoiding creating unnecessary exception rules when our blocking rule covers too many domains. You may want to block everything except for a couple of TLD domains. You could use the standard approach, i.e. rules like this:
 
 ```none
 ! Block everything.
@@ -206,54 +220,54 @@ Tento modifikátor umožňuje vyhnout se vytváření zbytečných pravidel výj
 @@||net^
 ```
 
-Problém tohoto přístupu spočívá v tom, že tímto způsobem odblokujete také sledovací domény, které se nacházejí na těchto TLD (tj. `google-analytics.com`). Zde je návod, jak to vyřešit pomocí `denyallow`:
+The problem with this approach is that this way you will also unblock tracking domains that are located on those TLDs (i.e. `google-analytics.com`). Here’s how to solve this with `denyallow`:
 
 ```none
 *$denyallow=com|net
 ```
 
-**Příklady:**
+**Examples:**
 
-- `*$denyallow=com|net`: zablokovat vše kromě `*.com` a `*.net`.
+- `*$denyallow=com|net`: block everything except for `*.com` and `*.net`.
 
-- `@@*$denyallow=com|net`: odblokovat vše kromě `*.com` a `*.net`.
+- `@@*$denyallow=com|net`: unblock everything except for `*.com` and `*.net`.
 
-- `||example.org^$denyallow=sub.example.org`: zablokuje `example.org` a `*.example.org`, ale ne `sub.example.org`.
+- `||example.org^$denyallow=sub.example.org`: block `example.org` and `*.example.org`, but not `sub.example.org`.
 
 #### `dnstype` {#dnstype-modifier}
 
-Modifikátor `dnstype` umožňuje určit typ požadavku nebo DNS odpovědi, na základě kterého bude toto pravidlo spuštěno.
+The `dnstype` modifier allows specifying DNS request or response type on which this rule will be triggered.
 
-Syntaxe je:
+The syntax is:
 
 ```none
 $dnstype=value1|value2|...
 $dnstype=~value1|~value2|~...
 ```
 
-V názvech typů se nerozlišují velká a malá písmena, ale ověřují se podle sady skutečných typů záznamů o prostředcích DNS (RR).
+The names of the types are case-insensitive, but are validated against a set of actual DNS resource record (RR) types.
 
-Nekombinujte pravidla pro výjimky s pravidly pro zařazení. Tohle:
+Do not combine exclusion rules with inclusion ones. This:
 
 ```none
 $dnstype=~value1|value2
 ```
 
-odpovídá tomuto:
+is equivalent to this:
 
 ```none
 $dnstype=value2
 ```
 
-**Příklady:**
+**Examples:**
 
-- `||example.org^$dnstype=AAAA`: blokuje DNS dotazy pro adresy IPv6 domény `example.org`.
+- `||example.org^$dnstype=AAAA`: block DNS queries for the IPv6 addresses of `example.org`.
 
-- `||example.org^$dnstype=~A|~CNAME`: povoluje pouze `A` a `CNAME` DNS dotazů pro `example.org` zablokuje zbytek.
+- `||example.org^$dnstype=~A|~CNAME`: only allow `A` and `CNAME` DNS queries for `example.org`, block out the rest.
 
 :::note
 
-Před verzí **v0.108.0** používal AdGuard Home k filtrování záznamů o odpovědi typ požadavku, nikoli typ samotného záznamu o odpovědi.  To způsobovalo problémy, protože to znamenalo, že nebylo možné napsat pravidla, která by v odpovědích na požadavky `A` a `AAAA` povolila určité záznamy `CNAME`. Ve verzi **v0.108.0** bylo toto chování změněno, takže nyní je to:
+Before version **v0.108.0,** AdGuard Home would use the type of the request to filter the response records, as opposed to the type of the response record itself.  That caused issues, since that meant that you could not write rules that would allow certain `CNAME` records in responses in `A` and `AAAA` requests. In **v0.108.0** that behaviour was changed, so now this:
 
 :::
 
@@ -261,7 +275,7 @@ Před verzí **v0.108.0** používal AdGuard Home k filtrování záznamů o odp
 ||canon.example.com^$dnstype=~CNAME
 ```
 
-umožňuje vyhnout se filtrování následující odpovědi:
+allows you to avoid filtering of the following response:
 
 ```none
 ANSWERS:
@@ -275,17 +289,17 @@ ANSWERS:
 
 #### `dnsrewrite` {#dnsrewrite-modifier}
 
-Modifikátor odpovědi `dnsrewrite` umožňuje nahradit obsah odpovědi na DNS požadavek pro odpovídající hostitele. Všimněte si, že tento modifikátor v AdGuard Home funguje ve všech pravidlech, ale v soukromém AdGuard DNS pouze ve vlastních pravidlech.
+The `dnsrewrite` response modifier allows replacing the content of the response to the DNS request for the matching hosts. Note that this modifier in AdGuard Home works in all rules, but in Private AdGuard DNS — only in custom ones.
 
 :::note
 
-Pravidla s modifikátorem odezvy `dnsrewrite` mají vyšší prioritu než ostatní pravidla v AdGuard Home a AdGuard DNS.
+Rules with the `dnsrewrite` response modifier have higher priority than other rules in AdGuard Home and AdGuard DNS.
 
 :::
 
-Odezvy na všechny požadavky na hostitele vyhovující pravidlu `dnsrewrite` budou nahrazeny. Část odpovědí náhradní odezvy bude obsahovat pouze RR, které odpovídají typu dotazu požadavku, a případně RR CNAME. Všimněte si, že to znamená, že odezvy na některé požadavky mohou být prázdné (`NODATA`), pokud hostitel odpovídá pravidlu `dnsrewrite`.
+Responses to all requests for a host matching a `dnsrewrite` rule will be replaced. The answer section of the replacement response will only contain RRs that match the request’s query type and, possibly, CNAME RRs. Note that this means that responses to some requests may become empty (`NODATA`) if the host matches a `dnsrewrite` rule.
 
-Zkrácená syntaxe je:
+The shorthand syntax is:
 
 ```none
 $dnsrewrite=1.2.3.4
@@ -294,9 +308,9 @@ $dnsrewrite=example.net
 $dnsrewrite=REFUSED
 ```
 
-Klíčová slova MUSÍ být napsána velkými písmeny (např. `NOERROR`). Přepisování klíčových slov má přednost před ostatním a výsledkem bude prázdná odezva s příslušným kódem odezvy.
+The keywords MUST be in all caps (e.g. `NOERROR`). Keyword rewrites take precedence over the other and will result in an empty response with an appropriate response code.
 
-Úplná syntaxe má tvar `RCODE;RRTYPE;VALUE`:
+The full syntax is of the form `RCODE;RRTYPE;VALUE`:
 
 ```none
 $dnsrewrite=NOERROR;A;1.2.3.4
@@ -305,9 +319,9 @@ $dnsrewrite=NOERROR;CNAME;example.net
 $dnsrewrite=REFUSED;;
 ```
 
-Modifikátor `$dnsrewrite` s kódem odezvy `NOERROR` může mít také prázdná pole `RRTYPE` a `VALUE`.
+The `$dnsrewrite` modifier with the `NOERROR` response code may also has empty `RRTYPE` and `VALUE` fields.
 
-`CNAME` je speciální, protože AdGuard Home hostitele přeloží a přidá jeho informace do odezvy. To znamená, že pokud doména `example.net` má IP adresu `1.2.3.4` a uživatel ji má ve svých pravidlech filtru:
+The `CNAME` one is special because AdGuard Home will resolve the host and add its info to the response. That is, if `example.net` has IP `1.2.3.4`, and the user has this in their filter rules:
 
 ```none
 ||example.com^$dnsrewrite=example.net
@@ -315,7 +329,7 @@ Modifikátor `$dnsrewrite` s kódem odezvy `NOERROR` může mít také prázdná
 ||example.com^$dnsrewrite=NOERROR;CNAME;example.net
 ```
 
-pak bude odezva vypadat asi takto:
+then the response will be something like:
 
 ```sh
 nslookup example.com my.adguard.local
@@ -331,103 +345,103 @@ Název: example.net
 Adresa: 1.2.3.4
 ```
 
-Následuje přepis `CNAME`. Poté se hodnoty všech ostatních záznamů sečtou jako jedna odezva, takže:
+Next, the `CNAME` rewrite. After that, all other records’ values are summed as one response, so this:
 
 ```none
 ||example.com^$dnsrewrite=NOERROR;A;1.2.3.4
 ||example.com^$dnsrewrite=NOERROR;A;1.2.3.5
 ```
 
-bude výsledkem odezva se dvěma záznamy `A`.
+will result in a response with two `A` records.
 
-Aktuálně podporované typy RR s příklady:
+Currently supported RR types with examples:
 
-- `||4.3.2.1.in-addr.arpa^$dnsrewrite=NOERROR;PTR;example.net.` přidá `PTR` záznam pro reverzní DNS. Výsledkem reverzních DNS požadavků na `1.2.3.4` na server DNS bude `example.net`.
+- `||4.3.2.1.in-addr.arpa^$dnsrewrite=NOERROR;PTR;example.net.` adds a `PTR` record for reverse DNS. Reverse DNS requests for `1.2.3.4` to the DNS server will result in `example.net`.
 
   :::note
 
-  IP adresa MUSÍ být v obráceném pořadí. Viz [RFC 1035][rfc1035].
+  The IP MUST be in reverse order. See [RFC 1035][rfc1035].
 
   :::
 
-- `||example.com^$dnsrewrite=NOERROR;A;1.2.3.4` přidá odezvu `A` s hodnotou `1.2.3.4`.
+- `||example.com^$dnsrewrite=NOERROR;A;1.2.3.4` adds an `A` record with the value `1.2.3.4`.
 
-- `||example.com^$dnsrewrite=NOERROR;AAAA;abcd::1234` přidá záznam `AAAA` s hodnotou `abcd::1234`.
+- `||example.com^$dnsrewrite=NOERROR;AAAA;abcd::1234` adds an `AAAA` record with the value `abcd::1234`.
 
-- `||example.com^$dnsrewrite=NOERROR;CNAME;example.org` přidá záznam `CNAME`. Viz vysvětlení výše.
+- `||example.com^$dnsrewrite=NOERROR;CNAME;example.org` adds a `CNAME` record. See explanation above.
 
-- `||example.com^$dnsrewrite=NOERROR;HTTPS;32 example.com alpn=h3` přidá záznam `HTTPS`. Podporována je pouze podmnožina hodnot parametrů: hodnoty musí na sebe `navazovat` a tam, kde se `očekává` `seznam hodnot`, je v současné době podporována pouze jedna hodnota:
+- `||example.com^$dnsrewrite=NOERROR;HTTPS;32 example.com alpn=h3` adds an `HTTPS` record. Only a subset of parameter values is supported: values must be `contiguous` and, where a `value-list` is `expected`, only one value is currently supported:
 
    ```none
-   ipv4hint=127.0.0.1             // podporováno.
-   ipv4hint="127.0.0.1"           // nepodporováno.
-   ipv4hint=127.0.0.1,127.0.0.2   // nepodporováno.
-   ipv4hint="127.0.0.1,127.0.0.2" // nepodporováno.
+   ipv4hint=127.0.0.1             // Supported.
+   ipv4hint="127.0.0.1"           // Unsupported.
+   ipv4hint=127.0.0.1,127.0.0.2   // Unsupported.
+   ipv4hint="127.0.0.1,127.0.0.2" // Unsupported.
    ```
 
-  To bude v budoucnu změněno.
+  This will be changed in the future.
 
-- `||example.com^$dnsrewrite=NOERROR;MX;32 example.mail` přidá záznam `MX` s přednostní hodnotou `32` a změní hodnotu `example.mail`.
+- `||example.com^$dnsrewrite=NOERROR;MX;32 example.mail` adds an `MX` record with precedence value `32` and exchange value `example.mail`.
 
-- `||example.com^$dnsrewrite=NOERROR;SVCB;32 example.com alpn=h3` přidá hodnotu `SVCB`. Viz výše uvedený příklad `HTTPS`.
+- `||example.com^$dnsrewrite=NOERROR;SVCB;32 example.com alpn=h3` adds a `SVCB` value. See the `HTTPS` example above.
 
-- `||example.com^$dnsrewrite=NOERROR;TXT;hello_world` přidá záznam `TXT` s hodnotou `hello_world`.
+- `||example.com^$dnsrewrite=NOERROR;TXT;hello_world` adds a `TXT` record with the value `hello_world`.
 
-- `||_svctype._tcp.example.com^$dnsrewrite=NOERROR;SRV;10 60 8080 example.com` přidá záznam `SRV` s přednostní hodnotou `10`, hodnota `60`, port `8080`, a cíl hodnoty `example.com`.
+- `||_svctype._tcp.example.com^$dnsrewrite=NOERROR;SRV;10 60 8080 example.com` adds an `SRV` record with priority value `10`, weight value `60`, port`8080`, and target value `example.com`.
 
-- `||example.com^$dnsrewrite=NXDOMAIN;;` odpoví s kódem `NXDOMAIN`.
+- `||example.com^$dnsrewrite=NXDOMAIN;;` responds with an `NXDOMAIN` code.
 
-- `$dnstype=AAAA,denyallow=example.org,dnsrewrite=NOERROR;;` odpoví s prázdnou odezvou `NOERROR` pro všechny požadavky `AAAA` mimo jeden pro `example.org`.
+- `$dnstype=AAAA,denyallow=example.org,dnsrewrite=NOERROR;;` responds with an empty `NOERROR` answers for all `AAAA` requests except the ones for `example.org`.
 
-Pravidla výjimek odblokují jedno nebo všechna pravidla:
+Exception rules unblock one or all rules:
 
-- `@@||example.com^$dnsrewrite` odblokuje všechna pravidla pro přepis DNS.
+- `@@||example.com^$dnsrewrite` unblocks all DNS rewrite rules.
 
-- `@@||example.com^$dnsrewrite=1.2.3.4` odblokuje pravidlo pro přepis DNS, které přidá záznam `A` s hodnotou `1.2.3.4`.
+- `@@||example.com^$dnsrewrite=1.2.3.4` unblocks the DNS rewrite rule that adds an `A` record with the value `1.2.3.4`.
 
 :::info
 
-Pokud spravujete seznam zakázaných, který je zahrnut do AdGuard DNS a AdGuard Home (tj. zahrnut do [HostlistsRegistry][hostlistsregistry]), budou pravidla `$dnsrewrite` automaticky odfiltrována. Pokud jsou tato pravidla vyžadována pro váš seznam zakázaných, požádejte o oprávnění otevřením nového problému v repozitáři [HostlistsRegistry][hostlistsregistry].
+If you are maintaining a blocklist that is included in AdGuard DNS and AdGuard Home (i.e. included into [HostlistsRegistry][hostlistsregistry]), `$dnsrewrite` rules will be automatically filtered out. If these rules are required for your blocklist, please request permission by opening a new issue in the [HostlistsRegistry][hostlistsregistry] repo.
 
 :::
 
 #### `important` {#important-modifier}
 
-Modifikátor `important` použitý na pravidlo zvyšuje jeho prioritu před jakýmkoli jiným pravidlem bez modifikátoru. Dokonce i přes základní pravidla výjimek.
+The `important` modifier applied to a rule increases its priority over any other rule without the modifier. Even over basic exception rules.
 
-**Příklady:**
+**Examples:**
 
-- V tomto příkladu:
+- In this example:
 
   ```none
   ||example.org^$important
   @@||example.org^
   ```
 
-  `||example.org^$important` zablokuje všechny požadavky na doménu `*.example.org` navzdory pravidlu výjimky.
+  `||example.org^$important` will block all requests to `*.example.org` despite the exception rule.
 
-- V tomto příkladu:
+- In this example:
 
   ```none
   ||example.org^$important
   @@||example.org^$important
   ```
 
-  pravidlo výjimky má také modifikátor `important`, takže bude fungovat.
+  the exception rule also has the `important` modifier, so it will work.
 
 #### `badfilter` {#badfilter-modifier}
 
-Pravidla s modifikátorem `badfilter` vypnou ostatní základní pravidla, na která se vztahují. To znamená, že text vypnutého pravidla by měl odpovídat textu pravidla `badfilter` (bez modifikátoru `badfilter`).
+The rules with the `badfilter` modifier disable other basic rules to which they refer. It means that the text of the disabled rule should match the text of the `badfilter` rule (without the `badfilter` modifier).
 
-**Příklady:**
+**Examples:**
 
-- `||example.com$badfilter` zakáže `||example.com`.
+- `||example.com$badfilter` disables `||example.com`.
 
-- `@@||example.org^$badfilter` zakáže `@@||example.org^`.
+- `@@||example.org^$badfilter` disables `@@||example.org^`.
 
   :::note
 
-  Modifikátor `badfilter` v současné době nefunguje s pravidly ve stylu `/etc/hosts`. `127.0.0.1 example.org$badfilter` nezakáže **** původní pravidlo `127.0.0.1 example.org`.
+  The `badfilter` modifier currently doesn’t work with `/etc/hosts`-style rules. `127.0.0.1 example.org$badfilter` will **not** disable the original `127.0.0.1 example.org` rule.
 
   :::
 
@@ -435,63 +449,63 @@ Pravidla s modifikátorem `badfilter` vypnou ostatní základní pravidla, na kt
 
 :::note
 
-Modifikátor `ctag` lze použít pouze v AdGuard Home.
+The `ctag` modifier can only be used in AdGuard Home.
 
 :::
 
-Umožňuje blokovat domény pouze pro určité typy značek klientů DNS. Značky můžete klientům přiřadit v uživatelském rozhraní AdGuard Home. V budoucnu plánujeme automatické přiřazování značek na základě analýzy chování jednotlivých klientů.
+It allows to block domains only for specific types of DNS client tags. You can assign tags to clients in the AdGuard Home UI. In the future, we plan to assign tags automatically by analyzing the behavior of each client.
 
-Syntaxe je:
+The syntax is:
 
 ```none
 $ctag=value1|value2|...
 ```
 
-Pokud jedna ze značek klienta odpovídá hodnotám `ctag`, toto pravidlo se na klienta vztahuje. Syntaxe pro výjimku je:
+If one of client’s tags matches the `ctag` values, this rule applies to the client. The syntax for exclusion is:
 
 ```none
 $ctag=~value1|~value2|...
 ```
 
-Pokud jedna ze značek klienta odpovídá hodnotám vylučujícím `ctag`, toto pravidlo se na klienta nevztahuje.
+If one of client’s tags matches the exclusion `ctag` values, this rule doesn’t apply to the client.
 
-**Příklady:**
+**Examples:**
 
-- `||example.org^$ctag=device_pc|device_phone`: zablokuje `example.org` pro klienty označené jako `device_pc` nebo `device_phone`.
+- `||example.org^$ctag=device_pc|device_phone`: block `example.org` for clients tagged as `device_pc` or `device_phone`.
 
-- `||example.org^$ctag=~device_phone`: zablokuje `example.org` pro všechny klienty kromě těch, kteří jsou označeni jako `device_phone`.
+- `||example.org^$ctag=~device_phone`: block `example.org` for all clients except those tagged as `device_phone`.
 
-Seznam povolených značek:
+The list of allowed tags:
 
-- Podle typu zařízení:
+- By device type:
 
-    - `device_audio`: audio zařízení.
-    - `device_camera`: fotoaparáty.
-    - `device_gameconsole`: herní konzole.
-    - `device_laptop`: notebooky.
-    - `device_nas`: NAS servery (Síťová úložiště).
-    - `device_pc`: stolní počítače.
-    - `device_phone`: telefony.
-    - `device_printer`: tiskárny.
-    - `device_securityalarm`: bezpečnostní alarmy.
-    - `device_tablet`: tablety.
-    - `device_tv`: televizory.
-    - `device_other`: ostatní zařízení.
+    - `device_audio`: audio devices.
+    - `device_camera`: cameras.
+    - `device_gameconsole`: game consoles.
+    - `device_laptop`: laptops.
+    - `device_nas`: NAS (Network-attached Storages).
+    - `device_pc`: PCs.
+    - `device_phone`: phones.
+    - `device_printer`: printers.
+    - `device_securityalarm`: security alarms.
+    - `device_tablet`: tablets.
+    - `device_tv`: TVs.
+    - `device_other`: other devices.
 
-- Podle operačního systému:
+- By operating system:
 
     - `os_android`: Android.
     - `os_ios`: iOS.
     - `os_linux`: Linux.
     - `os_macos`: macOS.
     - `os_windows`: Windows.
-    - `os_other`: ostatní operační systémy.
+    - `os_other`: other OSes.
 
-- Podle skupiny uživatelů:
+- By user group:
 
-    - `user_admin`: administrátoři.
-    - `user_regular`: běžní uživatelé.
-    - `user_child`: děti.
+    - `user_admin`: administrators.
+    - `user_regular`: regular users.
+    - `user_child`: children.
 
 #### `respgeo` {#respgeo-modifier}
 
@@ -507,7 +521,7 @@ The `respgeo` modifier allows you to apply rules based on the country or ASN of 
 
 The value of the modifier must be a two-letter country code in ISO 3166-1 alpha-2 format. You can also use `--` to match responses where the country could not be determined.
 
-**Příklady:**
+**Examples:**
 
 - `||*^$respgeo=US`: block domains if the IP address in the DNS response is associated with the United States.
 - `||*^$respgeo=FR|DE`: block domains if the IP address in the DNS response is associated with France or Germany.
@@ -516,7 +530,7 @@ The value of the modifier must be a two-letter country code in ISO 3166-1 alpha-
 - `@@||whitehouse.gov^`: allow `whitehouse.gov`, even if it is blocked by a wildcard rule with the `respgeo` modifier.
 - `@@||example.org^$respgeo=US`: allow `example.org` if the IP address in the DNS response is associated with the United States.
 - `||whitehouse.gov^$respgeo=US`: blocks `whitehouse.gov` only if the IP address in the DNS response is associated with the United States.
-- V tomto příkladu:
+- In this example:
 
   ```none
   ||whitehouse.gov^
@@ -549,7 +563,7 @@ This modifier checks the **destination ASN** — the ASN associated with the IP 
 
 The value of the modifier must be an ASN in the `AS<number>` format, for example `AS15169`.
 
-**Příklady:**
+**Examples:**
 
 - `||*^$respgeo=AS15169`: block domains if the IP address in the DNS response belongs to ASN AS15169.
 - `||*^$respgeo=AS15169|AS8075`: block domains if the IP address in the DNS response belongs to ASN AS15169 or AS8075.
@@ -557,7 +571,7 @@ The value of the modifier must be an ASN in the `AS<number>` format, for example
 - `||*^$respgeo=~AS--`: block domains if the ASN of the IP address in the DNS response is known.
 - `@@||google.com^$respgeo=AS15169`: allow `google.com` if the IP address in the DNS response belongs to ASN AS15169.
 - `||google.com^$respgeo=AS15169`: block `google.com` only if the IP address in the DNS response belongs to ASN AS15169.
-- V tomto příkladu:
+- In this example:
 
   ```none
   ||google.com^
@@ -582,19 +596,19 @@ ASN does not always correspond to a specific company, product, or service. It on
 
 Rules with the `respgeo` modifier are displayed in the *Query log* as regular rules.
 
-## Syntaxe stylu `/etc/hosts` {#etc-hosts-syntax}
+## `/etc/hosts`-style syntax {#etc-hosts-syntax}
 
-Pro každého hostitele by měl být uveden jeden řádek s následujícími informacemi:
+For each host a single line should be present with the following information:
 
 ```none
 IP_address canonical_hostname [aliases...]
 ```
 
-Pole záznamů jsou oddělena libovolným počtem znaků mezery nebo tabulátoru. Text od znaku `#` do konce řádku je komentář a je ignorován.
+Fields of the entries are separated by any number of space or tab characters. Text from the `#` character until the end of the line is a comment and is ignored.
 
-Hostitelské názvy mohou obsahovat pouze alfanumerické znaky, pomlčky a znaménka (`-`) a tečky (`.`). Musí začínat abecedním znakem a končit alfanumerickým znakem. Volitelné aliasy umožňují změny názvů, alternativní hláskování, kratší hostitelské názvy nebo obecné hostitelské názvy (například `localhost`).
+Hostnames may contain only alphanumeric characters, hyphen-minus signs (`-`), and periods (`.`). They must begin with an alphabetic character and end with an alphanumeric character. Optional aliases provide for name changes, alternate spellings, shorter hostnames, or generic hostnames (for example, `localhost`).
 
-**Příklad:**
+**Example:**
 
 ```none
 # Toto je komentář
@@ -603,13 +617,13 @@ Hostitelské názvy mohou obsahovat pouze alfanumerické znaky, pomlčky a znam�
 127.0.0.1 example.net # toto je taky komentář
 ```
 
-V AdGuard Home se IP adresy používají k odpovědi na DNS dotazy pro tyto domény. V soukromém AdGuard DNS jsou tyto adresy jednoduše blokovány.
+In AdGuard Home, the IP addresses are used to respond to DNS queries for these domains. In Private AdGuard DNS, these addresses are simply blocked.
 
-## Syntaxe pouze pro domény {#domains-only-syntax}
+## Domains-only syntax {#domains-only-syntax}
 
-Jednoduchý seznam názvů domén, jeden název na řádek.
+A simple list of domain names, one name per line.
 
-**Příklad:**
+**Example:**
 
 ```none
 # Toto je komentář
@@ -618,19 +632,21 @@ example.org
 example.net # toto je také komentář
 ```
 
-Pokud řetězec není platnou doménou (např. `*.example.org`), bude jej AdGuard Home považovat za pravidlo [ve stylu AdBlock][].
+If a string is not a valid domain (e.g. `*.example.org`), AdGuard Home will consider it to be an [Adblock-style syntax][] rule.
 
-## Překladač hostitelských seznamů {#hostlist-compiler}
+## Hostlist compiler {#hostlist-compiler}
 
-Pokud spravujete seznam zakázaných a používáte v něm různé zdroje, může se vám hodit kompilátor [Hostitelských seznamů][]. Jedná se o jednoduchý nástroj, který usnadňuje sestavení seznamu blokovaných hostitelů kompatibilního s AdGuard Home, soukromým AdGuard DNS nebo jiným produktem AdGuard s DNS filtrováním.
+If you are maintaining a blocklist and use different sources in it, [Hostlist compiler][] may be useful to you. It is a simple tool that makes it easier to compile a hosts blocklist compatible with AdGuard Home, Private AdGuard DNS or any other AdGuard product with DNS filtering.
 
-Co dokáže:
+What it’s capable of:
 
 1. Sestavit jeden seznam blokování z více zdrojů.
 
 2. Vyloučit pravidla, která nepotřebujete.
 
 3. Vyčistit výsledný seznamu: deduplikace, odstranění neplatných pravidel a komprese seznamu.
+
+Unsupported modifiers are normally ignored by the filtering engine. The compiler can remove them with the opt-in `RemoveModifiers` transformation. This can widen a rule to the whole domain, so review the [transformation documentation][] before you enable it.
 
 <!-- local links -->
 
@@ -644,13 +660,14 @@ Co dokáže:
 
 [syntaxi ve stylu Adblock]: #adblock-style-syntax
 
-[ve stylu AdBlock]: #adblock-style-syntax
+[Adblock-style syntax]: #adblock-style-syntax
 [`client`]: #client-modifier
 [`dnstype`]: #dnstype-modifier
 
 [filtru AdGuard DNS]: https://github.com/AdguardTeam/AdGuardSDNSFilter
 [Hostlist kompilátor]: https://github.com/AdguardTeam/HostlistCompiler
-[Hostitelských seznamů]: https://github.com/AdguardTeam/HostlistCompiler
+[Hostlist compiler]: https://github.com/AdguardTeam/HostlistCompiler
 [regexp]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
 [rfc1035]: https://tools.ietf.org/html/rfc1035#section-3.5
-[tradiční syntaxe ve stylu Adblock]: https://adguard.com/kb/general/ad-filtering/create-own-filters/
+[traditional Adblock-style syntax]: https://adguard.com/kb/general/ad-filtering/create-own-filters/
+[transformation documentation]: https://github.com/AdguardTeam/HostlistCompiler#remove-modifiers

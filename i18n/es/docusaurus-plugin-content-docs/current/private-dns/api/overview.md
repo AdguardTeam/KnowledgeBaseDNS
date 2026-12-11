@@ -203,7 +203,7 @@ code_challenge = BASE64URL(SHA256(ASCII(code_verifier)))
 | **code_challenge**          | Sí        | BASE64URL(SHA256(code_verifier))         |
 | **code_challenge_method** | Sí        | Must be `S256`                           |
 
-Ejemplo:
+Example:
 
 ```http request
 https://api.adguard-dns.io/oapi/v1/oauth_authorize?response_type=code&client_id=CLIENT_ID&redirect_uri=REDIRECT_URI&state=RANDOM_STATE&code_challenge=CODE_CHALLENGE&code_challenge_method=S256

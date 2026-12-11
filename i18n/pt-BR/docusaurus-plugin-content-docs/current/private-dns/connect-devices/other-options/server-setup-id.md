@@ -24,14 +24,14 @@ If you’re configuring AdGuard on multiple managed devices, consider using mana
 1. Acesse _Painel de Controle_ → [_Servidores_](https://adguard-dns.io/dashboard/servers).
 2. Selecione o servidor desejado.
 3. Role a tela para baixo e clique em _Setup ID_.
-   ![Setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/server_settings_setup_ID.png)
+  ![Setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/server_settings_setup_ID.png)
 4. Copie o **ID de configuração**.
-   ![Server setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/settings_setup_ID.png)
+  ![Server setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/settings_setup_ID.png)
 5. Abra o aplicativo e cole o **ID de configuração**.
-   ![Paste setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/SetupIDMobile.png)
+  ![Paste setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/SetupIDMobile.png)
 6. Escolha um nome para o dispositivo.
 7. Clique em **Conectar**.
-   ![Conectar \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/ConnectMobile.png)
+  ![Conectar \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/ConnectMobile.png)
 
 Pronto! Agora você está conectado, e o dispositivo será criado automaticamente no painel de controle.
 

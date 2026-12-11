@@ -24,14 +24,14 @@ If you’re configuring AdGuard on multiple managed devices, consider using mana
 1. **대시보드** → [**서버**](https://adguard-dns.io/dashboard/servers)로 이동합니다.
 2. 원하는 서버를 선택합니다.
 3. 아래로 스크롤하여 **Setup ID**를 클릭합니다.
-   ![Setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/server_settings_setup_ID.png)
+  ![Setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/server_settings_setup_ID.png)
 4. **Setup ID**를 복사합니다.
-   ![서버 Setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/settings_setup_ID.png)
+  ![서버 Setup ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/settings_setup_ID.png)
 5. 앱을 열고 **Setup ID**를 붙여넣습니다.
-   ![Setup ID 붙여넣기 \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/SetupIDMobile.png)
+  ![Setup ID 붙여넣기 \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/SetupIDMobile.png)
 6. 기기 이름을 선택합니다.
 7. **연결**을 누릅니다.
-   ![연결 \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/ConnectMobile.png)
+  ![연결 \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/ConnectMobile.png)
 
 이제 연결이 완료되었으며 대시보드에 기기가 자동으로 생성됩니다.
 
