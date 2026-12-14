@@ -938,24 +938,24 @@ To create a new password for your account:
         password: <HASH>
     ```
 
-4. Delete `sessions.db` from the AdGuard Home working directory, the one that contains `AdGuardHome.yaml`. This file stores the web sessions of all users, so deleting it signs out every session created before the password change. AdGuard Home will create the file again on the next start.
+4. Delete `sessions.db` from the `data` subdirectory of the AdGuard Home working directory. This file stores the web sessions of all users, so deleting it signs out every session created before the password change. AdGuard Home will create the file again on the next start.
 
     - Linux/macOS:
 
         ```sh
-        sudo rm <PATH_TO_WORK_DIR>/sessions.db
+        sudo rm <PATH_TO_WORK_DIR>/data/sessions.db
         ```
 
     - Windows:
 
         ```sh
-        del <PATH_TO_WORK_DIR>\sessions.db
+        del <PATH_TO_WORK_DIR>\data\sessions.db
         ```
 
     - Docker, in the directory mounted to `/opt/adguardhome/work`:
 
         ```sh
-        sudo rm <PATH_TO_HOST_WORK_DIR>/sessions.db
+        sudo rm <PATH_TO_HOST_WORK_DIR>/data/sessions.db
         ```
 
 5. Start AdGuard Home.
