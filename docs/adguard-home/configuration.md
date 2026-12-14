@@ -859,21 +859,21 @@ To create a new password for your account:
 
     - Linux/macOS:
 
-    ```sh
-    sudo ./AdGuardHome -s stop
-    ```
+        ```sh
+        sudo ./AdGuardHome -s stop
+        ```
 
     - Windows:
 
-    ```sh
-    .\AdGuardHome.exe -s stop
-    ```
+        ```sh
+        .\AdGuardHome.exe -s stop
+        ```
 
     - Docker:
 
-    ```sh
-    docker stop adguardhome
-    ```
+        ```sh
+        docker stop adguardhome
+        ```
 
 2. Generate a BCrypt hash of the new password with the cost `10`. None of the methods below requires installing the Apache web server:
 
@@ -942,41 +942,41 @@ To create a new password for your account:
 
     - Linux/macOS:
 
-    ```sh
-    sudo rm <PATH_TO_WORK_DIR>/sessions.db
-    ```
+        ```sh
+        sudo rm <PATH_TO_WORK_DIR>/sessions.db
+        ```
 
     - Windows:
 
-    ```sh
-    del <PATH_TO_WORK_DIR>\sessions.db
-    ```
+        ```sh
+        del <PATH_TO_WORK_DIR>\sessions.db
+        ```
 
     - Docker, in the directory mounted to `/opt/adguardhome/work`:
 
-    ```sh
-    sudo rm <PATH_TO_HOST_WORK_DIR>/sessions.db
-    ```
+        ```sh
+        sudo rm <PATH_TO_HOST_WORK_DIR>/sessions.db
+        ```
 
 5. Start AdGuard Home.
 
     - Linux/macOS:
 
-    ```sh
-    sudo ./AdGuardHome -s start
-    ```
+        ```sh
+        sudo ./AdGuardHome -s start
+        ```
 
     - Windows:
 
-    ```sh
-    .\AdGuardHome.exe -s start
-    ```
+        ```sh
+        .\AdGuardHome.exe -s start
+        ```
 
     - Docker:
 
-    ```sh
-    docker start adguardhome
-    ```
+        ```sh
+        docker start adguardhome
+        ```
 
 [htpasswd]: https://httpd.apache.org/docs/current/platform/windows.html#down
 
