@@ -10,6 +10,43 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
 [dist]: https://github.com/AdguardTeam/AdGuardDNSCLI/blob/master/config.dist.yaml
 [yaml]: https://yaml.org/
 
+## `client_discovery` {#client-discovery}
+
+The `client_discovery` object configures mechanisms for discovering clients by means other than their IP addresses. It has the following properties:
+
+### `arp` {#client-discovery-arp}
+
+The `arp` object configures client discovery using the operating system’s ARP table. It has the following properties:
+
+- `enabled`: Whether or not clients should be discovered using the ARP table. If `false`, the CLI does not read the ARP table, and using `discovered_mac` in [upstream group match rules](#dns-upstream) is a configuration validation error.
+
+  **Default:** `false`.
+
+- `refresh_interval`: The interval at which the ARP table is refreshed, as a human-readable duration. Changes in the ARP table take effect on the next refresh. It must be positive if `enabled` is `true`.
+
+  **Default:** `1m`.
+
+**Property example:**
+
+```yaml
+'client_discovery':
+    'arp':
+        'enabled': true
+        'refresh_interval': '1m'
+```
+
+:::caution
+
+ARP-based client discovery is best-effort. A client can only be matched by `discovered_mac` if its IP address is currently present in the operating system’s ARP table. For example, this may not be the case if the device has not sent traffic recently, is on another network segment, or is behind a router.
+
+:::
+
+:::note
+
+Some phones use randomized (private) MAC addresses that can change over time, for example, after reconnecting to a Wi-Fi network. If the MAC address changes, a `discovered_mac` rule may stop matching the device.
+
+:::
+
 ## `dns` {#dns}
 
 The `dns` object configures the behavior of the DNS server. It has the following properties:
@@ -143,9 +180,28 @@ The `upstream` object configures the actual resolving of requests. It has the fo
 
           **Example:** `'mycompany.local'`
 
-        - `client`: The client’s address or a subnet of the client’s address from which the set of upstream servers should resolve requests. It must have no significant bits outside the subnet mask.
+        - `client`: The client’s address or a subnet of the client’s address from which the set of upstream servers should resolve requests. It must have no significant bits outside the subnet mask. It cannot be combined with `discovered_mac` in the same entry.
 
           **Example:** `'192.0.2.0/24'`
+
+        - `discovered_mac`: The MAC address of the client from which the set of upstream servers should resolve requests. It requires `client_discovery.arp.enabled` to be `true`; otherwise, the configuration is invalid. It cannot be combined with `client` in the same entry, nor used in a group with `autodevice.enabled` set to `true`.
+
+          **Example:** `'00:1a:2b:3c:4d:5e'`
+
+          A matching `discovered_mac` rule takes precedence over a matching `client` rule for the same request, regardless of the order of entries in the configuration. If multiple `discovered_mac` entries match, the one with the more specific `question_domain` is used.
+
+          **Property example:**
+
+          ```yaml
+          'match':
+              - discovered_mac: '00:1a:2b:3c:4d:5e'
+          ```
+
+          :::note
+
+          Matching by MAC address is best-effort because it depends on the client’s IP address being present in the ARP table.
+
+          :::
 
       :::note
 
