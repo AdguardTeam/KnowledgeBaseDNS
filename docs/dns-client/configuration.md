@@ -20,7 +20,7 @@ The `arp` object configures client discovery using the operating system’s ARP 
 
 - `enabled`: Whether or not clients should be discovered using the ARP table. If `false`, the CLI does not read the ARP table, and using `discovered_mac` in [upstream group match rules](#dns-upstream) is a configuration validation error.
 
-  **Default:** `false`.
+  **Default:** `true`.
 
 - `refresh_interval`: The interval at which the ARP table is refreshed, as a human-readable duration. Changes in the ARP table take effect on the next refresh. It must be positive if `enabled` is `true`.
 
