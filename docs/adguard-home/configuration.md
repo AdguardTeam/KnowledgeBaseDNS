@@ -853,48 +853,47 @@ Changing the password this way does not sign out the web sessions that are alrea
 
 :::
 
-To create a new password for your account:
+To create a new password for your account, follow the steps below:
+
+:::note
+
+You need administrator privileges for the steps below: run the commands as root on Linux and macOS, and in PowerShell run as Administrator on Windows.
+
+:::
 
 1. Stop AdGuard Home.
 
     - Linux/macOS:
 
         ```sh
-        sudo ./AdGuardHome -s stop
+        ./AdGuardHome -s stop
         ```
 
     - Windows:
 
-        ```sh
+        ```ps1
         .\AdGuardHome.exe -s stop
         ```
 
-    - Docker:
+    - Docker (assuming the container is named `adguardhome`):
 
         ```sh
         docker stop adguardhome
         ```
 
-2. Generate a BCrypt hash of the new password with the cost `10`. None of the methods below requires installing the Apache web server:
+2. Generate a BCrypt hash of the new password with the cost `10`. All the methods below need only the `htpasswd` utility:
 
     - Debian/Ubuntu: the `apache2-utils` package contains the `htpasswd` utility only:
 
         ```sh
-        sudo apt-get install apache2-utils
+        apt-get install apache2-utils
         htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
         ```
 
     - Fedora: the `httpd-tools` package contains the `htpasswd` utility only:
 
         ```sh
-        sudo dnf install httpd-tools
-        htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
-        ```
-
-    - Arch Linux: `htpasswd` is shipped in the `apache` package:
-
-        ```sh
-        sudo pacman -S apache
+        dnf install httpd-tools
         htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
         ```
 
@@ -914,21 +913,21 @@ To create a new password for your account:
 
         Note the capital “H” in the Windows version.
 
-    - Any OS with Docker, for example a NAS or a router:
+    - Any OS with Docker, for example a NAS, a router, or Arch Linux:
 
         ```sh
-        docker run --rm --entrypoint htpasswd httpd:2.4-alpine -nbB -C 10 <USERNAME> <PASSWORD>
+        docker run --rm --entrypoint htpasswd httpd:2.4-alpine -B -C 10 -n -b <USERNAME> <PASSWORD>
         ```
 
     The command prints `<USERNAME>:<HASH>`. Copy only the `<HASH>` part: a BCrypt hash with the cost `10` starts with `$2a$10$`, `$2b$10$`, or `$2y$10$`.
 
     :::note
 
-    AdGuard Home uses the cost `10`, so always pass `-C 10`: the default cost of `htpasswd` is `5`. Web-based `htpasswd` generators are not recommended, as many of them produce hashes that AdGuard Home cannot verify.
+    AdGuard Home hashes passwords with the cost `10`; pass `-C 10` to get a hash of the same strength, since the default cost of `htpasswd` is `5`. Web-based `htpasswd` generators are not recommended, as many of them produce hashes that AdGuard Home cannot verify.
 
     :::
 
-3. Open `AdGuardHome.yaml` in a text editor with administrator rights.
+3. Open `AdGuardHome.yaml` in a text editor. In Docker, the file is `/opt/adguardhome/conf/AdGuardHome.yaml` inside the container.
 
     In the `users:` section, find your username and replace the `password` value with the `<HASH>` you have copied:
 
@@ -943,19 +942,19 @@ To create a new password for your account:
     - Linux/macOS:
 
         ```sh
-        sudo rm <PATH_TO_WORK_DIR>/data/sessions.db
+        rm <PATH_TO_WORK_DIR>/data/sessions.db
         ```
 
     - Windows:
 
-        ```sh
+        ```ps1
         del <PATH_TO_WORK_DIR>\data\sessions.db
         ```
 
     - Docker, in the directory mounted to `/opt/adguardhome/work`:
 
         ```sh
-        sudo rm <PATH_TO_HOST_WORK_DIR>/data/sessions.db
+        rm <PATH_TO_HOST_WORK_DIR>/data/sessions.db
         ```
 
 5. Start AdGuard Home.
@@ -963,12 +962,12 @@ To create a new password for your account:
     - Linux/macOS:
 
         ```sh
-        sudo ./AdGuardHome -s start
+        ./AdGuardHome -s start
         ```
 
     - Windows:
 
-        ```sh
+        ```ps1
         .\AdGuardHome.exe -s start
         ```
 
