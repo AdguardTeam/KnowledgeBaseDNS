@@ -246,25 +246,25 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
 
   可能的选项值如下：
 
-  - `default`：简单格式。例如：
+  - `default`：简单格式。 Example:
 
     ```none
     INFO service started prefix=program addr=127.0.0.1:53
     ```
 
-  - `json`：结构化 JSON 格式。例如：
+  - `json`：结构化 JSON 格式。 Example:
 
     ```json
     {"level":"INFO","msg":"service started","prefix":"program","addr":"127.0.0.1:53"}
     ```
 
-  - `jsonhybrid`：与 `json` 相同，但字段数量有限。例如：
+  - `jsonhybrid`：与 `json` 相同，但字段数量有限。 Example:
 
     ```json
     {"level":"INFO","msg":"service started, attrs: prefix=program addr=127.0.0.1:53"}
     ```
 
-  - `text`：结构化文本格式。例如：
+  - `text`：结构化文本格式。 Example:
 
     ```none
     level=INFO msg="service started" prefix=program addr=127.0.0.1:53

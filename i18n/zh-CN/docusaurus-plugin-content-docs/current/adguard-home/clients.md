@@ -96,7 +96,7 @@ There are two ways of how you can configure blocking on the per-client basis. Bo
 
 The first method uses the `client` modifier. It allows you to limit the rule to a specific client or clients.
 
-例如：
+Example:
 
 - `@@||*^$client=127.0.0.1`: Unblock everything for localhost.
 
@@ -110,7 +110,7 @@ You can find more `client` examples in the [article about the filtering rules sy
 
 The second way is to use another modifier called `ctag`. When you create a new client, tags can be assigned to it. These tags can then be used in the filtering rules.
 
-例如：
+Example:
 
 - `||example.org^$ctag=device_pc|device_phone`: Block `example.org` for clients tagged as `device_pc` or `device_phone`.
 

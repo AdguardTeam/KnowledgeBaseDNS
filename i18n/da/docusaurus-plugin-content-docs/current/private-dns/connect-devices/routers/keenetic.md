@@ -33,7 +33,7 @@ Keenetic routere er kendt for deres stabilitet og fleksible opsætninger, og der
 
 Brug denne vejledning, hvis Keenetic-routeren ikke understøtter opsætning af DNS-over-HTTPS eller DNS-over-TLS:
 
-1. Åbn routerens admin-panel. Den kan tilgås på `192.168.1.1` eller `192.168.0.1`.
+1. Åbn routerens admin-panel. Det kan tilgås på `192.168.1.1` eller `192.168.0.1`.
 2. Angiv routerens administratorbrugernavn (normalt admin) samt adgangskode.
 3. Åbn _Internet_ eller _Hjemmenetværk_.
 4. Vælg _WAN_ eller _Internet_.

@@ -378,6 +378,12 @@ Objektet `dns` opsætter DNS-serveren. Den har flg. egenskaber:
 
 - `ratelimit`: DDoS-beskyttelse, angiver hvor mange forespørgsler pr. sekund AdGuard Home skal håndtere. Alt derover droppes ubemærket. For at deaktivere, sæt til `0`, standard er `20`. Sikker at deaktivere, hvis DNS-server er utilgængelig fra internet.
 
+  :::note
+
+  Indstillingerne `ratelimit`, `ratelimit_subnet_len_ipv4`, `ratelimit_subnet_len_ipv6` og `ratelimit_whitelist` anvendes p.t. kun på almindelig DNS over UDP. Se [problematik 8809][8809] for fremskridt.
+
+  :::
+
 - `ratelimit_subnet_len_ipv4`: Undernetlængde for IPv4-adresser brugt til hastighedsbegrænsende forespørgsler. Standard er '24'.
 
 - `ratelimit_subnet_len_ipv4`: Undernetlængde for IPv4-adresser brugt til hastighedsbegrænsende forespørgsler. Standard er `56`.
@@ -828,6 +834,7 @@ Logindstillinger.
 
 Fjernes en post fra indstillingsfilen, nulstilles den til standardværdien. Slettes filen, nulstilles alle indstillinger til standardværdierne.
 
+[8809]: https://github.com/AdguardTeam/AdGuardHome/issues/8809
 [DDR]: https://www.ietf.org/archive/id/draft-ietf-add-ddr-06.html
 [DHCPv4]: /adguard-home/dhcp#dhcpv4-options
 [DHCPv6]: /adguard-home/dhcp#dhcpv6-options
@@ -838,47 +845,91 @@ Fjernes en post fra indstillingsfilen, nulstilles den til standardværdien. Slet
 
 ## Nulstil webadgangskode {#password-reset}
 
-Følg disse trin for at oprette en ny brugerkontoadgangskode:
+AdGuard Home stores the password of a web user as a BCrypt hash in `AdGuardHome.yaml`. If you have lost the password, replace the hash with a new one.
 
-1. Installér `htpasswd`. På Linux, installér værktøjspakken i stedet for Apache2 Web Server:
+:::important
 
-   - Ubuntu:
+Changing the password this way does not sign out the web sessions that are already open: they stay valid until they expire or until the user logs out. To revoke all of them at once, delete the `sessions.db` file as described in step 4.
 
-        ```sh
-        sudo apt-get install apache2-utils
-        ```
+:::
 
-   - Fedora:
+To create a new password for your account, follow the steps below:
 
-        ```sh
-        sudo dnf install httpd-tools
-        ```
+:::note
 
-   - Windows:
+The steps below require administrator privileges. Run the commands as root on Linux and macOS, and as Administrator in PowerShell on Windows.
 
-     Vælg den relevante [download][htpasswd], udpak den downloadede mappe, åbn en terminal, og gå til dens `bin`-mappe med kommandoen `chdir` og eksekvér dernæst `.\Htpasswd`. Bemærk majusklen “H” i Windows-versionen.
+:::
 
-   Andre versioner af `htpasswd` kan bruges, men **kun** såfremt de understøtter _bcrypt_-hashkryptering, hvilket udelukker f.eks. de fleste webbaserede `htpasswd`-generatorer.
+1. Stop AdGuard Home.
 
-2. Brug værktøjet `htpasswd` til at generere en ny hash:
-
-   - Ubuntu/Fedora:
+   - Linux/macOS:
 
         ```sh
-        htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
+        ./AdGuardHome -s stop
         ```
 
    - Windows:
 
         ```ps1
+        .\AdGuardHome.exe -s stop
+        ```
+
+   - Docker (assuming the container is named `adguardhome`):
+
+        ```sh
+        docker stop adguardhome
+        ```
+
+2. Generate a BCrypt hash of the new password with the cost `10`. All the methods below need only the `htpasswd` utility:
+
+   - Debian/Ubuntu: the `apache2-utils` package contains the `htpasswd` utility only:
+
+        ```sh
+        apt-get install apache2-utils
+        htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
+        ```
+
+   - Fedora: the `httpd-tools` package contains the `htpasswd` utility only:
+
+        ```sh
+        dnf install httpd-tools
+        htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
+        ```
+
+   - macOS: no additional packages are needed, `htpasswd` comes with the system Apache:
+
+        ```sh
+        /usr/sbin/htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
+        ```
+
+     If the utility is missing on your system, use the Docker method below.
+
+   - Windows: download the `htpasswd` utility from [Apache Lounge][htpasswd], extract the downloaded folder, open a terminal, navigate to its `bin` directory with the `chdir` command, and run:
+
+        ```ps1
         .\Htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
         ```
 
-   Den vil printe `<USERNAME>:<HASH>` i terminalen.
+     Note the capital “H” in the Windows version.
 
-3. Åbn `AdGuardHome.yaml` i en teksteditor med sudo-rettigheder.
+   - Any OS with Docker, for example a NAS, a router, or Arch Linux:
 
-   Find eget brugernavn i afsnittet `users:`, og indsæt værdien `<HASH>` for indstillingen `password`:
+        ```sh
+        docker run --rm --entrypoint htpasswd httpd:2.4-alpine -B -C 10 -n -b <USERNAME> <PASSWORD>
+        ```
+
+   The command prints `<USERNAME>:<HASH>`. Copy only the `<HASH>` part: a BCrypt hash with the cost `10` starts with `$2a$10$`, `$2b$10$`, or `$2y$10$`.
+
+   :::note
+
+   AdGuard Home hashes passwords with the cost `10`; pass `-C 10` to get a hash of the same strength, since the default cost of `htpasswd` is `5`. Web-based `htpasswd` generators are not recommended, as many of them produce hashes that AdGuard Home cannot verify.
+
+   :::
+
+3. Open `AdGuardHome.yaml` in a text editor. In Docker, the file is `/opt/adguardhome/conf/AdGuardHome.yaml` inside the container.
+
+   In the `users:` section, find your username and replace the `password` value with the `<HASH>` you have copied:
 
     ```yaml
     users:
@@ -886,25 +937,63 @@ Følg disse trin for at oprette en ny brugerkontoadgangskode:
         password: <HASH>
     ```
 
-4. Gem filen, og genstart AdGuard Home. Nu burde der kunne logges ind på webgrænsefladen med den nye adgangskode.
+4. Delete `sessions.db` from the `data` subdirectory of the AdGuard Home working directory. This file stores the web sessions of all users, so deleting it signs out every session created before the password change. AdGuard Home will create the file again on the next start.
+
+   - Linux/macOS:
+
+        ```sh
+        rm <PATH_TO_WORK_DIR>/data/sessions.db
+        ```
+
+   - Windows:
+
+        ```ps1
+        del <PATH_TO_WORK_DIR>\data\sessions.db
+        ```
+
+   - Docker, in the directory mounted to `/opt/adguardhome/work`:
+
+        ```sh
+        rm <PATH_TO_HOST_WORK_DIR>/data/sessions.db
+        ```
+
+5. Start AdGuard Home.
+
+   - Linux/macOS:
+
+        ```sh
+        ./AdGuardHome -s start
+        ```
+
+   - Windows:
+
+        ```ps1
+        .\AdGuardHome.exe -s start
+        ```
+
+   - Docker:
+
+        ```sh
+        docker start adguardhome
+        ```
 
 [htpasswd]: https://httpd.apache.org/docs/current/platform/windows.html#down
 
-## Profilering med pprof {#pprof}
+## Profiling with pprof {#pprof}
 
-For at aktivere pprof skal `http.pprof.enabled` og `http.pprof.port` opsættes i YAML-opsætningsfilen og AdGuard Home dernæst genstartes. Nu kan profileringsoplysninger hentes via webbrowseren. F.eks. viser `http://localhost:[PORT]/debug/pprof/goroutine?debug=2` kaldsporet for hver kørende goroutine.
+To enable pprof, set `http.pprof.enabled` and `http.pprof.port` in the yaml configuration file and then restart AdGuard Home. Now you can get profiling information with your browser, for example `http://localhost:[PORT]/debug/pprof/goroutine?debug=2` will show the call trace of each running goroutine.
 
-Denne URL muliggør at se oplysninger om AdGuard Home-processens heap-forbrug: `http://localhost:[PORT]/debug/pprof/heap?debug=1`.
+This URL lets you see information about the heap usage of the AdGuard Home process: `http://localhost:[PORT]/debug/pprof/heap?debug=1`.
 
-Eller med `go tool pprof`:
+Or, with `go tool pprof`:
 
 ```sh
 go tool pprof -top http://localhost:6060/debug/pprof/heap
 ```
 
-For at se en liste over understøttede profiler, gå til `http://localhost:6060/debug/pprof/`.
+For a list of supported profiles go to `http://localhost:6060/debug/pprof/`.
 
-Alternativt kan filen blot downloades og analyseres senere:
+Alternatively, you may want to simply download the file and analyze it later:
 
 ```sh
 wget http://localhost:6060/debug/pprof/heap
