@@ -76,7 +76,7 @@ I tuoi clienti non potranno utilizzare il dominio tra il momento in cui lo elimi
 
 :::
 
-## Limitazioni
+## Limitations
 
 Un _IP dell'account_ modifica l'indirizzo a cui viene risolto il tuo dominio. Alcuni argomenti che non tratta:
 

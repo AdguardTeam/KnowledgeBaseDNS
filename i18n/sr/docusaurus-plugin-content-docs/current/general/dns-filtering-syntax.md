@@ -35,11 +35,23 @@ If you are creating a blocklist, we recommend using the [Adblock-style syntax][]
 
 If you’re maintaining either a `/etc/hosts`-style blocklist or multiple filtering lists (regardless of type), we provide a tool for blocklist compilation. We named it [Hostlist compiler][] and we use it ourselves to create [AdGuard DNS filter][].
 
+## What the filtering engine checks {#what-the-filtering-engine-checks}
+
+The filtering engine checks both DNS queries and DNS responses. It applies rules to:
+
+- the query domain name;
+- the targets of `CNAME` records in the response;
+- the IP addresses in the `A` and `AAAA` records in the response.
+
+A rule can therefore block a response even when the query name does not match the rule. For example, the rule `||roblox.com.` matches the CNAME target `clientsettingscdn.roblox.com.edgekey.net`. A query for `clientsettingscdn.roblox.com` can be blocked, even though the query name does not match the rule.
+
+A pattern without an end anchor (`^` or a trailing `|`) does not require the hostname to end at the pattern. A trailing dot does not anchor the pattern to the end of the name. Such a pattern can match a longer name, including a CNAME target. To require the hostname to end at the pattern, add `^`. For example, `||roblox.com^` matches `roblox.com` and `sub.roblox.com`, but not `roblox.com.edgekey.net`.
+
 ## Basic examples {#basic-examples}
 
-- `||primer.org^`: blokira pristup ka domenu `primer.org` i svim njegovim poddomenima, kao što je `www.primer.org`.
+- `||example.org^`: block access to the `example.org` domain and all its subdomains, like `www.example.org`.
 
-- `@@||primer.org^`: deblokira pristup ka domenu `primer.org` i svim njegovim poddomenima.
+- `@@||example.org^`: unblock access to the `example.org` domain and all its subdomains.
 
 - `1.2.3.4 example.org`: (attention, old `/etc/hosts`-style syntax) in AdGuard Home, respond with `1.2.3.4` to queries for the `example.org` domain but **not** its subdomains. In Private AdGuard DNS, block access to `example.org`. `www.example.org` remains allowed.
 
@@ -52,9 +64,9 @@ If you’re maintaining either a `/etc/hosts`-style blocklist or multiple filter
   0.0.0.0 example.org
   ```
 
-- `primer.org`: jednostavno pravilo domena. Blocks the `example.org` domain but **not** its subdomains. `www.primer.org` ostaje dozvoljen.
+- `example.org`: a simple domain rule. Blocks the `example.org` domain but **not** its subdomains. `www.example.org` remains allowed.
 
-- `! Ovde ide komentar` i `# Takođe komentar`: komentari.
+- `! Here goes a comment` and `# Also a comment`: comments.
 
 - `/REGEX/`: block access to the domains matching the specified regular expression.
 
@@ -130,6 +142,8 @@ You can change the behavior of a rule by adding modifiers. Modifiers must be loc
 :::note
 
 If a rule contains a modifier not listed in this document, the whole rule **must be ignored**. This way we avoid false-positives when people are trying to use unmodified browser ad blockers’ filter lists like EasyList or EasyPrivacy.
+
+This rule applies to the filtering engine. Some compilers can remove unsupported modifiers before the engine receives the list. Removing a modifier can widen a rule’s scope, so do this only when the wider scope is acceptable.
 
 :::
 
@@ -632,6 +646,8 @@ What it’s capable of:
 
 3. Cleanup the resulting list: deduplicate, remove invalid rules, and compress the list.
 
+Unsupported modifiers are normally ignored by the filtering engine. The compiler can remove them with the opt-in `RemoveModifiers` transformation. This can widen a rule to the whole domain, so review the [transformation documentation][] before you enable it.
+
 <!-- local links -->
 
 
@@ -649,3 +665,4 @@ What it’s capable of:
 [regexp]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
 [rfc1035]: https://tools.ietf.org/html/rfc1035#section-3.5
 [traditional Adblock-style syntax]: https://adguard.com/kb/general/ad-filtering/create-own-filters/
+[transformation documentation]: https://github.com/AdguardTeam/HostlistCompiler#remove-modifiers

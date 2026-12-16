@@ -35,7 +35,19 @@ If you are creating a blocklist, we recommend using the [Adblock-style syntax][]
 
 If you’re maintaining either a `/etc/hosts`-style blocklist or multiple filtering lists (regardless of type), we provide a tool for blocklist compilation. We named it [Hostlist compiler][] and we use it ourselves to create [AdGuard DNS filter][].
 
-## Basisvoorbeelden {#basic-examples}
+## Wat de filterengine controleert {#what-the-filtering-engine-checks}
+
+De filterengine controleert zowel DNS-verzoeken als DNS-antwoorden. Het past regels toe op:
+
+- de domeinnaam van de zoekopdracht;
+- de doelen van de `CNAME`-records in het antwoord;
+- de IP-adressen in de `A-`- en `AAAA`-records in het antwoord.
+
+Een regel kan dus een reactie blokkeren, zelfs als de naam van de zoekopdracht niet overeenkomt met de regel. De regel `||roblox.com.` komt bijvoorbeeld overeen met het CNAME-doel `clientsettingscdn.roblox.com.edgekey.net`. Een verzoek aan `clientsettingscdn.roblox.com` kan worden geblokkeerd, ook al komt de naam van het verzoek niet overeen met de regel.
+
+Bij een patroon zonder eindmarkering (`^` of een afsluitende `|`) hoeft de hostnaam niet precies bij het patroon te eindigen. Een punt aan het einde zorgt er niet voor dat het patroon aan het einde van de naam wordt vastgezet. Een dergelijk patroon kan overeenkomen met een langere naam, inclusief een CNAME-doel. Om te bepalen dat de hostnaam moet eindigen op het patroon, voeg je `^` toe. Zo komt `||roblox.com^` bijvoorbeeld overeen met `roblox.com` en `sub.roblox.com`, maar niet met `roblox.com.edgekey.net`.
+
+## Basic examples {#basic-examples}
 
 - `||example.org^`: block access to the `example.org` domain and all its subdomains, like `www.example.org`.
 
@@ -48,17 +60,17 @@ If you’re maintaining either a `/etc/hosts`-style blocklist or multiple filter
   ```none
   # Returns the IP address 1.2.3.4 for example.org.
   1.2.3.4 example.org
-  # Blokkeert example.org door te reageren met 0.0.0.0.
+  # Blocks example.org by responding with 0.0.0.0.
   0.0.0.0 example.org
   ```
 
-- `example.org`: a simple domain rule. Blokkeert het domein `example.org` maar **niet** diens subdomeinen. `www.example.org` remains allowed.
+- `example.org`: a simple domain rule. Blocks the `example.org` domain but **not** its subdomains. `www.example.org` remains allowed.
 
 - `! Here goes a comment` and `# Also a comment`: comments.
 
 - `/REGEX/`: block access to the domains matching the specified regular expression.
 
-## Syntaxis in Adblock-stijl {#adblock-style-syntax}
+## Adblock-style syntax {#adblock-style-syntax}
 
 This is a subset of the [traditional Adblock-style syntax][] which is used by browser ad blockers.
 
@@ -91,7 +103,7 @@ If you want even more flexibility in making rules, you can use [regular expressi
 pattern = "/" regexp "/"
 ```
 
-**Examples:**
+**Voorbeelden:**
 
 - `/example.*/` will block hosts matching the `example.*` regexp.
 
@@ -119,17 +131,19 @@ You can change the behavior of a rule by adding modifiers. Modifiers must be loc
 
   `||example.org^` is the matching pattern. `$` is the delimiter, which signals that the rest of the rule are modifiers. `important` is the modifier.
 
-- You may want to use multiple modifiers in a rule. Scheid ze in dat geval door komma's:
+- You may want to use multiple modifiers in a rule. In that case, separate them by commas:
 
-  ```geen
+  ```none
   ||example.org^$client=127.0.0.1,dnstype=A
   ```
 
-  `||example.org^` is the matching pattern. `$` is the delimiter, which signals that the rest of the rule are modifiers. `client=127.0.0.1` is the [`client`][] modifier with its value, `127.0.0.1`. `,` is het scheidingsteken tussen modifiers. And finally, `dnstype=A` is the [`dnstype`][] modifier with its value, `A`.
+  `||example.org^` is the matching pattern. `$` is the delimiter, which signals that the rest of the rule are modifiers. `client=127.0.0.1` is the [`client`][] modifier with its value, `127.0.0.1`. `,` is the delimiter between modifiers. And finally, `dnstype=A` is the [`dnstype`][] modifier with its value, `A`.
 
 :::note
 
-Als een regel een modifier bevat die niet in dit document is opgenomen, moet de hele regel **genegeerd worden**. Op deze manier voorkomen we vals-positieven wanneer mensen proberen ongewijzigde filterlijsten van browser-advertentieblokkeerders zoals EasyList of EasyPrivacy te gebruiken.
+If a rule contains a modifier not listed in this document, the whole rule **must be ignored**. This way we avoid false-positives when people are trying to use unmodified browser ad blockers’ filter lists like EasyList or EasyPrivacy.
+
+This rule applies to the filtering engine. Some compilers can remove unsupported modifiers before the engine receives the list. Removing a modifier can widen a rule’s scope, so do this only when the wider scope is acceptable.
 
 :::
 
@@ -137,7 +151,7 @@ Als een regel een modifier bevat die niet in dit document is opgenomen, moet de 
 
 :::note
 
-De `client`-modifier kan alleen worden gebruikt in AdGuard Home en AdGuard DNS.
+The `client` modifier can only be used in AdGuard Home and AdGuard DNS.
 
 :::
 
@@ -149,7 +163,7 @@ The `client` modifier allows specifying clients this rule is applied to. There a
 
   :::note
 
-  In AdGuard Home worden ClientID's momenteel niet ondersteund, alleen namen. If you have added a client with the name “My Client” and ClientID `my-client` spell your modifier as `$client='My Client'` as opposed to `$client=my-client`.
+  In AdGuard Home, ClientIDs are not currently supported, only names are. If you have added a client with the name “My Client” and ClientID `my-client` spell your modifier as `$client='My Client'` as opposed to `$client=my-client`.
 
   :::
 
@@ -159,7 +173,7 @@ The syntax is:
 $client=value1|value2|...
 ```
 
-You can also exclude clients by adding a `~` character before the value. In dit geval wordt de regel niet toegepast op de DNS-verzoeken van deze client.
+You can also exclude clients by adding a `~` character before the value. In this case, the rule is not be applied to this client’s DNS requests.
 
 ```none
 $client=~value1
@@ -169,7 +183,7 @@ Client names usually contain spaces or other special characters, which is why yo
 
 :::note
 
-Als je een cliënt uitsluit, **moet** je `~` buiten de aanhalingstekens plaatsen.
+When excluding a client, you **must** place `~` outside the quotes.
 
 :::
 
@@ -206,7 +220,7 @@ This modifier allows avoiding creating unnecessary exception rules when our bloc
 @@||net^
 ```
 
-The problem with this approach is that this way you will also unblock tracking domains that are located on those TLDs (i.e. `google-analytics.com`). Hier zie je hoe je dit oplost met `denyallow`:
+The problem with this approach is that this way you will also unblock tracking domains that are located on those TLDs (i.e. `google-analytics.com`). Here’s how to solve this with `denyallow`:
 
 ```none
 *$denyallow=com|net
@@ -214,9 +228,9 @@ The problem with this approach is that this way you will also unblock tracking d
 
 **Examples:**
 
-- `*$denyallow=com|net`: blokkeer alles behalve `*.com` en `*.net`.
+- `*$denyallow=com|net`: block everything except for `*.com` and `*.net`.
 
-- `@@*$denyallow=com|net`: deblokkeer alles behalve `*.com` en `*.net`.
+- `@@*$denyallow=com|net`: unblock everything except for `*.com` and `*.net`.
 
 - `||example.org^$denyallow=sub.example.org`: block `example.org` and `*.example.org`, but not `sub.example.org`.
 
@@ -253,7 +267,7 @@ $dnstype=value2
 
 :::note
 
-Voor versie **v0.108.0,** gebruikte AdGuard Home het type van het verzoek om de antwoordrecords te filteren, in tegenstelling tot het type van het antwoordrecord zelf.  That caused issues, since that meant that you could not write rules that would allow certain `CNAME` records in responses in `A` and `AAAA` requests. In **v0.108.0** that behaviour was changed, so now this:
+Before version **v0.108.0,** AdGuard Home would use the type of the request to filter the response records, as opposed to the type of the response record itself.  That caused issues, since that meant that you could not write rules that would allow certain `CNAME` records in responses in `A` and `AAAA` requests. In **v0.108.0** that behaviour was changed, so now this:
 
 :::
 
@@ -283,7 +297,7 @@ Rules with the `dnsrewrite` response modifier have higher priority than other ru
 
 :::
 
-Responses to all requests for a host matching a `dnsrewrite` rule will be replaced. Het antwoordgedeelte van het vervangende antwoord bevat alleen RR's die overeenkomen met het querytype van het Verzoek en mogelijk ook CNAME RR's. Note that this means that responses to some requests may become empty (`NODATA`) if the host matches a `dnsrewrite` rule.
+Responses to all requests for a host matching a `dnsrewrite` rule will be replaced. The answer section of the replacement response will only contain RRs that match the request’s query type and, possibly, CNAME RRs. Note that this means that responses to some requests may become empty (`NODATA`) if the host matches a `dnsrewrite` rule.
 
 The shorthand syntax is:
 
@@ -331,7 +345,7 @@ Name: example.net
 Address: 1.2.3.4
 ```
 
-Next, the `CNAME` rewrite. Daarna worden de waarden van alle andere records samengeteld als één antwoord, dus dit:
+Next, the `CNAME` rewrite. After that, all other records’ values are summed as one response, so this:
 
 ```none
 ||example.com^$dnsrewrite=NOERROR;A;1.2.3.4
@@ -346,7 +360,7 @@ Currently supported RR types with examples:
 
   :::note
 
-  De IP MOET in omgekeerde volgorde zijn. See [RFC 1035][rfc1035].
+  The IP MUST be in reverse order. See [RFC 1035][rfc1035].
 
   :::
 
@@ -381,9 +395,9 @@ Currently supported RR types with examples:
 
 Exception rules unblock one or all rules:
 
-- `@@||example.com^$dnsrewrite` deblokkeert alle DNS-herschrijfregels.
+- `@@||example.com^$dnsrewrite` unblocks all DNS rewrite rules.
 
-- `@@|example.com^$dnsrewrite=1.2.3.4` deblokkeert de DNS-herschrijfregel die een `A`-record toevoegt met de waarde `1.2.3.4`.
+- `@@||example.com^$dnsrewrite=1.2.3.4` unblocks the DNS rewrite rule that adds an `A` record with the value `1.2.3.4`.
 
 :::info
 
@@ -406,7 +420,7 @@ The `important` modifier applied to a rule increases its priority over any other
 
   `||example.org^$important` will block all requests to `*.example.org` despite the exception rule.
 
-- In dit voorbeeld:
+- In this example:
 
   ```none
   ||example.org^$important
@@ -427,7 +441,7 @@ The rules with the `badfilter` modifier disable other basic rules to which they 
 
   :::note
 
-  De `badfilter`-modifier werkt momenteel niet met `/etc/hosts`-stijl regels. `127.0.0.1 example.org$badfilter` will **not** disable the original `127.0.0.1 example.org` rule.
+  The `badfilter` modifier currently doesn’t work with `/etc/hosts`-style rules. `127.0.0.1 example.org$badfilter` will **not** disable the original `127.0.0.1 example.org` rule.
 
   :::
 
@@ -447,13 +461,13 @@ The syntax is:
 $ctag=value1|value2|...
 ```
 
-Als een van de tags van de client overeenkomt met de `ctag`-waarden, wordt deze regel toegepast op de client. The syntax for exclusion is:
+If one of client’s tags matches the `ctag` values, this rule applies to the client. The syntax for exclusion is:
 
 ```none
 $ctag=~value1|~value2|...
 ```
 
-Als een van de tags van de client overeenkomt met de uitsluiting `ctag` waarden, wordt deze regel niet toegepast op de client.
+If one of client’s tags matches the exclusion `ctag` values, this rule doesn’t apply to the client.
 
 **Examples:**
 
@@ -582,7 +596,7 @@ ASN does not always correspond to a specific company, product, or service. It on
 
 Rules with the `respgeo` modifier are displayed in the *Query log* as regular rules.
 
-## `/etc/hosts`-stijl syntaxis {#etc-hosts-syntax}
+## `/etc/hosts`-style syntax {#etc-hosts-syntax}
 
 For each host a single line should be present with the following information:
 
@@ -605,7 +619,7 @@ Hostnames may contain only alphanumeric characters, hyphen-minus signs (`-`), an
 
 In AdGuard Home, the IP addresses are used to respond to DNS queries for these domains. In Private AdGuard DNS, these addresses are simply blocked.
 
-## Syntaxis alleen voor domeinen {#domains-only-syntax}
+## Domains-only syntax {#domains-only-syntax}
 
 A simple list of domain names, one name per line.
 
@@ -620,17 +634,19 @@ example.net # this is also a comment
 
 If a string is not a valid domain (e.g. `*.example.org`), AdGuard Home will consider it to be an [Adblock-style syntax][] rule.
 
-## Hostlijst-compiler {#hostlist-compiler}
+## Hostlist compiler {#hostlist-compiler}
 
 If you are maintaining a blocklist and use different sources in it, [Hostlist compiler][] may be useful to you. It is a simple tool that makes it easier to compile a hosts blocklist compatible with AdGuard Home, Private AdGuard DNS or any other AdGuard product with DNS filtering.
 
-Waar het toe in staat is:
+What it’s capable of:
 
 1. Compile a single blocklist from multiple sources.
 
 2. Exclude the rules you don’t need.
 
 3. Cleanup the resulting list: deduplicate, remove invalid rules, and compress the list.
+
+Unsupported modifiers are normally ignored by the filtering engine. The compiler can remove them with the opt-in `RemoveModifiers` transformation. This can widen a rule to the whole domain, so review the [transformation documentation][] before you enable it.
 
 <!-- local links -->
 
@@ -649,3 +665,4 @@ Waar het toe in staat is:
 [regexp]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
 [rfc1035]: https://tools.ietf.org/html/rfc1035#section-3.5
 [traditional Adblock-style syntax]: https://adguard.com/kb/general/ad-filtering/create-own-filters/
+[transformation documentation]: https://github.com/AdguardTeam/HostlistCompiler#remove-modifiers

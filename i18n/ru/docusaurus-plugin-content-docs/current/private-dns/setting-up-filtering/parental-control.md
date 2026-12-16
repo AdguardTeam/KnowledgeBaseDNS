@@ -3,59 +3,59 @@ title: Родительский контроль
 sidebar_position: 5
 ---
 
-_Parental control_ is a set of settings that gives you the flexibility to customize access to certain websites with sensitive content. You can use this feature to restrict your children’s access to adult sites, customize search queries, block the use of popular services, and more.
+_Родительский контроль_ — это набор настроек, который позволяет гибко настраивать доступ к определённым сайтам с «чувствительным» контентом. С помощью этой функции можно ограничить доступ детей к сайтам для взрослых, настроить поисковые запросы, заблокировать использование популярных сервисов и многое другое.
 
-## How to set it up
+## Как настроить
 
-You can flexibly configure all features on your servers, including the parental control feature. [In the corresponding article](private-dns/server-and-settings/server-and-settings.md), you can familiarize yourself with what a server is in AdGuard DNS and learn how to create different servers with different sets of settings.
+Вы можете гибко настроить все функции на своих серверах, включая функцию родительского контроля. [Узнайте, что такое «сервер» в AdGuard DNS, и научитесь создавать серверы с разными наборами настроек](private-dns/server-and-settings/server-and-settings.md).
 
-Then, go to the settings of the selected server and enable the required configurations.
+Затем перейдите в настройки выбранного сервера и включите необходимые параметры.
 
-### Block adult websites
+### Блокировать сайты для взрослых
 
-Blocks websites with inappropriate and adult content.
+Блокирует сайты с неподобающим контентом и контентом для взрослых.
 
-![Blocked website \*border](https://cdn.adtidy.org/content/kb/dns/private/new_dns/parental_control/adult_blocked.png)
+![Заблокированный сайт \*border](https://cdn.adtidy.org/content/kb/dns/private/new_dns/parental_control/adult_blocked.png)
 
-### Safe search
+### Безопасный поиск
 
-Removes inappropriate results from Google, Bing, DuckDuckGo, Yandex, Pixabay, Brave, and Ecosia.
+Удаляет неподобающие результаты из Google, Bing, DuckDuckGo, Yandex, Pixabay, Brave и Ecosia.
 
-### YouTube restricted mode
+### YouTube с ограничениями
 
-Removes the option to view and post comments under videos and interact with 18+ content on YouTube.
+Удаляет возможность просматривать и оставлять комментарии под видео и взаимодействовать с контентом 18+ на YouTube.
 
-### Blocked services and websites
+### Заблокированные сервисы и сайты
 
-Restricts access to popular services with one click. This is useful if you don’t want connected devices to visit certain platforms, such as Instagram and YouTube.
+Ограничивает доступ к популярным сервисам одним кликом. Это полезно, если вы не хотите, чтобы подключённые устройства посещали определённые платформы, такие как Instagram и YouTube.
 
-![Blocked services \*border](https://cdn.adtidy.org/content/kb/dns/private/new_dns/parental_control/blocked_services.png)
+![Заблокированные сервисы \*border](https://cdn.adtidy.org/content/kb/dns/private/new_dns/parental_control/blocked_services.png)
 
-### Block websites by category
+### Блокировать сайты по категориям
 
-Lets you restrict access to specific categories of websites by choosing from more than 20 categories, including _Adult content_, _Games_, _Banking_, and _Communication_. For example, if you block sites that contain information about alcohol, tobacco, or drugs, the selected device will no longer be able to open pages that fall under those categories.
+Позволяет ограничить доступ к 20+ категориям сайтов, включая _Контент для взрослых_, _Игры_, _Банкинг_ и _Общение_. Например, если вы заблокируете сайты с информацией об алкоголе, табаке или наркотиках, выбранное устройство больше не сможет открывать страницы, относящиеся к этим категориям.
 
-![Category-based blocking \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/v2-18/category_en.png)
+![Блокировка по категориям \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/v2-18/category_ru.png)
 
-### Pause schedule
+### Расписание пауз
 
-Temporarily suspends _Parental control_ restrictions on selected days and during specified time intervals. You can add one or multiple pause intervals for each day.
+Временно приостанавливает ограничения _Родительского контроля_ в выбранные дни и в указанные интервалы времени. Вы можете добавить один или несколько интервалов пауз для каждого дня.
 
-For example, you can pause the restrictions on weekdays from 7:00 a.m. to 8:00 a.m. before school and from 6:00 p.m. to 8:00 p.m. in the evening. Outside of these intervals, _Parental control_ applies as usual.
+Например, вы можете приостановить действие ограничений по будням с 7:00. до 8:00 утра до школы и с 18:00 до 20:00 вечером. Вне этих интервалов _Родительский контроль_ действует в обычном режиме.
 
-To set up a pause schedule:
+Чтобы настроить расписание пауз:
 
-1. Go to _Servers_ → select a server → _Parental control_ → _Pause schedule_.
-2. Click the **+** button next to the desired day and set the interval in the _Add pause_ dialog.
-3. Repeat to add more intervals to the same day.
-4. To change an existing interval, click _Edit_.
+1. Перейдите в _Серверы_ → выберите сервер → _Родительский контроль_ → _Приостановить расписание_.
+2. Нажмите кнопку **+** рядом с нужным днём и установите интервал в диалоговом окне _Добавить паузу_.
+3. Повторите, чтобы добавить ещё интервалы в тот же день.
+4. Чтобы отредактировать существующий интервал, нажмите _«Изменить»_.
 
-You can set multiple intervals for the same day. Intervals on the same day cannot overlap: if you try to create overlapping intervals, you will see a warning and will not be able to save the schedule.
+Вы можете установить несколько интервалов на один и тот же день. Интервалы в один и тот же день не могут накладываться друг на друга: если вы попытаетесь создать пересекающиеся интервалы, то увидите предупреждение и не сможете сохранить расписание.
 
-![Overlapping intervals \*mobile](https://cdn.adtidy.org/content/kb/dns/private/new_dns/parental_control/overlapping_intervals.png)
+![Пересекающиеся интервалы \*mobile](https://cdn.adtidy.org/content/kb/dns/private/new_dns/parental_control/overlapping_intervals.png)
 
-Selecting the _All day_ checkbox pauses _Parental control_ restrictions for the entire day, replacing any intervals you’ve set.
+Выбор галочки _На весь день_ приостанавливает ограничения _Родительского контроля_ на весь день, заменяя любые установленные интервалы.
 
-Pause intervals can also span midnight. For example, if you set a pause from 10 p.m. on Monday to 7 a.m. on Tuesday, the dashboard will display it as two intervals: Monday, 22:00–00:00, and Tuesday, 00:00–07:00.
+Интервалы пауз также могут переходить через полночь. Например, если вы установите паузу с 22:00 в понедельник до 7:00 во вторник, панель управления будет отображать это как два интервала: понедельник, 22:00–00:00, и вторник, 00:00–07:00.
 
-![Pause schedule \*mobile](https://cdn.adtidy.org/content/kb/dns/private/new_dns/parental_control/Pause_schedule.png)
+![Расписание пауз \*mobile](https://cdn.adtidy.org/content/kb/dns/private/new_dns/parental_control/Pause_schedule.png)
