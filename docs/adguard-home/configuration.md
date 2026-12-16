@@ -857,7 +857,7 @@ To create a new password for your account, follow the steps below:
 
 :::note
 
-You need administrator privileges for the steps below: run the commands as root on Linux and macOS, and in PowerShell run as Administrator on Windows.
+The steps below require administrator privileges. Run the commands as root on Linux and macOS, and as Administrator in PowerShell on Windows.
 
 :::
 
