@@ -552,12 +552,12 @@ More strictly filtering policies with blocking — ads, marketing, tracking, cli
 
 The service forwards DNS queries to Cloudflare and Google over TLS. It logs query metadata, including client IP addresses and queried domains, so it is not a no-logs service. Encrypted DNS connections are rate-limited.
 
-| Protocol       | Address                               |   |
-| -------------- | ------------------------------------- | - |
-| DNS, IPv4      | `51.170.89.19`                        |   |
-| DNS, IPv6      | `2603:c025:9f02:5600::51`             |   |
-| DNS-over-HTTPS | `https://doh.opzmdns.pp.ua/dns-query` |   |
-| DNS-over-TLS   | `tls://dot.opzmdns.pp.ua`             |   |
+| Protocol       | Address                               |                                                         |
+| -------------- | ------------------------------------- | ------------------------------------------------------- |
+| DNS, IPv4      | `51.170.89.19`                        | [Add to AdGuard](adguard:add_dns_server?address=51.170.89.19&name=OPZM), [Add to AdGuard Mini](adguardmini:add_dns_server?address=51.170.89.19&name=OPZM), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=51.170.89.19&name=OPZM) |
+| DNS, IPv6      | `2603:c025:9f02:5600::51`             | [Add to AdGuard](adguard:add_dns_server?address=2603:c025:9f02:5600::51&name=OPZM), [Add to AdGuard Mini](adguardmini:add_dns_server?address=2603:c025:9f02:5600::51&name=OPZM), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=2603:c025:9f02:5600::51&name=OPZM) |
+| DNS-over-HTTPS | `https://doh.opzmdns.pp.ua/dns-query` | [Add to AdGuard](adguard:add_dns_server?address=https://doh.opzmdns.pp.ua/dns-query&name=OPZM), [Add to AdGuard Mini](adguardmini:add_dns_server?address=https://doh.opzmdns.pp.ua/dns-query&name=OPZM), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=https://doh.opzmdns.pp.ua/dns-query&name=OPZM) |
+| DNS-over-TLS   | `tls://dot.opzmdns.pp.ua`             | [Add to AdGuard](adguard:add_dns_server?address=tls://dot.opzmdns.pp.ua&name=OPZM), [Add to AdGuard Mini](adguardmini:add_dns_server?address=tls://dot.opzmdns.pp.ua&name=OPZM), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=tls://dot.opzmdns.pp.ua&name=OPZM)  |
 
 ### Quad9 DNS
 
