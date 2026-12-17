@@ -546,6 +546,19 @@ More strictly filtering policies with blocking — ads, marketing, tracking, cli
 |DNS-over-HTTPS|`https://ric.openbld.net/dns-query`|[Add to AdGuard](sdns://AgAAAAAAAAAAAAAPcmljLm9wZW5ibGQubmV0Ci9kbnMtcXVlcnk), [Add to AdGuard](adguard:add_dns_server?address=https://ric.openbld.net/dns-query&name=ric.openbld.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=https://ric.openbld.net/dns-query&name=ric.openbld.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=https://ric.openbld.net/dns-query&name=ric.openbld.net)|
 |DNS-over-TLS|`tls://ric.openbld.net`|[Add to AdGuard](sdns://AwAAAAAAAAAAAAAPcmljLm9wZW5ibGQubmV0), [Add to AdGuard](adguard:add_dns_server?address=tls://ric.openbld.net&name=ric.openbld.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=tls://ric.openbld.net&name=ric.openbld.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=tls://ric.openbld.net&name=ric.openbld.net)|
 
+### OPZM DNS
+
+[OPZM DNS](https://opzmdns.pp.ua) is an independently operated, free public filtering DNS service based on Pi-hole. Its public gateway is located in Abu Dhabi, UAE, while the backend resolver is located in Oman.
+
+The service forwards DNS queries to Cloudflare and Google over TLS. It logs query metadata, including client IP addresses and queried domains, so it is not a no-logs service. Encrypted DNS connections are rate-limited.
+
+| Protocol       | Address                               |                                                         |
+| -------------- | ------------------------------------- | ------------------------------------------------------- |
+| DNS, IPv4      | `51.170.89.19`                        | [Add to AdGuard](adguard:add_dns_server?address=51.170.89.19&name=OPZM), [Add to AdGuard Mini](adguardmini:add_dns_server?address=51.170.89.19&name=OPZM), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=51.170.89.19&name=OPZM) |
+| DNS, IPv6      | `2603:c025:9f02:5600::51`             | [Add to AdGuard](adguard:add_dns_server?address=2603:c025:9f02:5600::51&name=OPZM), [Add to AdGuard Mini](adguardmini:add_dns_server?address=2603:c025:9f02:5600::51&name=OPZM), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=2603:c025:9f02:5600::51&name=OPZM) |
+| DNS-over-HTTPS | `https://doh.opzmdns.pp.ua/dns-query` | [Add to AdGuard](adguard:add_dns_server?address=https://doh.opzmdns.pp.ua/dns-query&name=OPZM), [Add to AdGuard Mini](adguardmini:add_dns_server?address=https://doh.opzmdns.pp.ua/dns-query&name=OPZM), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=https://doh.opzmdns.pp.ua/dns-query&name=OPZM) |
+| DNS-over-TLS   | `tls://dot.opzmdns.pp.ua`             | [Add to AdGuard](adguard:add_dns_server?address=tls://dot.opzmdns.pp.ua&name=OPZM), [Add to AdGuard Mini](adguardmini:add_dns_server?address=tls://dot.opzmdns.pp.ua&name=OPZM), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=tls://dot.opzmdns.pp.ua&name=OPZM)  |
+
 ### Quad9 DNS
 
 [Quad9 DNS](https://quad9.net/) is a free, recursive, anycast DNS platform that provides high-performance, privacy, and security protection from phishing and spyware. Quad9 servers don’t provide a censoring component.
