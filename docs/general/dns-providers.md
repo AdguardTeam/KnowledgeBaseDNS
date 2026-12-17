@@ -548,7 +548,7 @@ More strictly filtering policies with blocking — ads, marketing, tracking, cli
 
 ### OPZM DNS
 
-[OPZM DNS]((https://opzmdns.pp.ua)) is an independently operated, free public filtering DNS service based on Pi-hole. Its public gateway is located in Abu Dhabi, UAE, while the backend resolver is located in Oman.
+[OPZM DNS](https://opzmdns.pp.ua) is an independently operated, free public filtering DNS service based on Pi-hole. Its public gateway is located in Abu Dhabi, UAE, while the backend resolver is located in Oman.
 
 The service forwards DNS queries to Cloudflare and Google over TLS. It logs query metadata, including client IP addresses and queried domains, so it is not a no-logs service. Encrypted DNS connections are rate-limited.
 
