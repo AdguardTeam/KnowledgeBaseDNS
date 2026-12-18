@@ -16,6 +16,12 @@ The `client_discovery` object configures mechanisms for discovering clients by m
 
 ### `arp` {#client-discovery-arp}
 
+:::note
+
+Address Resolution Protocol (ARP) maps IP to MAC addresses on the local network, and the CLI reads the OS ARP table to obtain those MAC addresses.
+
+:::
+
 The `arp` object configures client discovery using the operating system’s ARP table. It has the following properties:
 
 - `enabled`: Whether or not clients should be discovered using the ARP table. If `false`, the CLI does not read the ARP table, and using `discovered_mac` in [upstream group match rules](#dns-upstream) is a configuration validation error.
@@ -192,15 +198,30 @@ The `upstream` object configures the actual resolving of requests. It has the fo
 
     - `match`: The list of criteria to match the request against. Each entry may contain the following properties:
 
-        - `question_domain`: The domain or a suffix of the domain that the set of upstream servers should be used to resolve.
-
-          **Example:** `'mycompany.local'`
-
-        - `client`: The client’s address or a subnet of the client’s address from which the set of upstream servers should resolve requests. It must have no significant bits outside the subnet mask. It cannot be combined with `discovered_mac` or `discovered_hostname` in the same entry.
+        - `client`: The client’s address or a subnet of the client’s address from which the set of upstream servers should resolve requests. It must have no significant bits outside the subnet mask. It must not be combined with `discovered_mac` or `discovered_hostname` in the same entry.
 
           **Example:** `'192.0.2.0/24'`
 
-        - `discovered_mac`: The MAC address of the client from which the set of upstream servers should resolve requests. It requires `client_discovery.arp.enabled` to be `true`; otherwise, the configuration is invalid. It cannot be combined with `client` or `discovered_hostname` in the same entry, nor used in a group with `autodevice.enabled` set to `true`.
+        - `discovered_hostname`: The hostname of the client from which the set of upstream servers should resolve requests. It must be a valid hostname. It requires `client_discovery.rdns.enabled` to be `true`; otherwise, the configuration is invalid. It must not be combined with `client` or `discovered_mac` in the same entry, nor used in a group with `autodevice.enabled` set to `true`.
+
+          **Example:** `'nas.office.example'`
+
+          Matching rules based on `discovered_mac` or `client`, as well as rules using only `question_domain`, take precedence over a matching `discovered_hostname` rule for the same request, regardless of the order of entries in the configuration. If multiple `discovered_hostname` entries match the same hostname and request, the one with the more specific `question_domain` is used.
+
+          **Property example:**
+
+          ```yaml
+          'match':
+              - discovered_hostname: 'nas.office.example'
+          ```
+
+          :::note
+
+          If the PTR response contains multiple hostnames, the first one that matches a configured `discovered_hostname` entry is used. Also, matching ignores letter case and trailing dots.
+
+          :::
+
+        - `discovered_mac`: The MAC address of the client from which the set of upstream servers should resolve requests. It requires `client_discovery.arp.enabled` to be `true`; otherwise, the configuration is invalid. It must not be combined with `client` or `discovered_hostname` in the same entry, nor used in a group with `autodevice.enabled` set to `true`.
 
           **Example:** `'00:1a:2b:3c:4d:5e'`
 
@@ -219,24 +240,9 @@ The `upstream` object configures the actual resolving of requests. It has the fo
 
           :::
 
-        - `discovered_hostname`: The hostname of the client from which the set of upstream servers should resolve requests. It must be a valid hostname. It requires `client_discovery.rdns.enabled` to be `true`; otherwise, the configuration is invalid. It cannot be combined with `client` or `discovered_mac` in the same entry, nor used in a group with `autodevice.enabled` set to `true`.
+        - `question_domain`: The domain or a suffix of the domain that the set of upstream servers should be used to resolve.
 
-          **Example:** `'nas.office.example'`
-
-          Matching rules based on `discovered_mac` or `client`, as well as rules using only `question_domain`, take precedence over a matching `discovered_hostname` rule for the same request, regardless of the order of entries in the configuration. If multiple `discovered_hostname` entries match the same hostname and request, the one with the more specific `question_domain` is used.
-
-          **Property example:**
-
-          ```yaml
-          'match':
-              - discovered_hostname: 'nas.office.example'
-          ```
-
-          :::note
-
-          If the PTR response contains multiple hostnames, the first one that matches a configured `discovered_hostname` entry is used. Also, matching ignores letter case and trailing dots.
-
-          :::
+          **Example:** `'mycompany.local'`
 
       :::note
 
