@@ -1279,6 +1279,15 @@ Marbled Fennec Networks is hosting DNS resolvers that are capable of resolving b
 |DNS-over-HTTPS|`https://dns.marbledfennec.net/dns-query` | [Add to AdGuard](adguard:add_dns_server?address=https://dns.marbledfennec.net/dns-query&name=dns.marbledfennec.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=https://dns.marbledfennec.net/dns-query&name=dns.marbledfennec.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=https://dns.marbledfennec.net/dns-query&name=dns.marbledfennec.net) |
 |DNS-over-TLS|`tls://dns.marbledfennec.net` | [Add to AdGuard](adguard:add_dns_server?address=tls://dns.marbledfennec.net&name=dns.marbledfennec.net), [Add to AdGuard Mini](adguardmini:add_dns_server?address=tls://dns.marbledfennec.net&name=dns.marbledfennec.net), [Add to AdGuard VPN](adguardvpn:add_dns_server?address=tls://dns.marbledfennec.net&name=dns.marbledfennec.net) |
 
+### NoctHost DNS
+
+[NoctHost](https://nocthost.com/) operates a free, non-filtering public DNSCrypt v2 and PQDNSCrypt resolver in Amsterdam, the Netherlands (`AS218109`). It resolves queries directly from root hints using its own DNSSEC-validating Unbound recursor without third-party upstreams, does not send EDNS Client Subnet (ECS), and stores no DNS query logs.
+
+| Protocol | Address | |
+| ---------------- | ---------------------------------------------------- | ---------------- |
+| DNSCrypt, IPv4 | Provider: `2.dnscrypt-cert.nocthost.com` IP: `153.76.231.85:443` | [Add to AdGuard](sdns://AQcAAAAAAAAAETE1My43Ni4yMzEuODU6NDQzIL2GeG36JI4X_UjomKUyxlwKMrOEajgVl5vIMQNho6-qHDIuZG5zY3J5cHQtY2VydC5ub2N0aG9zdC5jb20) |
+| DNSCrypt, IPv6 | Provider: `2.dnscrypt-cert.nocthost.com` IP: `[2a06:9801:15e1:5c::1]:443` | [Add to AdGuard](sdns://AQcAAAAAAAAAGlsyYTA2Ojk4MDE6MTVlMTo1Yzo6MV06NDQzIL2GeG36JI4X_UjomKUyxlwKMrOEajgVl5vIMQNho6-qHDIuZG5zY3J5cHQtY2VydC5ub2N0aG9zdC5jb20) |
+
 ### NWPS.fi DNS
 
 [NWPS.fi DNS](https://nwps.fi) provides DoH & DoT resolvers with two levels of filtering.
