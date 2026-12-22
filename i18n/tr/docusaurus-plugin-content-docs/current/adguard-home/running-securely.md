@@ -5,83 +5,105 @@ sidebar_position: 4
 
 Bu sayfa, AdGuard Home'unuzun güvenliğini sağlamaya yardımcı olacak ek önerilerin bir listesini içerir.
 
-## Sunucu adreslerini seçme
+:::warning
 
-AdGuard Home'u ilk kez başlattığınızda, düz DNS sunmak için hangi arayüzü kullanması gerektiği sorulacaktır. En güvenli ve kullanışlı seçenek, AdGuard Home'u nasıl çalıştırmak istediğinize bağlıdır. Adresleri daha sonra AdGuard Home'u durdurarak, yapılandırma dosyasındaki `dns.bind_hosts` alanını düzenleyerek ve AdGuard Home'u yeniden başlatarak değiştirebilirsiniz.
-
-:::note
-
-Kullanıcı arayüzü şu anda yalnızca bir arayüz seçmenize izin veriyor, ancak aslında yapılandırma dosyası aracılığıyla birden fazla adres seçebilirsiniz. Gelecek sürümlerde kullanıcı arayüzünü geliştireceğiz.
+AdGuard Home is designed primarily for small home and office networks. Running it on a publicly accessible server is possible, but it is not intended to withstand heavy traffic or targeted DDoS attacks.
 
 :::
 
-AdGuard Home'u yalnızca **sizin bilgisayarınızda** çalıştırmak istiyorsanız, geri döngü aygıtını ("localhost" olarak da bilinir) seçin. Genellikle `localhost`, `lo` veya benzer bir adla anılır ve `127.0.0.1` adresine sahiptir.
+## Choosing server addresses
 
-If you plan to run AdGuard Home on a **router within a small isolated network**, select the locally-served interface. İsimler değişebilir, ancak genellikle `wlan` veya `wlp` kelimelerini içerirler ve `192.168.` ile başlayan bir adrese sahiptirler. Yönlendiricideki yazılımın da AdGuard Home'u kullanmasını istiyorsanız muhtemelen geri döngü adresini de eklemelisiniz.
-
-AdGuard Home'u **genel erişime açık bir sunucuda** çalıştırmayı düşünüyorsanız, muhtemelen _Tüm arayüzler_ seçeneğini belirlemek isteyeceksiniz. Bunun sunucunuzu DDoS saldırılarına maruz bırakabileceğini unutmayın, bu nedenle lütfen aşağıdaki erişim ayarları ve oran sınırlaması bölümlerini okuyun.
-
-## Erişim ayarları
+The first time you start AdGuard Home, you will be asked which interface it should use to serve plain DNS. The most secure and convenient option depends on how you want to run AdGuard Home. You can change the address(es) later, by stopping your AdGuard Home, editing the `dns.bind_hosts` field in the configuration file, and restarting AdGuard Home.
 
 :::note
 
-AdGuard Home'unuza dışarıdan erişilemiyorsa, bu bölümü atlayabilirsiniz.
+The UI currently only allows you to select one interface, but you can actually select multiple addresses through the configuration file. We will be improving the UI in future releases.
 
 :::
 
-_Ayarlar_ → _DNS ayarları_ sayfasının alt kısmında _Erişim ayarları_ bölümünü bulacaksınız. Bu ayarlar, AdGuard Home örneğinizi kötüye kullandığı bilinen istemcileri yasaklamanıza veya İzin listesi modunu etkinleştirmenize olanak tanır. İzin listesi modu, istemci sayısının bilindiği ve tüm istemcilerin güvenli DNS kullanabildiği genel örnekler için önerilir.
+If you intend to run AdGuard Home on **your computer only,** select the loopback device (also known as “localhost”). It is usually called `localhost`, `lo`, or something similar and has the address `127.0.0.1`.
 
-İzin listesi modunu etkinleştirmek için, _İzin verilen istemciler_ alanına izin verilen istemciler için [ClientIDs][cid] (önerilir) veya IP adreslerini girin.
+If you plan to run AdGuard Home on a **router within a small isolated network**, select the locally-served interface. The names can vary, but they usually contain the words `wlan` or `wlp` and have an address starting with `192.168.`. You should probably also add the loopback address as well, if you want software on the router itself to use AdGuard Home too.
+
+If you intend to run AdGuard Home on a **publicly accessible server,** you’ll probably want to select the _All interfaces_ option.
+
+:::warning
+
+Running AdGuard Home on a publicly accessible server exposes it to the internet and may make it a target for DDoS attacks. If you do this, read the sections on access settings, rate limiting, and resource limits below.
+
+:::
+
+## Access settings
+
+:::note
+
+If your AdGuard Home is not accessible from the outside, you can skip this section.
+
+:::
+
+At the bottom of the _Settings_ → _DNS settings_ page you will find the _Access settings_ section. These settings allow you to either ban clients that are known to abuse your AdGuard Home instance or to enable the Allowlist mode. The Allowlist mode is recommended for public instances where the number of clients is known and all of the clients are able to use secure DNS.
+
+To enable the Allowlist mode, enter [ClientIDs][cid] (recommended) or IP addresses for allowed clients in the _Allowed clients_ field.
 
 [cid]: /adguard-home/clients#client-id
 
-## Düz DNS'i devre dışı bırakma
+## Disabling plain DNS
 
 :::note
 
-AdGuard Home'unuza dışarıdan erişilemiyorsa, bu bölümü atlayabilirsiniz.
+If your AdGuard Home is not accessible from the outside, you can skip this section.
 
 :::
 
-AdGuard Home'unuzu kullanan tüm istemciler şifrelenmiş protokolleri kullanabiliyorsa, düz DNS'i devre dışı bırakmak veya dışarıdan erişilemez hâle getirmek iyi bir fikirdir.
+If all clients using your AdGuard Home are able to use encrypted protocols, it is a good idea to disable plain DNS or make it inaccessible from the outside.
 
-Düz DNS hizmetini tamamen devre dışı bırakmak istiyorsanız, bunu _Ayarlar_ → _Şifreleme ayarları_ sayfasından yapabilirsiniz.
+If you want to completely disable plain DNS serving, you can do so on the _Settings_ → _Encryption settings_ page.
 
-Düz DNS'i yalnızca dahili kullanımla kısıtlamak istiyorsanız, AdGuard Home'unuzu durdurun, yapılandırma dosyasındaki `dns.bind_hosts` alanını yalnızca geri döngü adreslerini içerecek şekilde düzenleyin ve AdGuard Home'u yeniden başlatın.
+If you want to restrict plain DNS to internal use only, stop your AdGuard Home, edit the `dns.bind_hosts` field in the configuration file to contain only the loopback address(es), and restart AdGuard Home.
 
-## Düz DNS hız sınırlaması
+## Plain-DNS ratelimiting
 
 :::note
 
-AdGuard Home'unuza dışarıdan erişilemiyorsa, bu bölümü atlayabilirsiniz.
+If your AdGuard Home is not accessible from the outside, you can skip this section.
 
 :::
 
-Varsayılan düz DNS hız sınırının 20 olması genellikle yeterli olacaktır, ancak bilinen istemcilerin bir listesine sahipseniz, bunları izin listesine ekleyebilir ve diğer istemciler için daha katı bir hız sınırı ayarlayabilirsiniz.
+:::warning
 
-## İşletim sistemi hizmet kaygıları
+The `dns.ratelimit` settings currently apply only to plain DNS over UDP. Rate limiting for other protocols, such as plain DNS over TCP, DNS-over-TLS, DNS-over-HTTPS, and DNS-over-QUIC, is not implemented yet. See [issue 8809][ratelimit-issue] for progress.
+
+:::
+
+The default plain-DNS ratelimit of 20 should generally be sufficient, but if you have a list of known clients, you can add them to the allowlist and set a stricter ratelimit for other clients.
+
+## Limiting resource usage
+
+The `dns.max_goroutines` setting limits how many incoming requests AdGuard Home processes in parallel. If the number of clients exceeds this value, responses will be delayed and the server may slow down.
+
+## OS service concerns
 
 In order to prevent privilege escalations through binary planting, it is important that the directory where AdGuard Home is installed to has proper ownership and permissions set.
 
-Bu bölümün yazılmasındaki yardımları için Go Compile'a teşekkür ederiz.
+We thank Go Compile for assistance in writing this section.
 
 ### Unix (FreeBSD, Linux, macOS, OpenBSD)
 
-MacOS üzerinde varsayılan olarak `/Applications/AdGuardHome` ve diğer Unix sistemlerinde `/opt/AdGuardHome` olan AdGuard Home çalışma dizini ve ikili dosyanın kendisi genellikle `root:root` sahipliğine sahip olmalı ve `root` dışında kimse tarafından yazılamamalıdır. Bunu `/opt/AdGuardHome` yerine dizininizi ve `/opt/AdGuardHome/AdGuardHome` yerine ikili dosyanızı koyarak aşağıdaki komutla kontrol edebilirsiniz:
+AdGuard Home working directory, which is by default `/Applications/AdGuardHome` on macOS and `/opt/AdGuardHome` on other Unix systems, as well as the binary itself should generally have `root:root` ownership and not be writeable by anyone but `root`. You can check this with the following command, replacing `/opt/AdGuardHome` with your directory and `/opt/AdGuardHome/AdGuardHome` with your binary:
 
 ```sh
 ls -d -l /opt/AdGuardHome
 ls -l /opt/AdGuardHome/AdGuardHome
 ```
 
-Makul derecede güvenli bir çıktı aşağıdaki gibi görünmelidir:
+A reasonably secure output should look something like this:
 
 ```none
 drwxr-xr-x 4 root root 4096 Jan 1 12:00 /opt/AdGuardHome/
 -rwxr-xr-x 1 root root 29409280 Jan 1 12:00 /opt/AdGuardHome/AdGuardHome
 ```
 
-`root` dışında herhangi biri için yazma izni olmadığına ve `root` sahipliğine dikkat edin. Eğer izinler ve/veya sahiplik doğru değilse, `root` altında aşağıdaki komutları çalıştırın:
+Note the lack of write permission for anyone but `root` as well as `root` ownership. If the permissions and/or ownership are not correct, run the following commands under `root`:
 
 ```sh
 chmod 755 /opt/AdGuardHome/ /opt/AdGuardHome/AdGuardHome
@@ -90,9 +112,9 @@ chown root:root /opt/AdGuardHome/ /opt/AdGuardHome/AdGuardHome
 
 ### Windows
 
-Windows'ta da prensip aynıdır: AdGuard Home dizininin, tipik olarak `C:\Program Files\AdGuardHome` ve `AdGuardHome.exe` ikili dosyasının yalnızca normal kullanıcıların bunları okumasına ve çalıştırmasına veya listelemesine izin verecek izinlere sahip olduğundan emin olun.
+The principle is the same on Windows: make sure that the AdGuard Home directory, typically `C:\Program Files\AdGuardHome`, and the `AdGuardHome.exe` binary have the permissions that would only allow regular users to read and execute/list them.
 
-Gelecekte Windows yapılarını, bunun otomatik olarak gerçekleştirilmesini sağlayan MSI yükleyici dosyaları olarak yayınlamayı planlıyoruz.
+In the future we plan to release Windows builds as MSI installer files that make sure that this is performed automatically.
 
 ## Verify releases {#verify-releases}
 
@@ -159,4 +181,5 @@ We sign the executable files that we build so that you can verify that they were
 AdGuard Home uses [reproducible builds][repr]. See the `build-release.sh` section in our [build script documentation][build].
 
 [build]: https://github.com/AdguardTeam/AdGuardHome/tree/master/scripts
+[ratelimit-issue]: https://github.com/AdguardTeam/AdGuardHome/issues/8809
 [repr]: https://reproducible-builds.org/

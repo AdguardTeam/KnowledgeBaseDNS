@@ -176,7 +176,7 @@ In the Advanced section, there are three options that can be customized:
 - Block Firefox canary domain. This setting prevents Firefox from automatically switching to its DoH resolver when AdGuard DNS is set as the system-wide DNS service.
 - Log IP addresses. If this option is enabled, IP addresses associated with incoming DNS requests will be recorded and displayed in the Query log.
 
-### 접근 설정
+### Access settings
 
 Here you can manage an access to your DNS server by configuring the following settings:
 

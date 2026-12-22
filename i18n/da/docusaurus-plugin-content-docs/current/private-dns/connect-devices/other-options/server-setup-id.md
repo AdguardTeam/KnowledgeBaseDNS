@@ -24,14 +24,14 @@ Opsættes AdGuard på flere håndterede enheder, bør det overvejes at bruge hå
 1. Gå til _Kontrolpanel_ → [_Servere_](https://adguard-dns.io/dashboard/servers).
 2. Vælg den ønskede server.
 3. Rul ned og klik på _Opsætning-ID_.
-   ![Opsætnings-ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/server_settings_setup_ID.png)
+  ![Opsætnings-ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/server_settings_setup_ID.png)
 4. Kopiér **opsætnings-ID'et**.
-   ![Serveropsætnings-ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/settings_setup_ID.png)
+  ![Serveropsætnings-ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/settings_setup_ID.png)
 5. Åbn appen og indsæt **opsætnings-ID'et**.
-   ![Indsæt opsætnings-ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/SetupIDMobile.png)
+  ![Indsæt opsætnings-ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/SetupIDMobile.png)
 6. Vælg et enhedsnavn.
 7. Klik på **Tilslut**.
-   ![Tilslut \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/ConnectMobile.png)
+  ![Tilslut \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/ConnectMobile.png)
 
 Færdig! Enheden er nu tilsluttet og oprettes automatisk i Kontrolpanel.
 

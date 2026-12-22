@@ -5,6 +5,12 @@ sidebar_position: 4
 
 This page contains a list of additional recommendations to help ensure the security of your AdGuard Home.
 
+:::warning
+
+AdGuard Home is in de eerste plaats bedoeld voor kleine thuis- en kantoornetwerken. Het is mogelijk om het op een openbaar toegankelijke server te draaien, maar het is niet bedoeld om zwaar verkeer of gerichte DDoS-aanvallen te weerstaan.
+
+:::
+
 ## Choosing server addresses
 
 The first time you start AdGuard Home, you will be asked which interface it should use to serve plain DNS. The most secure and convenient option depends on how you want to run AdGuard Home. You can change the address(es) later, by stopping your AdGuard Home, editing the `dns.bind_hosts` field in the configuration file, and restarting AdGuard Home.
@@ -19,7 +25,13 @@ If you intend to run AdGuard Home on **your computer only,** select the loopback
 
 If you plan to run AdGuard Home on a **router within a small isolated network**, select the locally-served interface. The names can vary, but they usually contain the words `wlan` or `wlp` and have an address starting with `192.168.`. You should probably also add the loopback address as well, if you want software on the router itself to use AdGuard Home too.
 
-If you intend to run AdGuard Home on a **publicly accessible server,** you’ll probably want to select the _All interfaces_ option. Note that this may expose your server to DDoS attacks, so please read the sections on access settings and rate limiting below.
+If you intend to run AdGuard Home on a **publicly accessible server,** you’ll probably want to select the _All interfaces_ option.
+
+:::warning
+
+Als je AdGuard Home op een voor het publiek toegankelijke server draait, staat het programma bloot aan het internet en kan het een doelwit worden voor DDoS-aanvallen. Als u dit doet, lees dan de onderstaande paragrafen over toegangsinstellingen, tariefbeperking en limieten voor bronnen.
+
+:::
 
 ## Access settings
 
@@ -57,7 +69,17 @@ If your AdGuard Home is not accessible from the outside, you can skip this secti
 
 :::
 
+:::warning
+
+De instellingen voor `dns.ratelimit` zijn momenteel alleen van toepassing op standaard DNS-over-UDP. Snelheidsbeperking voor andere protocollen, zoals gewone DNS-over-TCP, DNS-over-TLS, DNS-over-HTTPS en DNS-over-QUIC, is nog niet geïmplementeerd. Zie [issue 8809][ratelimit-issue] voor de voortgang.
+
+:::
+
 The default plain-DNS ratelimit of 20 should generally be sufficient, but if you have a list of known clients, you can add them to the allowlist and set a stricter ratelimit for other clients.
+
+## Het gebruik van hulpbronnen beperken
+
+De instelling `dns.max_goroutines` bepaalt het maximum aantal inkomende verzoeken dat AdGuard Home tegelijkertijd verwerkt. Als het aantal clients deze waarde overschrijdt, zullen de reacties vertraging oplopen en kan de server trager gaan werken.
 
 ## OS service concerns
 
@@ -159,4 +181,5 @@ We sign the executable files that we build so that you can verify that they were
 AdGuard Home uses [reproducible builds][repr]. See the `build-release.sh` section in our [build script documentation][build].
 
 [build]: https://github.com/AdguardTeam/AdGuardHome/tree/master/scripts
+[ratelimit-issue]: https://github.com/AdguardTeam/AdGuardHome/issues/8809
 [repr]: https://reproducible-builds.org/

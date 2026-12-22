@@ -378,6 +378,12 @@ The `dns` object configures the DNS server. It has the following properties:
 
 - `ratelimit`: DDoS protection, specifies how many queries per second AdGuard Home should handle. Anything above that is silently dropped. To disable set to `0`, default is `20`. Safe to disable if DNS server is not available from internet.
 
+  :::note
+
+  De instellingen `ratelimit`, `ratelimit_subnet_len_ipv4`, `ratelimit_subnet_len_ipv6` en `ratelimit_whitelist` zijn momenteel alleen van toepassing op standaard DNS-over-UDP. Zie [issue 8809][8809] voor de voortgang.
+
+  :::
+
 - `ratelimit_subnet_len_ipv4`: Subnet length for IPv4 addresses used for rate limiting requests. Default is `24`.
 
 - `ratelimit_subnet_len_ipv6`: Subnet length for IPv6 addresses used for rate limiting requests. Default is `56`.
@@ -440,7 +446,7 @@ The `dns` object configures the DNS server. It has the following properties:
 
 - `blocked_hosts`: The list of domain names, wildcards or filtering rules to match requests that shouldn't be processed at all. These are ignored by statistics and query log as well.
 
-  See also the note in the [Docker wiki page][docker-conf] about using this property within a container.
+  Zie ook de opmerking op de [Docker-wikipagina][docker-conf] over het gebruik van deze eigenschap binnen een container.
 
 - `trusted_proxies`: The list of IP addresses and CIDR prefixes of trusted HTTP proxy servers. If a DNS-over-HTTPS request comes from one of these addresses or networks, AdGuard Home uses the provided proxy headers, such as `X-Real-IP`, to get the real IP address of the client. Requests from HTTP proxies outside of these networks are considered to be requests from the proxy itself. That is, the proxy headers are ignored. The full list of proxy headers, in the order AdGuard Home inspects them:
 
@@ -828,6 +834,7 @@ Log settings.
 
 Removing an entry from settings file will reset it to the default value. Deleting the file will reset all settings to the default values.
 
+[8809]: https://github.com/AdguardTeam/AdGuardHome/issues/8809
 [DDR]: https://www.ietf.org/archive/id/draft-ietf-add-ddr-06.html
 [DHCPv4]: /adguard-home/dhcp#dhcpv4-options
 [DHCPv6]: /adguard-home/dhcp#dhcpv6-options
@@ -838,47 +845,91 @@ Removing an entry from settings file will reset it to the default value. Deletin
 
 ## Reset web password {#password-reset}
 
-Please follow these steps to create a new password for your user account:
+AdGuard Home slaat het wachtwoord van een webgebruiker op als een BCrypt-hash in `AdGuardHome.yaml`. Als je het wachtwoord bent kwijtgeraakt, vervang dan de hash door een nieuwe.
 
-1. Installeer `htpasswd`. Installeer onder Linux het hulpprogrammapakket in plaats van de Apache2-webserver:
+:::important
 
-   - Ubuntu:
+Als je het wachtwoord op deze manier wijzigt, worden de reeds geopende websessies niet beëindigd: ze blijven geldig totdat ze verlopen of totdat de gebruiker zich afmeldt. Om ze allemaal in één keer in te trekken, verwijder je het bestand `sessions.db` zoals beschreven in stap 4.
 
-        ```sh
-        sudo apt-get install apache2-utils
-        ```
+:::
 
-   - Fedora:
+Volg de onderstaande stappen om een nieuw wachtwoord voor je account aan te maken:
 
-        ```sh
-        sudo dnf install httpd-tools
-        ```
+:::note
 
-   - Windows:
+Voor de onderstaande stappen zijn beheerdersrechten vereist. Voer de opdrachten uit als root op Linux en macOS, en als beheerder in PowerShell op Windows.
 
-     Choose the appropriate [download][htpasswd], extract the downloaded folder, open a terminal, navigate to its `bin` directory with the `chdir` command, and run `.\Htpasswd`. Note the capital “H” in the Windows version.
+:::
 
-   Other versions of `htpasswd` could be used, but **only** if they support _bcrypt_ hash encryption, which rules out e.g. most web-hosted `htpasswd` generators.
+1. Sluit AdGuard Home af.
 
-2. Use the `htpasswd` utility to generate a new hash:
-
-   - Ubuntu/Fedora:
+   - Linux/macOS:
 
         ```sh
-        htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
+        ./AdGuardHome -s stop
         ```
 
    - Windows:
 
         ```ps1
+        .\AdGuardHome.exe -s stop
+        ```
+
+   - Docker (ervan uitgaande dat de container de naam `adguardhome` heeft):
+
+        ```sh
+        docker stop adguardhome
+        ```
+
+2. Genereer een BCrypt-hash van het nieuwe wachtwoord met de kostwaarde `10`. Voor alle onderstaande methoden is alleen het hulpprogramma `htpasswd` nodig:
+
+   - Debian/Ubuntu: het pakket `apache2-utils` bevat uitsluitend het hulpprogramma `htpasswd`:
+
+        ```sh
+        apt-get install apache2-utils
+        htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
+        ```
+
+   - Fedora: het pakket `httpd-tools` bevat uitsluitend het hulpprogramma `htpasswd`:
+
+        ```sh
+        dnf install httpd-tools
+        htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
+        ```
+
+   - macOS: er zijn geen extra pakketten nodig; `htpasswd` zit standaard bij het systeem. Apache:
+
+        ```sh
+        /usr/sbin/htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
+        ```
+
+     Als het hulpprogramma op jouw systeem ontbreekt, gebruik dan de onderstaande Docker-methode.
+
+   - Windows: download het hulpprogramma `htpasswd` van [Apache Lounge][htpasswd], pak de gedownloade map uit, open een terminal, ga met het commando `chdir` naar de map `bin` en voer het volgende uit:
+
+        ```ps1
         .\Htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
         ```
 
-   It will print `<USERNAME>:<HASH>` to the terminal.
+     Note the capital “H” in the Windows version.
 
-3. Open `AdGuardHome.yaml` in a text editor with sudo rights.
+   - Elk besturingssysteem waarop Docker draait, bijvoorbeeld een NAS, een router of Arch Linux:
 
-   In the `users:` section, find your username and insert the `<HASH>` value for the `password` setting:
+        ```sh
+        docker run --rm --entrypoint htpasswd httpd:2.4-alpine -B -C 10 -n -b <USERNAME> <PASSWORD>
+        ```
+
+   Het commando geeft het volgende weer: `<USERNAME>:<HASH>`. Kopieer alleen het gedeelte `<HASH>`: een BCrypt-hash met de kostfactor `10` begint met `$2a$10$`, `$2b$10$` of `$2y$10$`.
+
+   :::opmerking
+
+   AdGuard Home genereert hashes van wachtwoorden met de kostwaarde `10`; geef `-C 10` op om een hash met dezelfde sterkte te krijgen, aangezien de standaardkostwaarde van `htpasswd` `5` is. Webgebaseerde `htpasswd`-generatoren worden afgeraden, aangezien veel daarvan hashes genereren die AdGuard Home niet kan verifiëren.
+
+   :::
+
+3. Open `AdGuardHome.yaml` in een teksteditor. In Docker bevindt het bestand zich in de container, onder de naam `/opt/adguardhome/conf/AdGuardHome.yaml`.
+
+   Zoek in het gedeelte `users:` je gebruikersnaam en vervang de waarde van `password` door de `<HASH>` die je hebt gekopieerd:
 
     ```yaml
     users:
@@ -886,7 +937,45 @@ Please follow these steps to create a new password for your user account:
         password: <HASH>
     ```
 
-4. Save the file and restart AdGuard Home. Now you should be able to log in to the web interface using your new password.
+4. Verwijder `sessions.db` uit de submap `data` van de werkmap van AdGuard Home. In dit bestand worden de websessies van alle gebruikers opgeslagen, dus als je het verwijdert, worden alle sessies die vóór de wachtwoordwijziging zijn aangemaakt, beëindigd. AdGuard Home zal het bestand bij de volgende start opnieuw aanmaken.
+
+   - Linux/macOS:
+
+        ```sh
+        rm <PATH_TO_WORK_DIR>/data/sessions.db
+        ```
+
+   - Windows:
+
+        ```ps1
+        verwijder <PATH_TO_WORK_DIR>\data\sessions.db
+        ```
+
+   - Docker, in de map die is gekoppeld aan `/opt/adguardhome/work`:
+
+        ```sh
+        rm <PATH_TO_HOST_WORK_DIR>/data/sessions.db
+        ```
+
+5. Start AdGuard Home.
+
+   - Linux/macOS:
+
+        ```sh
+        ./AdGuardHome -s start
+        ```
+
+   - Windows:
+
+        ```ps1
+        .\AdGuardHome.exe -s start
+        ```
+
+   - Docker:
+
+        ```sh
+        docker start adguardhome
+        ```
 
 [htpasswd]: https://httpd.apache.org/docs/current/platform/windows.html#down
 

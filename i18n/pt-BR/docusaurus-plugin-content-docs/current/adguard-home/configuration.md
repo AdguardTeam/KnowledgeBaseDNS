@@ -378,6 +378,12 @@ The `dns` object configures the DNS server. Ele tem as seguintes propriedades:
 
 - `ratelimit`: DDoS protection, specifies how many queries per second AdGuard Home should handle. Anything above that is silently dropped. To disable set to `0`, default is `20`. Safe to disable if DNS server is not available from internet.
 
+  :::note
+
+  The `ratelimit`, `ratelimit_subnet_len_ipv4`, `ratelimit_subnet_len_ipv6`, and `ratelimit_whitelist` settings currently apply only to plain DNS over UDP. See [issue 8809][8809] for progress.
+
+  :::
+
 - `ratelimit_subnet_len_ipv4`: Subnet length for IPv4 addresses used for rate limiting requests. Default is `24`.
 
 - `ratelimit_subnet_len_ipv6`: Subnet length for IPv6 addresses used for rate limiting requests. Default is `56`.
@@ -828,6 +834,7 @@ Log settings.
 
 Removing an entry from settings file will reset it to the default value. Deleting the file will reset all settings to the default values.
 
+[8809]: https://github.com/AdguardTeam/AdGuardHome/issues/8809
 [DDR]: https://www.ietf.org/archive/id/draft-ietf-add-ddr-06.html
 [DHCPv4]: /adguard-home/dhcp#dhcpv4-options
 [DHCPv6]: /adguard-home/dhcp#dhcpv6-options
@@ -838,47 +845,91 @@ Removing an entry from settings file will reset it to the default value. Deletin
 
 ## Reset web password {#password-reset}
 
-Please follow these steps to create a new password for your user account:
+AdGuard Home stores the password of a web user as a BCrypt hash in `AdGuardHome.yaml`. If you have lost the password, replace the hash with a new one.
 
-1. Install `htpasswd`. On Linux, install the utility package instead of the Apache2 Web Server:
+:::important
 
-   - Ubuntu:
+Changing the password this way does not sign out the web sessions that are already open: they stay valid until they expire or until the user logs out. To revoke all of them at once, delete the `sessions.db` file as described in step 4.
 
-        ```sh
-        sudo apt-get install apache2-utils
-        ```
+:::
 
-   - Fedora:
+To create a new password for your account, follow the steps below:
 
-        ```sh
-        sudo dnf install httpd-tools
-        ```
+:::note
 
-   - Windows:
+The steps below require administrator privileges. Run the commands as root on Linux and macOS, and as Administrator in PowerShell on Windows.
 
-     Choose the appropriate [download][htpasswd], extract the downloaded folder, open a terminal, navigate to its `bin` directory with the `chdir` command, and run `.\Htpasswd`. Note the capital “H” in the Windows version.
+:::
 
-   Other versions of `htpasswd` could be used, but **only** if they support _bcrypt_ hash encryption, which rules out e.g. most web-hosted `htpasswd` generators.
+1. Stop AdGuard Home.
 
-2. Use the `htpasswd` utility to generate a new hash:
-
-   - Ubuntu/Fedora:
+   - Linux/macOS:
 
         ```sh
-        htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
+        ./AdGuardHome -s stop
         ```
 
    - Windows:
 
         ```ps1
+        .\AdGuardHome.exe -s stop
+        ```
+
+   - Docker (assuming the container is named `adguardhome`):
+
+        ```sh
+        docker stop adguardhome
+        ```
+
+2. Generate a BCrypt hash of the new password with the cost `10`. All the methods below need only the `htpasswd` utility:
+
+   - Debian/Ubuntu: the `apache2-utils` package contains the `htpasswd` utility only:
+
+        ```sh
+        apt-get install apache2-utils
+        htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
+        ```
+
+   - Fedora: the `httpd-tools` package contains the `htpasswd` utility only:
+
+        ```sh
+        dnf install httpd-tools
+        htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
+        ```
+
+   - macOS: no additional packages are needed, `htpasswd` comes with the system Apache:
+
+        ```sh
+        /usr/sbin/htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
+        ```
+
+     If the utility is missing on your system, use the Docker method below.
+
+   - Windows: download the `htpasswd` utility from [Apache Lounge][htpasswd], extract the downloaded folder, open a terminal, navigate to its `bin` directory with the `chdir` command, and run:
+
+        ```ps1
         .\Htpasswd -B -C 10 -n -b <USERNAME> <PASSWORD>
         ```
 
-   It will print `<USERNAME>:<HASH>` to the terminal.
+     Note the capital “H” in the Windows version.
 
-3. Open `AdGuardHome.yaml` in a text editor with sudo rights.
+   - Any OS with Docker, for example a NAS, a router, or Arch Linux:
 
-   In the `users:` section, find your username and insert the `<HASH>` value for the `password` setting:
+        ```sh
+        docker run --rm --entrypoint htpasswd httpd:2.4-alpine -B -C 10 -n -b <USERNAME> <PASSWORD>
+        ```
+
+   The command prints `<USERNAME>:<HASH>`. Copy only the `<HASH>` part: a BCrypt hash with the cost `10` starts with `$2a$10$`, `$2b$10$`, or `$2y$10$`.
+
+   :::note
+
+   AdGuard Home hashes passwords with the cost `10`; pass `-C 10` to get a hash of the same strength, since the default cost of `htpasswd` is `5`. Web-based `htpasswd` generators are not recommended, as many of them produce hashes that AdGuard Home cannot verify.
+
+   :::
+
+3. Open `AdGuardHome.yaml` in a text editor. In Docker, the file is `/opt/adguardhome/conf/AdGuardHome.yaml` inside the container.
+
+   In the `users:` section, find your username and replace the `password` value with the `<HASH>` you have copied:
 
     ```yaml
     users:
@@ -886,7 +937,45 @@ Please follow these steps to create a new password for your user account:
         password: <HASH>
     ```
 
-4. Save the file and restart AdGuard Home. Now you should be able to log in to the web interface using your new password.
+4. Delete `sessions.db` from the `data` subdirectory of the AdGuard Home working directory. This file stores the web sessions of all users, so deleting it signs out every session created before the password change. AdGuard Home will create the file again on the next start.
+
+   - Linux/macOS:
+
+        ```sh
+        rm <PATH_TO_WORK_DIR>/data/sessions.db
+        ```
+
+   - Windows:
+
+        ```ps1
+        del <PATH_TO_WORK_DIR>\data\sessions.db
+        ```
+
+   - Docker, in the directory mounted to `/opt/adguardhome/work`:
+
+        ```sh
+        rm <PATH_TO_HOST_WORK_DIR>/data/sessions.db
+        ```
+
+5. Start AdGuard Home.
+
+   - Linux/macOS:
+
+        ```sh
+        ./AdGuardHome -s start
+        ```
+
+   - Windows:
+
+        ```ps1
+        .\AdGuardHome.exe -s start
+        ```
+
+   - Docker:
+
+        ```sh
+        docker start adguardhome
+        ```
 
 [htpasswd]: https://httpd.apache.org/docs/current/platform/windows.html#down
 

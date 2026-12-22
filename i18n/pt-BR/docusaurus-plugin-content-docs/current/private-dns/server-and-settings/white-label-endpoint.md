@@ -76,7 +76,7 @@ Seus clientes não poderão usar o domínio entre o momento em que você o exclu
 
 :::
 
-## Limitações
+## Limitations
 
 Um _IP da conta_ altera o endereço para o qual seu domínio é resolvido. Alguns aspectos que ele não abrange:
 
