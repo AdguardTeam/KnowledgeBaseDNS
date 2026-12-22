@@ -332,7 +332,7 @@ UI language code.
 
 ### `theme` {#theme}
 
-The UI theme. Valores posibles:
+The UI theme. Possible values:
 
 - `auto`
 
@@ -408,7 +408,7 @@ The `dns` object configures the DNS server. Tiene las siguientes propiedades:
 
 - `local_ptr_upstreams`: List of upstream DNS servers to resolve PTR requests for addresses inside locally-served networks. If empty, AdGuard Home will automatically try to get local resolvers from the OS. Domain-specific upstreams are validated for being a valid ARPA domain pointing to a locally-served network.  Comments (lines starting with `#`) and empty lines are ignored.
 
-- `upstream_mode`: The mode describes the logic through which the upstreams will be used. Valores posibles:
+- `upstream_mode`: The mode describes the logic through which the upstreams will be used. Possible values:
 
   - `load_balance`: Queries are sent to each upstream server one-by-one. AdGuard Home uses a weighted random algorithm to select servers with the lowest number of failed lookups and the lowest average lookup time.
 
@@ -515,7 +515,7 @@ The `filtering` object configures filtering settings. Tiene las siguientes propi
 
 - `filtering_enabled`: Whether filtering of DNS requests based on rule lists should be performed.
 
-- `blocking_mode`: Specifies how to block DNS requests. Valores posibles:
+- `blocking_mode`: Specifies how to block DNS requests. Possible values:
 
   - `custom_ip`: Respond with a manually set IP address of an appropriate family, which are specified in `blocking_ipv4` and `blocking_ipv6` properties.
 

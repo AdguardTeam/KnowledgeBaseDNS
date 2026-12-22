@@ -10,55 +10,106 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
 [dist]: https://github.com/AdguardTeam/AdGuardDNSCLI/blob/master/config.dist.yaml
 [yaml]: https://yaml.org/
 
+## `client_discovery` {#client-discovery}
+
+The `client_discovery` object configures mechanisms for discovering clients by means other than their IP addresses. Он обладает следующими свойствами:
+
+### `arp` {#client-discovery-arp}
+
+:::note
+
+Address Resolution Protocol (ARP) maps IP to MAC addresses on the local network, and the CLI reads the OS ARP table to obtain those MAC addresses.
+
+:::
+
+The `arp` object configures client discovery using the operating system’s ARP table. Он обладает следующими свойствами:
+
+- `enabled`: Whether or not clients should be discovered using the ARP table. If `false`, the CLI does not read the ARP table, and using `discovered_mac` in [upstream group match rules](#dns-upstream) is a configuration validation error.
+
+  **Default:** `true`.
+
+- `refresh_interval`: The interval at which the ARP table is refreshed, as a human-readable duration. Changes in the ARP table take effect on the next refresh. It must be positive if `enabled` is `true`.
+
+  **Default:** `1m`.
+
+**Property example:**
+
+```yaml
+'client_discovery':
+    'arp':
+        'enabled': true
+        'refresh_interval': '1m'
+```
+
+ARP-based client discovery is best-effort. A client can only be matched by `discovered_mac` if its IP address is currently present in the operating system’s ARP table. For example, this may not be the case if the device has not sent traffic recently, is on another network segment, or is behind a router.
+
+Even when the device is in the ARP table, the rule may stop matching if its MAC address changes. Some phones use randomized (private) MAC addresses that can change over time, for example, after reconnecting to a Wi-Fi network.
+
+### `rdns` {#client-discovery-rdns}
+
+The `rdns` object configures client discovery using reverse DNS (rDNS). Он обладает следующими свойствами:
+
+- `enabled`: Whether or not clients should be discovered using rDNS. If `true`, the CLI requires the `private` upstream group for PTR lookups. If `false`, using `discovered_hostname` in [upstream group match rules](#dns-upstream) is a configuration validation error.
+
+  **Default:** `false`.
+
+**Property example:**
+
+```yaml
+'client_discovery':
+    'rdns':
+        'enabled': true
+```
+
 ## `dns` {#dns}
 
-Объект `dns` настраивает поведение DNS-сервера. Он обладает следующими свойствами:
+The `dns` object configures the behavior of the DNS server. Он обладает следующими свойствами:
 
 ### `cache` {#dns-cache}
 
-Объект `cache` настраивает кеширование результатов запросов к DNS. Он обладает следующими свойствами:
+The `cache` object configures caching the results of querying DNS. Он обладает следующими свойствами:
 
-- `enabled`: следует ли кешировать результаты DNS.
+- `enabled`: Whether or not the DNS results should be cached.
 
-  **Пример:** `true`
+  **Example:** `true`
 
-- `size`: максимальный размер кеша результатов DNS в виде удобочитаемых данных. Он должен быть больше нуля, если `enabled` равно `true`.
+- `size`: The maximum size of the DNS result cache as human-readable data size. It must be greater than zero if `enabled` is `true`.
 
-  **Пример:** `128 МБ`
+  **Example:** `128MB`
 
-- `client_size`: максимальный размер кеша результатов DNS для каждого настроенного адреса клиента или подсети в виде удобочитаемых данных. Он должен быть больше нуля, если `enabled` равно `true`.
+- `client_size`: The maximum size of the DNS result cache for each configured client’s address or subnetwork as human-readable data size. It must be greater than zero if `enabled` is `true`.
 
-  **Пример:** `4 МБ`
+  **Example:** `4MB`
 
 ### `server` {#dns-server}
 
-Объект `server` настраивает обработку входящих запросов. Он обладает следующими свойствами:
+The `server` object configures the handling of incoming requests. Он обладает следующими свойствами:
 
-- `bind_retry`: The configuration of the retry mechanism for binding to the listen addresses. Она нужна, когда сервер запускается доготовности сети, адреса ещё недоступны, как на некоторых версиях Windows при установке в качестве системного сервиса.
+- `bind_retry`: The configuration of the retry mechanism for binding to the listen addresses. This is useful if the server is started before the network is ready and the addresses are not yet available, as on some editions of Windows when installed as a system service.
 
   :::note
 
-  Этот объект доступен начиная с версии **0.0.3**.
+  This object is available since **v0.0.3**.
 
   :::
 
   Он обладает следующими свойствами:
 
-  - `enabled`: указывает, включена ли повторная попытка привязки или нет.
+  - `enabled`: Whether bind retry is enabled or not.
 
-    **Пример:** `true`
+    **Example:** `true`
 
-  - 'interval': интервал между повторными попытками в виде удобочитаемой продолжительности.
+  - `interval`: The interval between retries as a human-readable duration.
 
     **Example:** `1s`
 
-  - `count`: Максимальное количество попыток после первой неудачи. То есть, если значение переменной `count` равно 4, общее число попыток будет равно пяти.
+  - `count`: The maximum number of attempts after the first failure. That is, if `count` is `4`, the total number of attempts will be five.
 
-    **Пример:** `4`
+    **Example:** `4`
 
-- `listen_addresses`: набор адресов с портами для прослушивания.
+- `listen_addresses`: The set of addresses with ports to listen on.
 
-  **Пример свойства:**
+  **Property example:**
 
   ```yaml
   'listen_addresses':
@@ -66,25 +117,25 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
       - address: '[::1]:53'
   ```
 
-- `pending_requests`: конфигурация для обработки дублирующихся одновременных запросов, используемая для смягчения атак отравления кеша.
+- `pending_requests`: Configuration for handling duplicate simultaneous requests used to mitigate cache poisoning attacks.
 
   :::note
 
-  Этот объект доступен начиная с версии **0.0.4**.
+  This object is available since **v0.0.4**.
 
   :::
 
-  - `enabled`: если значение равно true, сервер будет выполнять только один запрос для каждого уникального вопроса.  По умолчанию значение равно true.
+  - `enabled`: If true, the server will only perform a single request for each unique question.  Default is true.
 
-    **Пример:** `true`
+    **Example:** `true`
 
 ### `bootstrap` {#dns-bootstrap}
 
-Объект `bootstrap` настраивает разрешение адресов серверов [upstream](#dns-upstream). Он обладает следующими свойствами:
+The `bootstrap` object configures the resolution of [upstream](#dns-upstream) server addresses. Он обладает следующими свойствами:
 
-- `серверы`: список серверов для разрешения имён хостов upstream-серверов.
+- `servers`: The list of servers to resolve the hostnames of upstream servers.
 
-  **Пример свойства:**
+  **Property example:**
 
   ```yaml
   'servers':
@@ -92,19 +143,19 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
       - address: '192.168.1.1:53'
   ```
 
-- `timeout`: время ожидания для bootstrap DNS-запросов.
+- `timeout`: The timeout for bootstrap DNS requests as a human-readable duration.
 
-  **Пример:** `2 с`
+  **Example:** `2s`
 
 ### `upstream` {#dns-upstream}
 
-Объект `upstream` настраивает фактическое разрешение запросов. Он обладает следующими свойствами:
+The `upstream` object configures the actual resolving of requests. Он обладает следующими свойствами:
 
-- `groups`: набор upstream-серверов, связанных с именем группы. Он обладает следующими свойствами:
+- `groups`: The set of upstream servers keyed by the group’s name. Он обладает следующими свойствами:
 
   - `address`: The upstream server’s address. If `autodevice.enabled` set to `true` for this group, the address should be a URL with one of `https`, `tls`, or `quic` scheme.
 
-    **Пример:** `'8.8.8.8:53'`
+    **Example:** `'8.8.8.8:53'`
 
   - `autodevice`: Represents an [automatic connection][automatic-connection] of a device.
 
@@ -128,7 +179,7 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
 
     - `device_type`: A [type of device][device-type] which will be created for new clients.
 
-    **Пример свойства:**
+    **Property example:**
 
     ```yaml
     'autodevice':
@@ -137,60 +188,94 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
         - device_type: 'lnx'
     ```
 
-  - `match`: список критериев для сопоставления запроса. Каждая запись может содержать следующие свойства:
+  - `match`: The list of criteria to match the request against. Each entry may contain the following properties:
 
-    - `question_domain`: домен или суффикс домена, для разрешения которого должен использоваться набор upstream-серверов.
+    - `client`: The client’s address or a subnet of the client’s address from which the set of upstream servers should resolve requests. It must have no significant bits outside the subnet mask. It must not be combined with `discovered_mac` or `discovered_hostname` in the same entry.
 
-      **Пример:** `'mycompany.local'`
+      **Example:** `'192.0.2.0/24'`
 
-    - `client`: адрес клиента или подсеть адресов клиента, с которых набор upstream-серверов должен разрешать запросы. В нём не должно быть значащих битов за пределами маски подсети.
+    - `discovered_hostname`: The hostname of the client from which the set of upstream servers should resolve requests. It must be a valid hostname. It requires `client_discovery.rdns.enabled` to be `true`; otherwise, the configuration is invalid. It must not be combined with `client` or `discovered_mac` in the same entry, nor used in a group with `autodevice.enabled` set to `true`.
 
-      **Пример:** `'192.0.2.0/24'`
+      **Example:** `'nas.office.example'`
+
+      Matching rules based on `discovered_mac` or `client`, as well as rules using only `question_domain`, take precedence over a matching `discovered_hostname` rule for the same request, regardless of the order of entries in the configuration. If multiple `discovered_hostname` entries match the same hostname and request, the one with the more specific `question_domain` is used.
+
+      **Property example:**
+
+      ```yaml
+      'match':
+          - discovered_hostname: 'nas.office.example'
+      ```
+
+      :::note
+
+      If the PTR response contains multiple hostnames, the first one that matches a configured `discovered_hostname` entry is used. Also, matching ignores letter case and trailing dots.
+
+      :::
+
+    - `discovered_mac`: The MAC address of the client from which the set of upstream servers should resolve requests. It requires `client_discovery.arp.enabled` to be `true`; otherwise, the configuration is invalid. It must not be combined with `client` or `discovered_hostname` in the same entry, nor used in a group with `autodevice.enabled` set to `true`.
+
+      **Example:** `'00:1a:2b:3c:4d:5e'`
+
+      A matching `discovered_mac` rule takes precedence over a matching `client` rule for the same request, regardless of the order of entries in the configuration. If multiple `discovered_mac` entries match, the one with the more specific `question_domain` is used.
+
+      Note that matching by MAC address is best-effort because it depends on the client’s IP address being present in the ARP table.
+
+      **Property example:**
+
+      ```yaml
+      'match':
+          - discovered_mac: '00:1a:2b:3c:4d:5e'
+      ```
+
+    - `question_domain`: The domain or a suffix of the domain that the set of upstream servers should be used to resolve.
+
+      **Example:** `'mycompany.local'`
 
     :::note
 
-    Свойства, указанные в одной записи, объединяются с помощью логического AND. Записи объединяются логическим OR.
+    Properties specified within a single entry are combined with a logical AND. Entries are combined with a logical OR.
 
     :::
 
-    **Пример свойства:**
+    **Property example:**
 
     ```yaml
     'match':
         - question_domain: 'mycompany.local'
-        client: '192.168.1.0/24'
+          client: '192.168.1.0/24'
         - question_domain: 'mycompany.external'
         - client: '1.2.3.4'
     ```
 
   :::info
 
-  `groups` должно содержать как минимум одну запись с именем `default` и, опционально, одну запись с именем `private`, у обеих записей не должно быть свойства `match`. The `private` group is also used to define the HumanID for clients created by `autodevice` feature. If it is not defined, an alternative generation method is used, whereby the HumanID is formed from the IP address.
+  `groups` must contain a `default` group. The `private` group is required when [rDNS client discovery](#client-discovery-rdns) is enabled and optional otherwise. Both `default` and `private` groups must not have a `match` property. The `private` group is also used to define the HumanID for clients created by `autodevice` feature. If it is not defined, an alternative generation method is used, whereby the HumanID is formed from the IP address.
 
   :::
 
-  Группа `default` будет использоваться, если нет совпадений среди других групп. Группа `private` будет использоваться для разрешения PTR-запросов для частных IP-адресов. На такие запросы будет получен ответ `NXDOMAIN`, если не определена группа `private`.
+  The `default` group will be used when there are no matches among other groups. The `private` group will be used to resolve the PTR requests for the private IP addresses. Such queries will be answered with `NXDOMAIN` if no `private` group is defined.
 
-- `timeout`: время ожидания для upstream DNS-запросов.
+- `timeout`: The timeout for upstream DNS requests as a human-readable duration.
 
-  **Пример:** `2 с`
+  **Example:** `2s`
 
 ### `fallback` {#dns-fallback}
 
-Объект `fallback` настраивает поведение DNS-сервера в случае сбоя. Он обладает следующими свойствами:
+The `fallback` object configures the behavior of the DNS server in case of failure. Он обладает следующими свойствами:
 
-- `servers`: список серверов, которые будут использоваться после того, как фактический [upstream](#dns-upstream) не смог ответить.
+- `servers`: The list of servers to use after the actual [upstream](#dns-upstream) failed to respond.
 
-  **Пример свойства:**
+  **Property example:**
 
   ```yaml
   'servers':
       - address: 'tls://94.140.14.140'
   ```
 
-- `timeout`: время ожидания для fallback DNS-запросов.
+- `timeout`: The timeout for fallback DNS requests as a human-readable duration.
 
-  **Пример:** `2 с`
+  **Example:** `2s`
 
 [automatic-connection]: /private-dns/connect-devices/other-options/automatic-connection
 [profile-id]: /private-dns/solving-problems/automatic-devices/#dns-server-id
@@ -198,84 +283,84 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
 
 ## `debug` {#debug}
 
-Объект `debug` настраивает функции отладки. Он обладает следующими свойствами:
+The `debug` object configures the debugging features. Он обладает следующими свойствами:
 
 ### `pprof` {#debug-pprof}
 
-Объект `pprof` настраивает HTTP-обработчики [`pprof`][pkg-pprof]. Он обладает следующими свойствами:
+The `pprof` object configures the [`pprof`][pkg-pprof] HTTP handlers. Он обладает следующими свойствами:
 
-- `port`: порт для прослушивания отладочных HTTP-запросов на localhost.
+- `port`: The port to listen on for debug HTTP requests on localhost.
 
-  **Пример:** `6060`
+  **Example:** `6060`
 
-- `enabled`: включено или нет профилирование отладки.
+- `enabled`: Whether or not the debug profiling is enabled.
 
-  **Пример:** `true`
+  **Example:** `true`
 
 [pkg-pprof]: https://golang.org/pkg/net/http/pprof
 
 ## `log` {#log}
 
-Объект `log` настраивает ведение журнала. Он обладает следующими свойствами:
+The `log` object configures the logging. Он обладает следующими свойствами:
 
-- 'output': куда записываются логи.
+- `output`: The output to which logs are written.
 
   :::note
 
-  Записываются в системный журнал в текстовом формате (см. ниже) и используют системную временную метку.
+  Log entries written to the system log are in `text` format (see below) and use the system timestamp.
 
   :::
 
-  Возможные значения:
+  Possible values:
 
-  - `syslog` означает, что используется системный журнал, специфичный для конкретной платформы: syslog для Linux и Event Log для Windows.
+  - `syslog` means that the platform-specific system log is used, which is syslog for Linux and Event Log for Windows.
 
-  - `stdout` для стандартного потока вывода.
+  - `stdout` for standard output stream.
 
-  - `stderr` для стандартного потока ошибок.
+  - `stderr` for standard error stream.
 
-  - Абсолютный путь к файлу журнала.
+  - Absolute path to the log file.
 
-  **Пример:** `/home/user/logs`
+  **Example:** `/home/user/logs`
 
-  **Пример:** `C:\Users\user\logs.txt`
+  **Example:** `C:\Users\user\logs.txt`
 
-  **Пример:** `syslog`
+  **Example:** `syslog`
 
-- `format`: определяет формат записей журнала.
+- `format`: Specifies the format of the log entries.
 
-  Возможные значения:
+  Possible values:
 
-  - `default`: простой формат. Example:
+  - `default`: A simple format. Example:
 
     ```none
     INFO service started prefix=program addr=127.0.0.1:53
     ```
 
-  - 'json': структурированный формат JSON. Example:
+  - `json`: A structured JSON format. Example:
 
     ```json
     {"level":"INFO","msg":"service started","prefix":"program","addr":"127.0.0.1:53"}
     ```
 
-  - `jsonhybrid`: то же, что `json`, но с ограниченным количеством полей. Example:
+  - `jsonhybrid`: Same as `json` but with a limited number of fields. Example:
 
     ```json
     {"level":"INFO","msg":"service started, attrs: prefix=program addr=127.0.0.1:53"}
     ```
 
-  - `text`: структурированный текстовый формат. Example:
+  - `text`: A structured text format. Example:
 
     ```none
     level=INFO msg="service started" prefix=program addr=127.0.0.1:53
     ```
 
-  **Пример:** `default`
+  **Example:** `default`
 
-- `timestamp`: указывает, включать ли временную метку в записях журнала.
+- `timestamp`: Specifies whether to include a timestamp in the log entries.
 
-  **Пример:** `false`
+  **Example:** `false`
 
-- `verbose`: указывает, должен ли журнал быть более информативным.
+- `verbose`: Specifies whether the log should be more informative.
 
-  **Пример:** `false`
+  **Example:** `false`

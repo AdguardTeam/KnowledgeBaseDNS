@@ -332,7 +332,7 @@ UI-sprogkode.
 
 ### `theme` {#theme}
 
-UI-temaet. Gyldige værdier:
+UI-temaet. Possible values:
 
 - `auto`
 
@@ -408,7 +408,7 @@ Objektet `dns` opsætter DNS-serveren. Den har flg. egenskaber:
 
 - `local_ptr_upstreams`: Liste over upstream-DNS-servere til opløsning af PTR-forespørgsler for adresser indenfor lokalt betjente netværk. Hvis tomt, forsøger AdGuard Home automatisk at hente lokale opløsere fra OS'et. Domænespecifikke upstreams valideres for at være et gyldigt ARPA-domæne, der peger på et lokalt betjent netværk.  Kommentarer (linjer startende med `#`) og tomme linjer ignoreres.
 
-- `upstream_mode`: Tilstanden beskriver den logik, efter hvilken upstreams anvendes. Gyldige værdier:
+- `upstream_mode`: Tilstanden beskriver den logik, efter hvilken upstreams anvendes. Possible values:
 
   - `load_balance`: Forespørgsler sendes til hver upstream-server én efter én. AdGuard Home anvender en vægtet randomiseringsalgoritme til at vælge servere med det laveste antal mislykkede opslag og den laveste gennemsnitlige opslagstid.
 
@@ -515,7 +515,7 @@ Objektet `filtering` opsætter filtreringsindstillinger. Det har flg. egenskaber
 
 - `filtering_enabled`: Hvorvidt filtrering af DNS-forespørgsler baseret på regellister skal udføres.
 
-- `blocking_mode`: Angiver, hvordan DNS-forespørgsler skal blokeres. Gyldige værdier:
+- `blocking_mode`: Angiver, hvordan DNS-forespørgsler skal blokeres. Possible values:
 
   - `custom_ip`: Svar med en manuelt angivet IP-adresse af en passende familie, der er angivet i egenskaberne `blocking_ipv4` og `blocking_ipv6`.
 
