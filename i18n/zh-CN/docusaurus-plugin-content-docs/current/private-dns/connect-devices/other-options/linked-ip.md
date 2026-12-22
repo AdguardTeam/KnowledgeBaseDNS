@@ -102,7 +102,7 @@ All done, you’ve successfully set up DDNS!
    - 在终端中运行 `crontab -e`。
 2. 添加任务：
    - 插入以下行：
-     `/5 * * * * curl https://linkip.adguard-dns.com/linkip/{ServerID}/{UniqueKey}`
+    `/5 * * * * curl https://linkip.adguard-dns.com/linkip/{ServerID}/{UniqueKey}`
    - 此任务将每 5 分钟运行一次
 3. 保存 crontab。
 

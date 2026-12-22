@@ -176,7 +176,7 @@ V sekci Pokročilé jsou tři možnosti, které lze přizpůsobit:
 - Blokovat doménu Firefox canary. Toto nastavení zabraňuje automatickému přepnutí prohlížeče Firefox na řešitele DoH, pokud je AdGuard DNS nastaven jako DNS služba pro celý systém.
 - Zaznamenat IP adresy. Pokud je tato možnost povolena, budou IP adresy spojené s příchozími požadavky DNS zaznamenány a zobrazeny v protokolu dotazů.
 
-### Nastavení přístupu
+### Access settings
 
 Zde můžete spravovat přístup k DNS serveru pomocí následujících nastavení:
 
