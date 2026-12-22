@@ -10,55 +10,106 @@ sidebar_position: 2
 [dist]: https://github.com/AdguardTeam/AdGuardDNSCLI/blob/master/config.dist.yaml
 [yaml]: https://yaml.org/
 
+## `client_discovery` {#client-discovery}
+
+The `client_discovery` object configures mechanisms for discovering clients by means other than their IP addresses. Vyznačuje se těmito vlastnostmi:
+
+### `arp` {#client-discovery-arp}
+
+:::note
+
+Address Resolution Protocol (ARP) maps IP to MAC addresses on the local network, and the CLI reads the OS ARP table to obtain those MAC addresses.
+
+:::
+
+The `arp` object configures client discovery using the operating system’s ARP table. Vyznačuje se těmito vlastnostmi:
+
+- `enabled`: Whether or not clients should be discovered using the ARP table. If `false`, the CLI does not read the ARP table, and using `discovered_mac` in [upstream group match rules](#dns-upstream) is a configuration validation error.
+
+  **Default:** `true`.
+
+- `refresh_interval`: The interval at which the ARP table is refreshed, as a human-readable duration. Changes in the ARP table take effect on the next refresh. It must be positive if `enabled` is `true`.
+
+  **Default:** `1m`.
+
+**Property example:**
+
+```yaml
+'client_discovery':
+    'arp':
+        'enabled': true
+        'refresh_interval': '1m'
+```
+
+ARP-based client discovery is best-effort. A client can only be matched by `discovered_mac` if its IP address is currently present in the operating system’s ARP table. For example, this may not be the case if the device has not sent traffic recently, is on another network segment, or is behind a router.
+
+Even when the device is in the ARP table, the rule may stop matching if its MAC address changes. Some phones use randomized (private) MAC addresses that can change over time, for example, after reconnecting to a Wi-Fi network.
+
+### `rdns` {#client-discovery-rdns}
+
+The `rdns` object configures client discovery using reverse DNS (rDNS). Vyznačuje se těmito vlastnostmi:
+
+- `enabled`: Whether or not clients should be discovered using rDNS. If `true`, the CLI requires the `private` upstream group for PTR lookups. If `false`, using `discovered_hostname` in [upstream group match rules](#dns-upstream) is a configuration validation error.
+
+  **Default:** `false`.
+
+**Property example:**
+
+```yaml
+'client_discovery':
+    'rdns':
+        'enabled': true
+```
+
 ## `dns` {#dns}
 
-Objekt `dns` konfiguruje chování DNS serveru. Vyznačuje se těmito vlastnostmi:
+The `dns` object configures the behavior of the DNS server. Vyznačuje se těmito vlastnostmi:
 
 ### `cache` {#dns-cache}
 
-Objekt `cache` konfiguruje ukládání výsledků DNS dotazů do mezipaměti. Vyznačuje se těmito vlastnostmi:
+The `cache` object configures caching the results of querying DNS. Vyznačuje se těmito vlastnostmi:
 
-- `enabled`: Zda se mají výsledky DNS ukládat do mezipaměti.
+- `enabled`: Whether or not the DNS results should be cached.
 
-  **Příklad:** `true`
+  **Example:** `true`
 
-- `size`: Maximální velikost mezipaměti výsledků DNS jako velikost dat čitelných pro člověka. Musí být větší než nula, pokud je `enabled` nastaveno na `true`.
+- `size`: The maximum size of the DNS result cache as human-readable data size. It must be greater than zero if `enabled` is `true`.
 
-  **Příklad:** `128 MB`
+  **Example:** `128MB`
 
-- `client_size`: Maximální velikost mezipaměti výsledků DNS pro každou nakonfigurovanou adresu nebo podsíť klienta jako velikost dat čitelná pro člověka. Musí být větší než nula, pokud je `enabled` nastaveno na `true`.
+- `client_size`: The maximum size of the DNS result cache for each configured client’s address or subnetwork as human-readable data size. It must be greater than zero if `enabled` is `true`.
 
-  **Příklad:** `4 MB`
+  **Example:** `4MB`
 
 ### `server` {#dns-server}
 
-Objekt `server` konfiguruje zpracování příchozích požadavků. Vyznačuje se těmito vlastnostmi:
+The `server` object configures the handling of incoming requests. Vyznačuje se těmito vlastnostmi:
 
-- `bind_retry`: The configuration of the retry mechanism for binding to the listen addresses. To je užitečné, pokud je server spuštěn dříve, než je síť připravena, a adresy ještě nejsou k dispozici, jako je tomu v některých edicích systému Windows při instalaci jako systémová služba.
+- `bind_retry`: The configuration of the retry mechanism for binding to the listen addresses. This is useful if the server is started before the network is ready and the addresses are not yet available, as on some editions of Windows when installed as a system service.
 
   :::note
 
-  Tento objekt je k dispozici od **v0.0.3**.
+  This object is available since **v0.0.3**.
 
   :::
 
   Vyznačuje se těmito vlastnostmi:
 
-  - `enabled`: Zda je povoleno opakování vazby, nebo ne.
+  - `enabled`: Whether bind retry is enabled or not.
 
-    **Příklad:** `true`
+    **Example:** `true`
 
-  - `interval`: Interval mezi opakovanými pokusy jako doba trvání čitelná pro člověka.
+  - `interval`: The interval between retries as a human-readable duration.
 
-    **Příklad:** `1s`
+    **Example:** `1s`
 
-  - `count`: Maximální počet pokusů po prvním selhání. Pokud je tedy `count` rovno `4`, celkový počet pokusů bude pět.
+  - `count`: The maximum number of attempts after the first failure. That is, if `count` is `4`, the total number of attempts will be five.
 
-    **Příklad:** `4`
+    **Example:** `4`
 
-- `listen_addresses`: Sada adres s porty, na kterých se má naslouchat.
+- `listen_addresses`: The set of addresses with ports to listen on.
 
-  **Příklad vlastnosti:**
+  **Property example:**
 
   ```yaml
   'listen_addresses':
@@ -66,25 +117,25 @@ Objekt `server` konfiguruje zpracování příchozích požadavků. Vyznačuje s
       - address: '[::1]:53'
   ```
 
-- `pending_requests`: Konfigurace pro zpracování duplicitních souběžných požadavků používaná k omezení útoků typu cache poisoning.
+- `pending_requests`: Configuration for handling duplicate simultaneous requests used to mitigate cache poisoning attacks.
 
   :::note
 
-  Tento objekt je k dispozici od **v0.0.4**.
+  This object is available since **v0.0.4**.
 
   :::
 
-  - `enabled`: Pokud je hodnota true, server provede pouze jeden požadavek pro každou jedinečnou otázku.  Výchozí hodnota je true.
+  - `enabled`: If true, the server will only perform a single request for each unique question.  Default is true.
 
-    **Příklad:** `true`
+    **Example:** `true`
 
 ### `bootstrap` {#dns-bootstrap}
 
-Objekt `bootstrap` konfiguruje překlad adres serverů [upstream](#dns-upstream). Vyznačuje se těmito vlastnostmi:
+The `bootstrap` object configures the resolution of [upstream](#dns-upstream) server addresses. Vyznačuje se těmito vlastnostmi:
 
-- `servers`: Seznam serverů pro překlad názvů hostitelů odchozích serverů.
+- `servers`: The list of servers to resolve the hostnames of upstream servers.
 
-  **Příklad vlastnosti:**
+  **Property example:**
 
   ```yaml
   'servers':
@@ -92,19 +143,19 @@ Objekt `bootstrap` konfiguruje překlad adres serverů [upstream](#dns-upstream)
       - address: '192.168.1.1:53'
   ```
 
-- `timeout`: Časový limit pro spouštěcí požadavky DNS jako doba trvání čitelná pro člověka.
+- `timeout`: The timeout for bootstrap DNS requests as a human-readable duration.
 
-  **Příklad:** `2 s`
+  **Example:** `2s`
 
 ### `upstream` {#dns-upstream}
 
-Objekt `upstream` konfiguruje skutečné řešení požadavků. Vyznačuje se těmito vlastnostmi:
+The `upstream` object configures the actual resolving of requests. Vyznačuje se těmito vlastnostmi:
 
-- `groups`: Sada odchozích serverů s klíčem podle názvu skupiny. Vyznačuje se těmito vlastnostmi:
+- `groups`: The set of upstream servers keyed by the group’s name. Vyznačuje se těmito vlastnostmi:
 
   - `address`: The upstream server’s address. If `autodevice.enabled` set to `true` for this group, the address should be a URL with one of `https`, `tls`, or `quic` scheme.
 
-    **Příklad:** `'8.8.8.8:53'`
+    **Example:** `'8.8.8.8:53'`
 
   - `autodevice`: Represents an [automatic connection][automatic-connection] of a device.
 
@@ -128,7 +179,7 @@ Objekt `upstream` konfiguruje skutečné řešení požadavků. Vyznačuje se t�
 
     - `device_type`: A [type of device][device-type] which will be created for new clients.
 
-    **Příklad vlastnosti:**
+    **Property example:**
 
     ```yaml
     'autodevice':
@@ -137,60 +188,94 @@ Objekt `upstream` konfiguruje skutečné řešení požadavků. Vyznačuje se t�
         - device_type: 'lnx'
     ```
 
-  - `match`: Seznam kritérií, podle kterých se má požadavek porovnat. Každá položka může obsahovat následující vlastnosti:
+  - `match`: The list of criteria to match the request against. Each entry may contain the following properties:
 
-    - `question_domain`: Doména nebo přípona domény, kterou má sada odchozích serverů použít k překladu.
+    - `client`: The client’s address or a subnet of the client’s address from which the set of upstream servers should resolve requests. It must have no significant bits outside the subnet mask. It must not be combined with `discovered_mac` or `discovered_hostname` in the same entry.
 
-      **Příklad:** `'mycompany.local'`
+      **Example:** `'192.0.2.0/24'`
 
-    - `client`: Adresa klienta nebo podsíť adresy klienta, ze které má sada odchozích serverů překládat požadavky. Nesmí mít žádné významné bity mimo masku podsítě.
+    - `discovered_hostname`: The hostname of the client from which the set of upstream servers should resolve requests. It must be a valid hostname. It requires `client_discovery.rdns.enabled` to be `true`; otherwise, the configuration is invalid. It must not be combined with `client` or `discovered_mac` in the same entry, nor used in a group with `autodevice.enabled` set to `true`.
 
-      **Příklad:** `'192.0.2.0/24'`
+      **Example:** `'nas.office.example'`
+
+      Matching rules based on `discovered_mac` or `client`, as well as rules using only `question_domain`, take precedence over a matching `discovered_hostname` rule for the same request, regardless of the order of entries in the configuration. If multiple `discovered_hostname` entries match the same hostname and request, the one with the more specific `question_domain` is used.
+
+      **Property example:**
+
+      ```yaml
+      'match':
+          - discovered_hostname: 'nas.office.example'
+      ```
+
+      :::note
+
+      If the PTR response contains multiple hostnames, the first one that matches a configured `discovered_hostname` entry is used. Also, matching ignores letter case and trailing dots.
+
+      :::
+
+    - `discovered_mac`: The MAC address of the client from which the set of upstream servers should resolve requests. It requires `client_discovery.arp.enabled` to be `true`; otherwise, the configuration is invalid. It must not be combined with `client` or `discovered_hostname` in the same entry, nor used in a group with `autodevice.enabled` set to `true`.
+
+      **Example:** `'00:1a:2b:3c:4d:5e'`
+
+      A matching `discovered_mac` rule takes precedence over a matching `client` rule for the same request, regardless of the order of entries in the configuration. If multiple `discovered_mac` entries match, the one with the more specific `question_domain` is used.
+
+      Note that matching by MAC address is best-effort because it depends on the client’s IP address being present in the ARP table.
+
+      **Property example:**
+
+      ```yaml
+      'match':
+          - discovered_mac: '00:1a:2b:3c:4d:5e'
+      ```
+
+    - `question_domain`: The domain or a suffix of the domain that the set of upstream servers should be used to resolve.
+
+      **Example:** `'mycompany.local'`
 
     :::note
 
-    Vlastnosti zadané v rámci jedné položky se kombinují pomocí logického AND. Záznamy se kombinují pomocí logického OR.
+    Properties specified within a single entry are combined with a logical AND. Entries are combined with a logical OR.
 
     :::
 
-    **Příklad vlastnosti:**
+    **Property example:**
 
     ```yaml
     'match':
         - question_domain: 'mycompany.local'
-        client: '192.168.1.0/24'
+          client: '192.168.1.0/24'
         - question_domain: 'mycompany.external'
         - client: '1.2.3.4'
     ```
 
   :::info
 
-  `groups` by měla obsahovat alespoň jednu položku s názvem `default` a volitelně jednu položku s názvem `private`, obě by neměly mít vlastnost `match`. The `private` group is also used to define the HumanID for clients created by `autodevice` feature. If it is not defined, an alternative generation method is used, whereby the HumanID is formed from the IP address.
+  `groups` must contain a `default` group. The `private` group is required when [rDNS client discovery](#client-discovery-rdns) is enabled and optional otherwise. Both `default` and `private` groups must not have a `match` property. The `private` group is also used to define the HumanID for clients created by `autodevice` feature. If it is not defined, an alternative generation method is used, whereby the HumanID is formed from the IP address.
 
   :::
 
-  Skupina `default` se použije, pokud mezi ostatními skupinami není žádná shoda. Skupina `private` bude použita pro překlad požadavků PTR pro privátní IP adresy. Pokud není definována žádná skupina `private`, budou tyto dotazy zodpovězeny pomocí `NXDOMAIN`.
+  The `default` group will be used when there are no matches among other groups. The `private` group will be used to resolve the PTR requests for the private IP addresses. Such queries will be answered with `NXDOMAIN` if no `private` group is defined.
 
-- `timeout`: Časový limit pro odchozí požadavky DNS jako doba trvání čitelná pro člověka.
+- `timeout`: The timeout for upstream DNS requests as a human-readable duration.
 
-  **Příklad:** `2s`
+  **Example:** `2s`
 
 ### `fallback` {#dns-fallback}
 
-Objekt `fallback` konfiguruje chování DNS serveru v případě selhání. Vyznačuje se těmito vlastnostmi:
+The `fallback` object configures the behavior of the DNS server in case of failure. Vyznačuje se těmito vlastnostmi:
 
-- `servers`: Seznam serverů, které se mají použít poté, co aktuální [upstream](#dns-upstream) neodpověděl.
+- `servers`: The list of servers to use after the actual [upstream](#dns-upstream) failed to respond.
 
-  **Příklad vlastnosti:**
+  **Property example:**
 
   ```yaml
   'servers':
       - address: 'tls://94.140.14.140'
   ```
 
-- `timeout`: Časový limit pro záložní požadavky DNS jako doba trvání čitelná pro člověka.
+- `timeout`: The timeout for fallback DNS requests as a human-readable duration.
 
-  **Příklad:** `2s`
+  **Example:** `2s`
 
 [automatic-connection]: /private-dns/connect-devices/other-options/automatic-connection
 [profile-id]: /private-dns/solving-problems/automatic-devices/#dns-server-id
@@ -198,84 +283,84 @@ Objekt `fallback` konfiguruje chování DNS serveru v případě selhání. Vyzn
 
 ## `debug` {#debug}
 
-Objekt `debug` konfiguruje funkce ladění. Vyznačuje se těmito vlastnostmi:
+The `debug` object configures the debugging features. Vyznačuje se těmito vlastnostmi:
 
 ### `pprof` {#debug-pprof}
 
-Objekt `pprof` konfiguruje obsluhu HTTP [`pprof`][pkg-pprof]. Vyznačuje se těmito vlastnostmi:
+The `pprof` object configures the [`pprof`][pkg-pprof] HTTP handlers. Vyznačuje se těmito vlastnostmi:
 
-- `port`: Port, na kterém budou naslouchat ladicí požadavky HTTP na localhost.
+- `port`: The port to listen on for debug HTTP requests on localhost.
 
-  **Příklad:** `6060`
+  **Example:** `6060`
 
-- `enabled`: Zda je nebo není povoleno ladění profilů.
+- `enabled`: Whether or not the debug profiling is enabled.
 
-  **Příklad:** `true`
+  **Example:** `true`
 
 [pkg-pprof]: https://golang.org/pkg/net/http/pprof
 
 ## `log` {#log}
 
-Objekt `log` konfiguruje protokolování. Vyznačuje se těmito vlastnostmi:
+The `log` object configures the logging. Vyznačuje se těmito vlastnostmi:
 
-- `output`: Výstup, na který se zapisují protokoly.
+- `output`: The output to which logs are written.
 
   :::note
 
-  Záznamy protokolu zapisované do systémového protokolu jsou ve formátu `text` (viz níže) a používají systémovou časové razítko.
+  Log entries written to the system log are in `text` format (see below) and use the system timestamp.
 
   :::
 
-  Přípustné hodnoty:
+  Possible values:
 
-  - `syslog` znamená, že se použije systémový protokol specifický pro danou platformu, což je syslog pro Linux a protokol událostí pro Windows.
+  - `syslog` means that the platform-specific system log is used, which is syslog for Linux and Event Log for Windows.
 
-  - `stdout` pro standardní výstupní datový tok.
+  - `stdout` for standard output stream.
 
-  - `stderr` pro standardní chybový datový tok.
+  - `stderr` for standard error stream.
 
-  - Absolutní cesta k souboru protokolu.
+  - Absolute path to the log file.
 
-  **Příklad:** `/home/user/logs`
+  **Example:** `/home/user/logs`
 
-  **Příklad:** `C:\Users\user\logs.txt`
+  **Example:** `C:\Users\user\logs.txt`
 
-  **Příklad:** `syslog`
+  **Example:** `syslog`
 
-- `format`: Určuje formát záznamů protokolu.
+- `format`: Specifies the format of the log entries.
 
-  Přípustné hodnoty:
+  Possible values:
 
-  - `default`: Jednoduchý formát. Example:
+  - `default`: A simple format. Example:
 
     ```none
     INFO service started prefix=program addr=127.0.0.1:53
     ```
 
-  - `json`: Strukturovaný formát JSON. Example:
+  - `json`: A structured JSON format. Example:
 
     ```json
     {"level":"INFO","msg":"service started","prefix":"program","addr":"127.0.0.1:53"}
     ```
 
-  - `jsonhybrid`: Stejně jako `json`, ale s omezeným počtem polí. Example:
+  - `jsonhybrid`: Same as `json` but with a limited number of fields. Example:
 
     ```json
     {"level":"INFO","msg":"service started, attrs: prefix=program addr=127.0.0.1:53"}
     ```
 
-  - `json`: Strukturovaný textový formát. Example:
+  - `text`: A structured text format. Example:
 
     ```none
     level=INFO msg="service started" prefix=program addr=127.0.0.1:53
     ```
 
-  **Příklad:** `default`
+  **Example:** `default`
 
-- `timestamp`: Určuje, zda se má do položek protokolu zahrnout časové razítko.
+- `timestamp`: Specifies whether to include a timestamp in the log entries.
 
-  **Příklad:** `false`
+  **Example:** `false`
 
-- `verbose`: Určuje, zda má být protokol více informativní.
+- `verbose`: Specifies whether the log should be more informative.
 
-  **Příklad:** `false`
+  **Example:** `false`

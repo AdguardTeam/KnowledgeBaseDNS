@@ -10,35 +10,86 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
 [dist]: https://github.com/AdguardTeam/AdGuardDNSCLI/blob/master/config.dist.yaml
 [yaml]: https://yaml.org/
 
+## `client_discovery` {#client-discovery}
+
+The `client_discovery` object configures mechanisms for discovering clients by means other than their IP addresses. Aşağıdaki özelliklere sahiptir:
+
+### `arp` {#client-discovery-arp}
+
+:::note
+
+Address Resolution Protocol (ARP) maps IP to MAC addresses on the local network, and the CLI reads the OS ARP table to obtain those MAC addresses.
+
+:::
+
+The `arp` object configures client discovery using the operating system’s ARP table. Aşağıdaki özelliklere sahiptir:
+
+- `enabled`: Whether or not clients should be discovered using the ARP table. If `false`, the CLI does not read the ARP table, and using `discovered_mac` in [upstream group match rules](#dns-upstream) is a configuration validation error.
+
+  **Default:** `true`.
+
+- `refresh_interval`: The interval at which the ARP table is refreshed, as a human-readable duration. Changes in the ARP table take effect on the next refresh. It must be positive if `enabled` is `true`.
+
+  **Default:** `1m`.
+
+**Property example:**
+
+```yaml
+'client_discovery':
+    'arp':
+        'enabled': true
+        'refresh_interval': '1m'
+```
+
+ARP-based client discovery is best-effort. A client can only be matched by `discovered_mac` if its IP address is currently present in the operating system’s ARP table. For example, this may not be the case if the device has not sent traffic recently, is on another network segment, or is behind a router.
+
+Even when the device is in the ARP table, the rule may stop matching if its MAC address changes. Some phones use randomized (private) MAC addresses that can change over time, for example, after reconnecting to a Wi-Fi network.
+
+### `rdns` {#client-discovery-rdns}
+
+The `rdns` object configures client discovery using reverse DNS (rDNS). Aşağıdaki özelliklere sahiptir:
+
+- `enabled`: Whether or not clients should be discovered using rDNS. If `true`, the CLI requires the `private` upstream group for PTR lookups. If `false`, using `discovered_hostname` in [upstream group match rules](#dns-upstream) is a configuration validation error.
+
+  **Default:** `false`.
+
+**Property example:**
+
+```yaml
+'client_discovery':
+    'rdns':
+        'enabled': true
+```
+
 ## `dns` {#dns}
 
-`dns` nesnesi DNS sunucusunun davranışını yapılandırır. Aşağıdaki özelliklere sahiptir:
+The `dns` object configures the behavior of the DNS server. Aşağıdaki özelliklere sahiptir:
 
 ### `cache` {#dns-cache}
 
-`cache` nesnesi, DNS sorgulama sonuçlarının önbelleğe alınmasını yapılandırır. Aşağıdaki özelliklere sahiptir:
+The `cache` object configures caching the results of querying DNS. Aşağıdaki özelliklere sahiptir:
 
-- `enabled`: DNS sonuçlarının önbelleğe alınıp alınmayacağını belirtir.
+- `enabled`: Whether or not the DNS results should be cached.
 
-  **Örnek:** `true`
+  **Example:** `true`
 
-- `size`: İnsan tarafından okunabilir veri boyutu olarak DNS sonuç önbelleğinin maksimum boyutu. Eğer `enabled` değeri `true` ise sıfırdan büyük olmalıdır.
+- `size`: The maximum size of the DNS result cache as human-readable data size. It must be greater than zero if `enabled` is `true`.
 
-  **Örnek:** `128MB`
+  **Example:** `128MB`
 
-- `client_size`: Yapılandırılmış her istemcinin adresi veya alt ağı için DNS sonuç önbelleğinin insan tarafından okunabilir veri boyutu olarak maksimum boyutu. Eğer `enabled` değeri `true` ise sıfırdan büyük olmalıdır.
+- `client_size`: The maximum size of the DNS result cache for each configured client’s address or subnetwork as human-readable data size. It must be greater than zero if `enabled` is `true`.
 
-  **Örnek:** `4MB`
+  **Example:** `4MB`
 
 ### `server` {#dns-server}
 
-`server` nesnesi, gelen isteklerin işlenmesini yapılandırır. Aşağıdaki özelliklere sahiptir:
+The `server` object configures the handling of incoming requests. Aşağıdaki özelliklere sahiptir:
 
 - `bind_retry`: The configuration of the retry mechanism for binding to the listen addresses. This is useful if the server is started before the network is ready and the addresses are not yet available, as on some editions of Windows when installed as a system service.
 
   :::note Not
 
-  Bu nesne **v0.0.3** sürümünden beri mevcuttur.
+  This object is available since **v0.0.3**.
 
   :::
 
@@ -46,19 +97,19 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
 
   - `enabled`: Whether bind retry is enabled or not.
 
-    **Örnek:** `true`
+    **Example:** `true`
 
-  - `interval`: İnsan tarafından okunabilir bir süre olarak yeniden denemeler arasındaki aralık.
+  - `interval`: The interval between retries as a human-readable duration.
 
-    **Örnek:** `1s`
+    **Example:** `1s`
 
-  - 'count': İlk hatadan sonraki maksimum deneme sayısı. Yani, `count` değeri `4` ise toplam deneme sayısı beş olacaktır.
+  - `count`: The maximum number of attempts after the first failure. That is, if `count` is `4`, the total number of attempts will be five.
 
-    **Örnek:** `4`
+    **Example:** `4`
 
-- `listen_addresses`: Dinlenecek bağlantı noktalarına sahip adres kümesi.
+- `listen_addresses`: The set of addresses with ports to listen on.
 
-  **Özellik örneği:**
+  **Property example:**
 
   ```yaml
   'listen_addresses':
@@ -76,7 +127,7 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
 
   - `enabled`: If true, the server will only perform a single request for each unique question.  Default is true.
 
-    **Örnek:** `true`
+    **Example:** `true`
 
 ### `bootstrap` {#dns-bootstrap}
 
@@ -84,7 +135,7 @@ The `bootstrap` object configures the resolution of [upstream](#dns-upstream) se
 
 - `servers`: The list of servers to resolve the hostnames of upstream servers.
 
-  **Özellik örneği:**
+  **Property example:**
 
   ```yaml
   'servers':
@@ -92,19 +143,19 @@ The `bootstrap` object configures the resolution of [upstream](#dns-upstream) se
       - address: '192.168.1.1:53'
   ```
 
-- `timeout`: Önyükleme DNS istekleri için insan tarafından okunabilir bir süre olarak zaman aşımını belirtir.
+- `timeout`: The timeout for bootstrap DNS requests as a human-readable duration.
 
-  **Örnek:** `2s`
+  **Example:** `2s`
 
 ### `upstream` {#dns-upstream}
 
-`upstream` nesnesi, isteklerin fiili çözümlenmesini yapılandırır. Aşağıdaki özelliklere sahiptir:
+The `upstream` object configures the actual resolving of requests. Aşağıdaki özelliklere sahiptir:
 
-- `groups`: Grubun adına göre anahtarlanan üst kaynak sunucular kümesi. Aşağıdaki özelliklere sahiptir:
+- `groups`: The set of upstream servers keyed by the group’s name. Aşağıdaki özelliklere sahiptir:
 
   - `address`: The upstream server’s address. If `autodevice.enabled` set to `true` for this group, the address should be a URL with one of `https`, `tls`, or `quic` scheme.
 
-    **Örnek:** `'8.8.8.8:53'`
+    **Example:** `'8.8.8.8:53'`
 
   - `autodevice`: Represents an [automatic connection][automatic-connection] of a device.
 
@@ -128,7 +179,7 @@ The `bootstrap` object configures the resolution of [upstream](#dns-upstream) se
 
     - `device_type`: A [type of device][device-type] which will be created for new clients.
 
-    **Özellik örneği:**
+    **Property example:**
 
     ```yaml
     'autodevice':
@@ -137,60 +188,94 @@ The `bootstrap` object configures the resolution of [upstream](#dns-upstream) se
         - device_type: 'lnx'
     ```
 
-  - `match`: İsteğin eşleştirileceği kriterlerin listesi. Her giriş aşağıdaki özellikleri içerebilir:
+  - `match`: The list of criteria to match the request against. Each entry may contain the following properties:
+
+    - `client`: The client’s address or a subnet of the client’s address from which the set of upstream servers should resolve requests. It must have no significant bits outside the subnet mask. It must not be combined with `discovered_mac` or `discovered_hostname` in the same entry.
+
+      **Example:** `'192.0.2.0/24'`
+
+    - `discovered_hostname`: The hostname of the client from which the set of upstream servers should resolve requests. It must be a valid hostname. It requires `client_discovery.rdns.enabled` to be `true`; otherwise, the configuration is invalid. It must not be combined with `client` or `discovered_mac` in the same entry, nor used in a group with `autodevice.enabled` set to `true`.
+
+      **Example:** `'nas.office.example'`
+
+      Matching rules based on `discovered_mac` or `client`, as well as rules using only `question_domain`, take precedence over a matching `discovered_hostname` rule for the same request, regardless of the order of entries in the configuration. If multiple `discovered_hostname` entries match the same hostname and request, the one with the more specific `question_domain` is used.
+
+      **Property example:**
+
+      ```yaml
+      'match':
+          - discovered_hostname: 'nas.office.example'
+      ```
+
+      :::note Not
+
+      If the PTR response contains multiple hostnames, the first one that matches a configured `discovered_hostname` entry is used. Also, matching ignores letter case and trailing dots.
+
+      :::
+
+    - `discovered_mac`: The MAC address of the client from which the set of upstream servers should resolve requests. It requires `client_discovery.arp.enabled` to be `true`; otherwise, the configuration is invalid. It must not be combined with `client` or `discovered_hostname` in the same entry, nor used in a group with `autodevice.enabled` set to `true`.
+
+      **Example:** `'00:1a:2b:3c:4d:5e'`
+
+      A matching `discovered_mac` rule takes precedence over a matching `client` rule for the same request, regardless of the order of entries in the configuration. If multiple `discovered_mac` entries match, the one with the more specific `question_domain` is used.
+
+      Note that matching by MAC address is best-effort because it depends on the client’s IP address being present in the ARP table.
+
+      **Property example:**
+
+      ```yaml
+      'match':
+          - discovered_mac: '00:1a:2b:3c:4d:5e'
+      ```
 
     - `question_domain`: The domain or a suffix of the domain that the set of upstream servers should be used to resolve.
 
-      **Örnek:** `'mycompany.local'`
-
-    - `client`: The client’s address or a subnet of the client’s address from which the set of upstream servers should resolve requests. Alt ağ maskesinin dışında önemli bitler bulunmamalıdır.
-
-      **Örnek:** `'192.0.2.0/24'`
+      **Example:** `'mycompany.local'`
 
     :::note Not
 
-    Tek bir girdi içerisinde belirtilen özellikler mantıksal bir AND ile birleştirilir. Girişler mantıksal bir VEYA ile birleştirilir.
+    Properties specified within a single entry are combined with a logical AND. Entries are combined with a logical OR.
 
     :::
 
-    **Özellik örneği:**
+    **Property example:**
 
     ```yaml
     'match':
         - question_domain: 'mycompany.local'
-        client: '192.168.1.0/24'
+          client: '192.168.1.0/24'
         - question_domain: 'mycompany.external'
         - client: '1.2.3.4'
     ```
 
   :::info
 
-  `groups` should contain at least a single entry named `default`, and optionally a single entry named `private`, both should have no `match` property. The `private` group is also used to define the HumanID for clients created by `autodevice` feature. If it is not defined, an alternative generation method is used, whereby the HumanID is formed from the IP address.
+  `groups` must contain a `default` group. The `private` group is required when [rDNS client discovery](#client-discovery-rdns) is enabled and optional otherwise. Both `default` and `private` groups must not have a `match` property. The `private` group is also used to define the HumanID for clients created by `autodevice` feature. If it is not defined, an alternative generation method is used, whereby the HumanID is formed from the IP address.
 
   :::
 
-  Diğer gruplar arasında eşleşme olmadığında `default` grubu kullanılacaktır. Özel IP adresleri için PTR isteklerini çözmek için `private` grup kullanılacaktır. Bu tür sorgular, `private` grubu tanımlanmamışsa `NXDOMAIN` ile yanıtlanacaktır.
+  The `default` group will be used when there are no matches among other groups. The `private` group will be used to resolve the PTR requests for the private IP addresses. Such queries will be answered with `NXDOMAIN` if no `private` group is defined.
 
-- `timeout`: İnsan tarafından okunabilir bir süre olarak üst kaynak sunucu DNS istekleri için zaman aşımı.
+- `timeout`: The timeout for upstream DNS requests as a human-readable duration.
 
-  **Örnek:** `2s`
+  **Example:** `2s`
 
 ### `fallback` {#dns-fallback}
 
-`fallback` nesnesi, arıza durumunda DNS sunucusunun davranışını yapılandırır. Aşağıdaki özelliklere sahiptir:
+The `fallback` object configures the behavior of the DNS server in case of failure. Aşağıdaki özelliklere sahiptir:
 
-- `servers`: Asıl [üst kaynak sunucu](#dns-upstream) yanıt veremediğinde kullanılacak sunucuların listesi.
+- `servers`: The list of servers to use after the actual [upstream](#dns-upstream) failed to respond.
 
-  **Özellik örneği:**
+  **Property example:**
 
   ```yaml
   'servers':
       - address: 'tls://94.140.14.140'
   ```
 
-- `timeout`: Yedek DNS istekleri için insan tarafından okunabilir bir süre olarak zaman aşımını belirtir.
+- `timeout`: The timeout for fallback DNS requests as a human-readable duration.
 
-  **Örnek:** `2s`
+  **Example:** `2s`
 
 [automatic-connection]: /private-dns/connect-devices/other-options/automatic-connection
 [profile-id]: /private-dns/solving-problems/automatic-devices/#dns-server-id
@@ -198,84 +283,84 @@ The `bootstrap` object configures the resolution of [upstream](#dns-upstream) se
 
 ## `debug` {#debug}
 
-`debug` nesnesi hata ayıklama özelliklerini yapılandırır. Aşağıdaki özelliklere sahiptir:
+The `debug` object configures the debugging features. Aşağıdaki özelliklere sahiptir:
 
 ### `pprof` {#debug-pprof}
 
-Pprof` nesnesi [`pprof\`][pkg-pprof] HTTP işleyicilerini yapılandırır. Aşağıdaki özelliklere sahiptir:
+The `pprof` object configures the [`pprof`][pkg-pprof] HTTP handlers. Aşağıdaki özelliklere sahiptir:
 
-- `port`: localhost üzerinde hata ayıklama HTTP istekleri için dinlenecek bağlantı noktası.
+- `port`: The port to listen on for debug HTTP requests on localhost.
 
-  **Örnek:** `6060`
+  **Example:** `6060`
 
-- `enabled`: Hata ayıklama profilinin etkin olup olmadığını belirtir.
+- `enabled`: Whether or not the debug profiling is enabled.
 
-  **Örnek:** `true`
+  **Example:** `true`
 
 [pkg-pprof]: https://golang.org/pkg/net/http/pprof
 
 ## `log` {#log}
 
-`log` nesnesi günlüğe kaydını yapılandırır. Aşağıdaki özelliklere sahiptir:
+The `log` object configures the logging. Aşağıdaki özelliklere sahiptir:
 
-- `output`: Günlüklerin yazılacağı çıktı.
+- `output`: The output to which logs are written.
 
   :::note Not
 
-  Sistem günlüğüne yazılan günlük girdileri `text` biçimindedir (aşağıya bakın) ve sistem zaman damgasını kullanır.
+  Log entries written to the system log are in `text` format (see below) and use the system timestamp.
 
   :::
 
-  Olası değerler:
+  Possible values:
 
-  - `syslog`, Linux için syslog ve Windows için Olay Görüntüleyicisi olan platforma özgü sistem günlüğünün kullanıldığı anlamına gelir.
+  - `syslog` means that the platform-specific system log is used, which is syslog for Linux and Event Log for Windows.
 
-  - Standart çıktı akışı için `stdout`.
+  - `stdout` for standard output stream.
 
-  - Standart hata akışı için `stderr`.
+  - `stderr` for standard error stream.
 
-  - Günlük dosyasının mutlak yolu.
+  - Absolute path to the log file.
 
-  **Örnek:** `/home/user/logs`
+  **Example:** `/home/user/logs`
 
-  **Örnek:** `C:\Kullanıcılar\kullanıcı\logs.txt`
+  **Example:** `C:\Users\user\logs.txt`
 
-  **Örnek:** `syslog`
+  **Example:** `syslog`
 
-- `format`: Günlük girdilerinin biçimini belirtir.
+- `format`: Specifies the format of the log entries.
 
-  Olası değerler:
+  Possible values:
 
-  - `default`: Basit bir biçim. Example:
+  - `default`: A simple format. Example:
 
     ```none
     INFO service started prefix=program addr=127.0.0.1:53
     ```
 
-  - `json`: Yapılandırılmış bir JSON biçimi. Example:
+  - `json`: A structured JSON format. Example:
 
     ```json
     {"level":"INFO","msg":"service started","prefix":"program","addr":"127.0.0.1:53"}
     ```
 
-  - `jsonhybrid`: json\` ile aynıdır ancak sınırlı sayıda alana sahiptir. Example:
+  - `jsonhybrid`: Same as `json` but with a limited number of fields. Example:
 
     ```json
     {"level":"INFO","msg":"service started, attrs: prefix=program addr=127.0.0.1:53"}
     ```
 
-  - `text`: Yapılandırılmış bir metin biçimi. Example:
+  - `text`: A structured text format. Example:
 
     ```none
     level=INFO msg="service started" prefix=program addr=127.0.0.1:53
     ```
 
-  **Örnek:** `default`
+  **Example:** `default`
 
-- `timestamp`: Günlük girdilerine bir zaman damgası eklenip eklenmeyeceğini belirtir.
+- `timestamp`: Specifies whether to include a timestamp in the log entries.
 
-  **Örnek:** `false`
+  **Example:** `false`
 
-- `verbose`: Günlüğün daha bilgilendirici olup olmayacağını belirtir.
+- `verbose`: Specifies whether the log should be more informative.
 
-  **Örnek:** `false`
+  **Example:** `false`

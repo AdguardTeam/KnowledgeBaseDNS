@@ -10,55 +10,106 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
 [dist]: https://github.com/AdguardTeam/AdGuardDNSClient/blob/master/config.dist.yaml
 [yaml]: https://yaml.org/
 
+## `client_discovery` {#client-discovery}
+
+The `client_discovery` object configures mechanisms for discovering clients by means other than their IP addresses. Es hat folgende Eigenschaften:
+
+### `arp` {#client-discovery-arp}
+
+:::note
+
+Address Resolution Protocol (ARP) maps IP to MAC addresses on the local network, and the CLI reads the OS ARP table to obtain those MAC addresses.
+
+:::
+
+The `arp` object configures client discovery using the operating system’s ARP table. Es hat folgende Eigenschaften:
+
+- `enabled`: Whether or not clients should be discovered using the ARP table. If `false`, the CLI does not read the ARP table, and using `discovered_mac` in [upstream group match rules](#dns-upstream) is a configuration validation error.
+
+  **Default:** `true`.
+
+- `refresh_interval`: The interval at which the ARP table is refreshed, as a human-readable duration. Changes in the ARP table take effect on the next refresh. It must be positive if `enabled` is `true`.
+
+  **Default:** `1m`.
+
+**Property example:**
+
+```yaml
+'client_discovery':
+    'arp':
+        'enabled': true
+        'refresh_interval': '1m'
+```
+
+ARP-based client discovery is best-effort. A client can only be matched by `discovered_mac` if its IP address is currently present in the operating system’s ARP table. For example, this may not be the case if the device has not sent traffic recently, is on another network segment, or is behind a router.
+
+Even when the device is in the ARP table, the rule may stop matching if its MAC address changes. Some phones use randomized (private) MAC addresses that can change over time, for example, after reconnecting to a Wi-Fi network.
+
+### `rdns` {#client-discovery-rdns}
+
+The `rdns` object configures client discovery using reverse DNS (rDNS). Es hat folgende Eigenschaften:
+
+- `enabled`: Whether or not clients should be discovered using rDNS. If `true`, the CLI requires the `private` upstream group for PTR lookups. If `false`, using `discovered_hostname` in [upstream group match rules](#dns-upstream) is a configuration validation error.
+
+  **Default:** `false`.
+
+**Property example:**
+
+```yaml
+'client_discovery':
+    'rdns':
+        'enabled': true
+```
+
 ## `dns` {#dns}
 
-Das Objekt `dns` konfiguriert das Verhalten des DNS-Servers. Es hat folgende Eigenschaften:
+The `dns` object configures the behavior of the DNS server. Es hat folgende Eigenschaften:
 
 ### `cache` {#dns-cache}
 
-Das Objekt `cache` konfiguriert das Zwischenspeichern der Ergebnisse von DNS-Abfragen. Es hat folgende Eigenschaften:
+The `cache` object configures caching the results of querying DNS. Es hat folgende Eigenschaften:
 
-- `enabled`: Legt fest, ob die DNS-Ergebnisse zwischengespeichert werden sollen oder nicht.
+- `enabled`: Whether or not the DNS results should be cached.
 
-  **Beispiel:** `true`
+  **Example:** `true`
 
-- `size`: Die maximale Größe des DNS-Ergebnis-Caches als für den Nutzer erfassbare Datengröße. Sie muss größer als Null sein, wenn `enabled` auf `true` steht.
+- `size`: The maximum size of the DNS result cache as human-readable data size. It must be greater than zero if `enabled` is `true`.
 
-  **Beispiel:** `128 MB`
+  **Example:** `128MB`
 
-- `client_size`: Die maximale Größe des DNS-Ergebnis-Caches für die Adresse oder das Subnetz eines jeden konfigurierten Clients in Form von für den Nutzer erfassbaren Daten. Sie muss größer als Null sein, wenn `enabled` auf `true` steht.
+- `client_size`: The maximum size of the DNS result cache for each configured client’s address or subnetwork as human-readable data size. It must be greater than zero if `enabled` is `true`.
 
-  **Beispiel:** `4 MB`
+  **Example:** `4MB`
 
 ### `server` {#dns-server}
 
-Das Objekt `server` konfiguriert die Verarbeitung der eingehenden Anfragen. Es hat folgende Eigenschaften:
+The `server` object configures the handling of incoming requests. Es hat folgende Eigenschaften:
 
-- `bind_retry`: The configuration of the retry mechanism for binding to the listen addresses. Dies ist nützlich, wenn der Server gestartet wird, bevor das Netzwerk bereit ist und die Adressen noch nicht verfügbar sind, wie bei einigen Windows-Editionen, die als Systemdienst installiert werden.
+- `bind_retry`: The configuration of the retry mechanism for binding to the listen addresses. This is useful if the server is started before the network is ready and the addresses are not yet available, as on some editions of Windows when installed as a system service.
 
   :::note
 
-  Dieses Objekt ist seit **v0.0.3** verfügbar.
+  This object is available since **v0.0.3**.
 
   :::
 
   Es hat folgende Eigenschaften:
 
-  - `enabled`: Gibt an, ob der Bindungswiederholungsversuch aktiviert ist oder nicht.
+  - `enabled`: Whether bind retry is enabled or not.
 
-    **Beispiel:** `true`
+    **Example:** `true`
 
-  - `interval`: Gibt das Intervall zwischen den Wiederholungsversuchen in einer für den Menschen lesbaren Dauer an.
+  - `interval`: The interval between retries as a human-readable duration.
 
-    **Beispiel:** `1s`
+    **Example:** `1s`
 
-  - `count`: Gibt die maximale Anzahl der Versuche nach dem ersten Fehlversuch an. Das heißt, wenn `count` `4` ist, beträgt die Gesamtzahl der Versuche fünf.
+  - `count`: The maximum number of attempts after the first failure. That is, if `count` is `4`, the total number of attempts will be five.
 
-    **Beispiel:** `4`
+    **Example:** `4`
 
-- `listen_addresses`: Die Menge der Adressen mit den zu überwachenden Ports.
+- `listen_addresses`: The set of addresses with ports to listen on.
 
-  **Eigenschaftsbeispiel:**
+  **Property example:**
 
   ```yaml
   'listen_addresses':
@@ -66,25 +117,25 @@ Das Objekt `server` konfiguriert die Verarbeitung der eingehenden Anfragen. Es h
       - address: '[::1]:53'
   ```
 
-- `pending_requests`: Konfiguration für die Behandlung doppelter zeitgleicher Anfragen, die zur Abwehr von Cache-Poisoning-Angriffen verwendet wird.
+- `pending_requests`: Configuration for handling duplicate simultaneous requests used to mitigate cache poisoning attacks.
 
   :::note
 
-  Dieses Objekt ist seit **v0.0.4** verfügbar.
+  This object is available since **v0.0.4**.
 
   :::
 
-  - `enabled`: Wenn dies zutrifft, führt der Server nur eine einzige Anfrage für jede einzelne Anfrage aus.  Standardwert ist „true“.
+  - `enabled`: If true, the server will only perform a single request for each unique question.  Default is true.
 
-    **Beispiel:** `true`
+    **Example:** `true`
 
 ### `bootstrap` {#dns-bootstrap}
 
-Das Objekt `bootstrap` konfiguriert die Auflösung von [upstream](#dns-upstream) Serveradressen. Es hat folgende Eigenschaften:
+The `bootstrap` object configures the resolution of [upstream](#dns-upstream) server addresses. Es hat folgende Eigenschaften:
 
-- `servers`: Die Liste der Server, die die Hostnamen der Upstream-Server auflösen.
+- `servers`: The list of servers to resolve the hostnames of upstream servers.
 
-  **Eigenschaftsbeispiel:**
+  **Property example:**
 
   ```yaml
   'servers':
@@ -92,19 +143,19 @@ Das Objekt `bootstrap` konfiguriert die Auflösung von [upstream](#dns-upstream)
       - address: '192.168.1.1:53'
   ```
 
-- `timeout`: Die Zeitüberschreitung für Bootstrap-DNS-Anfragen in einer für den Nutzer erfassbaren Dauer.
+- `timeout`: The timeout for bootstrap DNS requests as a human-readable duration.
 
-  **Beispiel:** `2 s`
+  **Example:** `2s`
 
 ### `upstream` {#dns-upstream}
 
-Das Objekt `upstream` konfiguriert die eigentliche Auflösung von Anfragen. Es hat folgende Eigenschaften:
+The `upstream` object configures the actual resolving of requests. Es hat folgende Eigenschaften:
 
-- `groups`: Die Gruppe von Upstream-Servern, die durch den Gruppennamen gekennzeichnet sind. Es hat folgende Eigenschaften:
+- `groups`: The set of upstream servers keyed by the group’s name. Es hat folgende Eigenschaften:
 
   - `address`: The upstream server’s address. If `autodevice.enabled` set to `true` for this group, the address should be a URL with one of `https`, `tls`, or `quic` scheme.
 
-    **Beispiel:** `'8.8.8.8:53'`
+    **Example:** `'8.8.8.8:53'`
 
   - `autodevice`: Represents an [automatic connection][automatic-connection] of a device.
 
@@ -128,7 +179,7 @@ Das Objekt `upstream` konfiguriert die eigentliche Auflösung von Anfragen. Es h
 
     - `device_type`: A [type of device][device-type] which will be created for new clients.
 
-    **Eigenschaftsbeispiel:**
+    **Property example:**
 
     ```yaml
     'autodevice':
@@ -137,60 +188,94 @@ Das Objekt `upstream` konfiguriert die eigentliche Auflösung von Anfragen. Es h
         - device_type: 'lnx'
     ```
 
-  - `match`: Die Liste der Kriterien, mit denen die Anfrage abgeglichen werden soll. Jeder Eintrag kann die folgenden Eigenschaften enthalten:
+  - `match`: The list of criteria to match the request against. Each entry may contain the following properties:
 
-    - `question_domain`: Die Domain oder ein Suffix der Domain, die von der Gruppe der Upstream-Server aufgelöst werden soll.
+    - `client`: The client’s address or a subnet of the client’s address from which the set of upstream servers should resolve requests. It must have no significant bits outside the subnet mask. It must not be combined with `discovered_mac` or `discovered_hostname` in the same entry.
 
-      **Beispiel:** `'mycompany.local'`
+      **Example:** `'192.0.2.0/24'`
 
-    - `client`: Die Adresse des Clients oder ein Teilnetz der Adresse des Clients, von dem aus die Gruppe der Upstream-Server Anfragen auflösen soll. Sie darf keine signifikanten Bits außerhalb der Subnetzmaske haben.
+    - `discovered_hostname`: The hostname of the client from which the set of upstream servers should resolve requests. It must be a valid hostname. It requires `client_discovery.rdns.enabled` to be `true`; otherwise, the configuration is invalid. It must not be combined with `client` or `discovered_mac` in the same entry, nor used in a group with `autodevice.enabled` set to `true`.
 
-      **Beispiel:** `'192.0.2.0/24'`
+      **Example:** `'nas.office.example'`
+
+      Matching rules based on `discovered_mac` or `client`, as well as rules using only `question_domain`, take precedence over a matching `discovered_hostname` rule for the same request, regardless of the order of entries in the configuration. If multiple `discovered_hostname` entries match the same hostname and request, the one with the more specific `question_domain` is used.
+
+      **Property example:**
+
+      ```yaml
+      'match':
+          - discovered_hostname: 'nas.office.example'
+      ```
+
+      :::note
+
+      If the PTR response contains multiple hostnames, the first one that matches a configured `discovered_hostname` entry is used. Also, matching ignores letter case and trailing dots.
+
+      :::
+
+    - `discovered_mac`: The MAC address of the client from which the set of upstream servers should resolve requests. It requires `client_discovery.arp.enabled` to be `true`; otherwise, the configuration is invalid. It must not be combined with `client` or `discovered_hostname` in the same entry, nor used in a group with `autodevice.enabled` set to `true`.
+
+      **Example:** `'00:1a:2b:3c:4d:5e'`
+
+      A matching `discovered_mac` rule takes precedence over a matching `client` rule for the same request, regardless of the order of entries in the configuration. If multiple `discovered_mac` entries match, the one with the more specific `question_domain` is used.
+
+      Note that matching by MAC address is best-effort because it depends on the client’s IP address being present in the ARP table.
+
+      **Property example:**
+
+      ```yaml
+      'match':
+          - discovered_mac: '00:1a:2b:3c:4d:5e'
+      ```
+
+    - `question_domain`: The domain or a suffix of the domain that the set of upstream servers should be used to resolve.
+
+      **Example:** `'mycompany.local'`
 
     :::note
 
-    Die in einem einzigen Eintrag angegebenen Eigenschaften werden mit einem logischen UND verknüpft. Die Eingaben werden mit einem logischen ODER kombiniert.
+    Properties specified within a single entry are combined with a logical AND. Entries are combined with a logical OR.
 
     :::
 
-    **Eigenschaftsbeispiel:**
+    **Property example:**
 
     ```yaml
     'match':
         - question_domain: 'mycompany.local'
-        client: '192.168.1.0/24'
+          client: '192.168.1.0/24'
         - question_domain: 'mycompany.external'
         - client: '1.2.3.4'
     ```
 
   :::info
 
-  `groups` sollte mindestens einen einzelnen Eintrag namens `default` und optional einen einzelnen Eintrag namens `private` enthalten, beide sollten keine `match` Eigenschaft haben. The `private` group is also used to define the HumanID for clients created by `autodevice` feature. If it is not defined, an alternative generation method is used, whereby the HumanID is formed from the IP address.
+  `groups` must contain a `default` group. The `private` group is required when [rDNS client discovery](#client-discovery-rdns) is enabled and optional otherwise. Both `default` and `private` groups must not have a `match` property. The `private` group is also used to define the HumanID for clients created by `autodevice` feature. If it is not defined, an alternative generation method is used, whereby the HumanID is formed from the IP address.
 
   :::
 
-  Die Gruppe `default` wird verwendet, wenn es keine Übereinstimmung mit anderen Gruppen gibt. Die Gruppe `private` wird verwendet, um die PTR-Anfragen für die privaten IP-Adressen aufzulösen. Solche Abfragen werden mit `NXDOMAIN` beantwortet, wenn keine Gruppe `private` definiert ist.
+  The `default` group will be used when there are no matches among other groups. The `private` group will be used to resolve the PTR requests for the private IP addresses. Such queries will be answered with `NXDOMAIN` if no `private` group is defined.
 
-- `timeout`: Die Zeitüberschreitung für vorgelagerte DNS-Anfragen in einer für den Nutzer erfassbaren Dauer.
+- `timeout`: The timeout for upstream DNS requests as a human-readable duration.
 
-  **Beispiel:** `2s`
+  **Example:** `2s`
 
 ### `fallback` {#dns-fallback}
 
-Das Objekt `fallback` konfiguriert das Verhalten des DNS-Servers im Falle eines Fehlers. Es hat folgende Eigenschaften:
+The `fallback` object configures the behavior of the DNS server in case of failure. Es hat folgende Eigenschaften:
 
-- `server`: Die Liste der Server, die verwendet werden sollen, nachdem der eigentliche [upstream](#dns-upstream) nicht geantwortet hat.
+- `servers`: The list of servers to use after the actual [upstream](#dns-upstream) failed to respond.
 
-  **Eigenschaftsbeispiel:**
+  **Property example:**
 
   ```yaml
   'servers':
       - address: 'tls://94.140.14.140'
   ```
 
-- `timeout`: Die Zeitüberschreitung für Fallback-DNS-Anfragen in einer für den Nutzer erfassbaren Dauer.
+- `timeout`: The timeout for fallback DNS requests as a human-readable duration.
 
-  **Beispiel:** `2s`
+  **Example:** `2s`
 
 [automatic-connection]: /private-dns/connect-devices/other-options/automatic-connection
 [profile-id]: /private-dns/solving-problems/automatic-devices/#dns-server-id
@@ -198,84 +283,84 @@ Das Objekt `fallback` konfiguriert das Verhalten des DNS-Servers im Falle eines 
 
 ## `debug` {#debug}
 
-Das Objekt `debug` konfiguriert die Debugging-Funktionen. Es hat folgende Eigenschaften:
+The `debug` object configures the debugging features. Es hat folgende Eigenschaften:
 
 ### `pprof` {#debug-pprof}
 
-Das Objekt `pprof` konfiguriert die [`pprof`][pkg-pprof] HTTP-Handler. Es hat folgende Eigenschaften:
+The `pprof` object configures the [`pprof`][pkg-pprof] HTTP handlers. Es hat folgende Eigenschaften:
 
-- `port`: Der Port, der auf Debug-HTTP-Anfragen auf localhost überwacht werden soll.
+- `port`: The port to listen on for debug HTTP requests on localhost.
 
-  **Beispiel:** `6060`
+  **Example:** `6060`
 
-- `enabled`: Gibt an, ob die Debug-Profilerstellung aktiviert ist oder nicht.
+- `enabled`: Whether or not the debug profiling is enabled.
 
-  **Beispiel:** `true`
+  **Example:** `true`
 
 [pkg-pprof]: https://golang.org/pkg/net/http/pprof
 
 ## `log` {#log}
 
-Das Objekt `log` konfiguriert die Protokollierung. Es hat folgende Eigenschaften:
+The `log` object configures the logging. Es hat folgende Eigenschaften:
 
-- `output`: Die Ausgabe, in die die Protokolle geschrieben werden.
+- `output`: The output to which logs are written.
 
   :::note
 
-  Protokolleinträge, die in das Systemprotokoll geschrieben werden, haben das Format `text` (siehe unten) und verwenden den Zeitstempel des Systems.
+  Log entries written to the system log are in `text` format (see below) and use the system timestamp.
 
   :::
 
-  Mögliche Werte:
+  Possible values:
 
-  - `syslog` bedeutet, dass das plattformspezifische Systemprotokoll verwendet wird, d. h. „syslog“ für Linux und „Ereignisprotokoll“ für Windows.
+  - `syslog` means that the platform-specific system log is used, which is syslog for Linux and Event Log for Windows.
 
-  - `stdout` für Standard-Ausgabe-Stream.
+  - `stdout` for standard output stream.
 
-  - `stderr` für den Standard-Fehler-Stream.
+  - `stderr` for standard error stream.
 
-  - Absoluter Pfad zur Protokolldatei.
+  - Absolute path to the log file.
 
-  **Beispiel:** `/home/user/logs`
+  **Example:** `/home/user/logs`
 
-  **Beispiel:** `C:\Users\user\logs.txt`
+  **Example:** `C:\Users\user\logs.txt`
 
-  **Beispiel:** `syslog`
+  **Example:** `syslog`
 
-- `format`: Gibt das Format der Protokolleinträge an.
+- `format`: Specifies the format of the log entries.
 
-  Mögliche Werte:
+  Possible values:
 
-  - `default`: Ein einfaches Format. Example:
+  - `default`: A simple format. Example:
 
     ```none
     INFO service started prefix=program addr=127.0.0.1:53
     ```
 
-  - `json`: Ein strukturiertes JSON-Format. Example:
+  - `json`: A structured JSON format. Example:
 
     ```json
     {"level":"INFO","msg":"service started","prefix":"program","addr":"127.0.0.1:53"}
     ```
 
-  - `jsonhybrid`: Identisch mit `json`, aber mit einer begrenzten Anzahl von Feldern. Example:
+  - `jsonhybrid`: Same as `json` but with a limited number of fields. Example:
 
     ```json
     {"level":"INFO","msg":"service started, attrs: prefix=program addr=127.0.0.1:53"}
     ```
 
-  - `text`: Ein strukturiertes Textformat. Example:
+  - `text`: A structured text format. Example:
 
     ```none
     level=INFO msg="service started" prefix=program addr=127.0.0.1:53
     ```
 
-  **Standard:** `default`
+  **Example:** `default`
 
-- `timestamp`: Gibt an, ob ein Zeitstempel in die Protokolleinträge aufgenommen werden soll.
+- `timestamp`: Specifies whether to include a timestamp in the log entries.
 
-  **Beispiel:** `false`
+  **Example:** `false`
 
-- `verbose`: Gibt an, ob das Protokoll mehr Informationen enthalten soll.
+- `verbose`: Specifies whether the log should be more informative.
 
-  **Beispiel:** `false`
+  **Example:** `false`

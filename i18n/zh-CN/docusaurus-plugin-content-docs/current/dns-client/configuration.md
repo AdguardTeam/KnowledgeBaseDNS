@@ -10,55 +10,106 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
 [dist]: https://github.com/AdguardTeam/AdGuardDNSCLI/blob/master/config.dist.yaml
 [yaml]: https://yaml.org/
 
+## `client_discovery` {#client-discovery}
+
+The `client_discovery` object configures mechanisms for discovering clients by means other than their IP addresses. 它包含以下属性：
+
+### `arp` {#client-discovery-arp}
+
+:::note
+
+Address Resolution Protocol (ARP) maps IP to MAC addresses on the local network, and the CLI reads the OS ARP table to obtain those MAC addresses.
+
+:::
+
+The `arp` object configures client discovery using the operating system’s ARP table. 它包含以下属性：
+
+- `enabled`: Whether or not clients should be discovered using the ARP table. If `false`, the CLI does not read the ARP table, and using `discovered_mac` in [upstream group match rules](#dns-upstream) is a configuration validation error.
+
+  **Default:** `true`.
+
+- `refresh_interval`: The interval at which the ARP table is refreshed, as a human-readable duration. Changes in the ARP table take effect on the next refresh. It must be positive if `enabled` is `true`.
+
+  **Default:** `1m`.
+
+**Property example:**
+
+```yaml
+'client_discovery':
+    'arp':
+        'enabled': true
+        'refresh_interval': '1m'
+```
+
+ARP-based client discovery is best-effort. A client can only be matched by `discovered_mac` if its IP address is currently present in the operating system’s ARP table. For example, this may not be the case if the device has not sent traffic recently, is on another network segment, or is behind a router.
+
+Even when the device is in the ARP table, the rule may stop matching if its MAC address changes. Some phones use randomized (private) MAC addresses that can change over time, for example, after reconnecting to a Wi-Fi network.
+
+### `rdns` {#client-discovery-rdns}
+
+The `rdns` object configures client discovery using reverse DNS (rDNS). 它包含以下属性：
+
+- `enabled`: Whether or not clients should be discovered using rDNS. If `true`, the CLI requires the `private` upstream group for PTR lookups. If `false`, using `discovered_hostname` in [upstream group match rules](#dns-upstream) is a configuration validation error.
+
+  **Default:** `false`.
+
+**Property example:**
+
+```yaml
+'client_discovery':
+    'rdns':
+        'enabled': true
+```
+
 ## `dns` {#dns}
 
-`dns` 配置对象用于设置 DNS 服务器的行为。它包含以下属性：
+The `dns` object configures the behavior of the DNS server. 它包含以下属性：
 
 ### `cache` {#dns-cache}
 
-`cache` 对象配置缓存查询 DNS 的结果。它包含以下属性：
+The `cache` object configures caching the results of querying DNS. 它包含以下属性：
 
-- `enabled`：是否启用 DNS 结果缓存。
+- `enabled`: Whether or not the DNS results should be cached.
 
-  **示例：** `true`
+  **Example:** `true`
 
-- `size`：DNS 结果缓存的最大值（人类可读的数据量格式）。如果 `enabled` 为 `true`，该值必须大于零。
+- `size`: The maximum size of the DNS result cache as human-readable data size. It must be greater than zero if `enabled` is `true`.
 
-  **示例：** `128MB`
+  **Example:** `128MB`
 
-- `client_size`：指定每个已配置客户端地址或子网的 DNS 结果缓存的最大尺寸（人类可读的数据量格式）。如果 `enabled` 为 `true`，该值必须大于零。
+- `client_size`: The maximum size of the DNS result cache for each configured client’s address or subnetwork as human-readable data size. It must be greater than zero if `enabled` is `true`.
 
-  **示例**：` 4MB`
+  **Example:** `4MB`
 
 ### `server` {#dns-server}
 
-`server` 对象配置处理传入请求。它包含以下属性：
+The `server` object configures the handling of incoming requests. 它包含以下属性：
 
-- `bind_retry`: The configuration of the retry mechanism for binding to the listen addresses. 这适用于当服务器在网络准备就绪之前启动且地址尚不可用的情况，例如在某些版本的 Windows 上作为系统服务安装时。
+- `bind_retry`: The configuration of the retry mechanism for binding to the listen addresses. This is useful if the server is started before the network is ready and the addresses are not yet available, as on some editions of Windows when installed as a system service.
 
   :::note
 
-  此对象自 **v0.0.3** 起可用。
+  This object is available since **v0.0.3**.
 
   :::
 
   它包含以下属性：
 
-  - `enabled`：是否启用绑定重试。
+  - `enabled`: Whether bind retry is enabled or not.
 
-    **示例：** `true`
+    **Example:** `true`
 
-  - `interval`：重试间隔时间，以人类可读取的时间长度表示。
+  - `interval`: The interval between retries as a human-readable duration.
 
-    **示例**：`1s`
+    **Example:** `1s`
 
-  - `count`：第一次失败后的最大尝试次数。也就是说，如果 `count` 为 `4`，则总尝试次数将为五次。
+  - `count`: The maximum number of attempts after the first failure. That is, if `count` is `4`, the total number of attempts will be five.
 
-    **示例**：`4`
+    **Example:** `4`
 
-- `listen_addresses`：客户端监听的地址和端口集合。
+- `listen_addresses`: The set of addresses with ports to listen on.
 
-  **属性示例：**
+  **Property example:**
 
   ```yaml
   'listen_addresses':
@@ -66,25 +117,25 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
       - address: '[::1]:53'
   ```
 
-- `pending_requests`：用于处理重复的同时请求的配置，以缓解缓存中毒攻击。
+- `pending_requests`: Configuration for handling duplicate simultaneous requests used to mitigate cache poisoning attacks.
 
   :::note
 
-  该对象自版本 **v0.0.4** 起可用。
+  This object is available since **v0.0.4**.
 
   :::
 
-  - `enabled`：如果为真，服务器将只对每个唯一问题执行一次请求。默认值为「true」。
+  - `enabled`: If true, the server will only perform a single request for each unique question.  Default is true.
 
-    **示例：** `true`
+    **Example:** `true`
 
 ### `bootstrap` {#dns-bootstrap}
 
-`bootstrap` 对象配置[上游](#dns-upstream)服务器地址的解析。它包含以下属性：
+The `bootstrap` object configures the resolution of [upstream](#dns-upstream) server addresses. 它包含以下属性：
 
-- `servers`：该列表用于指定上游服务器主机名的解析服务器。
+- `servers`: The list of servers to resolve the hostnames of upstream servers.
 
-  **属性示例：**
+  **Property example:**
 
   ```yaml
   'servers':
@@ -92,19 +143,19 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
       - address: '192.168.1.1:53'
   ```
 
-- `timeout`：指定引导 DNS 请求的超时时间，使用人类可读的数据量格式。
+- `timeout`: The timeout for bootstrap DNS requests as a human-readable duration.
 
-  **示例**：`2s`
+  **Example:** `2s`
 
 ### `upstream` {#dns-upstream}
 
-`upstream` 对象用于配置实际的请求解析。它包含以下属性：
+The `upstream` object configures the actual resolving of requests. 它包含以下属性：
 
-- `groups`：使用服务器组名称作为键值定义了一组上游服务器集合。它包含以下属性：
+- `groups`: The set of upstream servers keyed by the group’s name. 它包含以下属性：
 
   - `address`: The upstream server’s address. If `autodevice.enabled` set to `true` for this group, the address should be a URL with one of `https`, `tls`, or `quic` scheme.
 
-    **示例：** `'8.8.8.8:53'`
+    **Example:** `'8.8.8.8:53'`
 
   - `autodevice`: Represents an [automatic connection][automatic-connection] of a device.
 
@@ -128,7 +179,7 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
 
     - `device_type`: A [type of device][device-type] which will be created for new clients.
 
-    **属性示例：**
+    **Property example:**
 
     ```yaml
     'autodevice':
@@ -137,60 +188,94 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
         - device_type: 'lnx'
     ```
 
-  - `match`: 用于定义将哪些请求路由到该服务器组进行解析。每个列表项可以包含以下属性：
+  - `match`: The list of criteria to match the request against. Each entry may contain the following properties:
 
-    - `question_domain`：指定域名或域名后缀。如果请求的域名匹配该值，则使用此服务器组进行解析。
+    - `client`: The client’s address or a subnet of the client’s address from which the set of upstream servers should resolve requests. It must have no significant bits outside the subnet mask. It must not be combined with `discovered_mac` or `discovered_hostname` in the same entry.
 
-      **示例：** `'mycompany.local'`
+      **Example:** `'192.0.2.0/24'`
 
-    - `client`：指定客户端的地址或子网。如果请求来自匹配的客户端地址或子网，则使用此服务器组进行解析。该值必须是子网掩码内的有效地址。
+    - `discovered_hostname`: The hostname of the client from which the set of upstream servers should resolve requests. It must be a valid hostname. It requires `client_discovery.rdns.enabled` to be `true`; otherwise, the configuration is invalid. It must not be combined with `client` or `discovered_mac` in the same entry, nor used in a group with `autodevice.enabled` set to `true`.
 
-      **示例：** `'192.0.2.0/24'`
+      **Example:** `'nas.office.example'`
+
+      Matching rules based on `discovered_mac` or `client`, as well as rules using only `question_domain`, take precedence over a matching `discovered_hostname` rule for the same request, regardless of the order of entries in the configuration. If multiple `discovered_hostname` entries match the same hostname and request, the one with the more specific `question_domain` is used.
+
+      **Property example:**
+
+      ```yaml
+      'match':
+          - discovered_hostname: 'nas.office.example'
+      ```
+
+      :::note
+
+      If the PTR response contains multiple hostnames, the first one that matches a configured `discovered_hostname` entry is used. Also, matching ignores letter case and trailing dots.
+
+      :::
+
+    - `discovered_mac`: The MAC address of the client from which the set of upstream servers should resolve requests. It requires `client_discovery.arp.enabled` to be `true`; otherwise, the configuration is invalid. It must not be combined with `client` or `discovered_hostname` in the same entry, nor used in a group with `autodevice.enabled` set to `true`.
+
+      **Example:** `'00:1a:2b:3c:4d:5e'`
+
+      A matching `discovered_mac` rule takes precedence over a matching `client` rule for the same request, regardless of the order of entries in the configuration. If multiple `discovered_mac` entries match, the one with the more specific `question_domain` is used.
+
+      Note that matching by MAC address is best-effort because it depends on the client’s IP address being present in the ARP table.
+
+      **Property example:**
+
+      ```yaml
+      'match':
+          - discovered_mac: '00:1a:2b:3c:4d:5e'
+      ```
+
+    - `question_domain`: The domain or a suffix of the domain that the set of upstream servers should be used to resolve.
+
+      **Example:** `'mycompany.local'`
 
     :::note
 
-    同一条目中指定的属性会使用逻辑 AND 进行组合判断。不同条目之间的判断会使用逻辑 OR 进行组合判断。
+    Properties specified within a single entry are combined with a logical AND. Entries are combined with a logical OR.
 
     :::
 
-    **属性示例：**
+    **Property example:**
 
     ```yaml
     'match':
         - question_domain: 'mycompany.local'
-        client: '192.168.1.0/24'
+          client: '192.168.1.0/24'
         - question_domain: 'mycompany.external'
         - client: '1.2.3.4'
     ```
 
   :::info
 
-  `groups` 配置中至少需要包含一个名为 `default` 的条目，并且可以 (可选) 包含一个名为 `private` 的条目，两个条目都不应该包含 `match` 属性。 The `private` group is also used to define the HumanID for clients created by `autodevice` feature. If it is not defined, an alternative generation method is used, whereby the HumanID is formed from the IP address.
+  `groups` must contain a `default` group. The `private` group is required when [rDNS client discovery](#client-discovery-rdns) is enabled and optional otherwise. Both `default` and `private` groups must not have a `match` property. The `private` group is also used to define the HumanID for clients created by `autodevice` feature. If it is not defined, an alternative generation method is used, whereby the HumanID is formed from the IP address.
 
   :::
 
-  当其他组的匹配规则都不满足时，将使用 `default` 组指定的服务器进行解析。如果定义了 `private` 组，则会将其用于解析来自私有 IP 地址的反向解析请求 (PTR)。如果未定义 `private` 组，此类请求将返回 `NXDOMAIN`。
+  The `default` group will be used when there are no matches among other groups. The `private` group will be used to resolve the PTR requests for the private IP addresses. Such queries will be answered with `NXDOMAIN` if no `private` group is defined.
 
-- `timeout`：指定上游 DNS 请求的超时时间，使用人类可读的数据量格式。
+- `timeout`: The timeout for upstream DNS requests as a human-readable duration.
 
-  **示例：** `2s`
+  **Example:** `2s`
 
 ### `fallback` {#dns-fallback}
 
-`fallback` 对象用于配置当主上游 DNS 服务器无法响应时的备用行为。它包含以下属性：
+The `fallback` object configures the behavior of the DNS server in case of failure. 它包含以下属性：
 
-- `servers`：指定在主[上游服务器](#dns-upstream)无法响应时使用的备用服务器列表。
+- `servers`: The list of servers to use after the actual [upstream](#dns-upstream) failed to respond.
 
-  **属性示例：**
+  **Property example:**
 
   ```yaml
   'servers':
       - address: 'tls://94.140.14.140'
   ```
 
-- `timeout`：指定备用 DNS 请求的超时时间，使用人类可读的数据量格式。
+- `timeout`: The timeout for fallback DNS requests as a human-readable duration.
 
-  **示例：** `2s`
+  **Example:** `2s`
 
 [automatic-connection]: /private-dns/connect-devices/other-options/automatic-connection
 [profile-id]: /private-dns/solving-problems/automatic-devices/#dns-server-id
@@ -198,84 +283,84 @@ See file [`config.dist.yml`][dist] for a full example of a [YAML][yaml] configur
 
 ## `debug` {#debug}
 
-`debug` 对象配置调试功能。它包含以下属性：
+The `debug` object configures the debugging features. 它包含以下属性：
 
 ### `pprof` {#debug-pprof}
 
-`pprof` 对象配置 [`pprof`][pkg-pprof] HTTP 处理程序。它包含以下属性：
+The `pprof` object configures the [`pprof`][pkg-pprof] HTTP handlers. 它包含以下属性：
 
-- `port`: 用于在本地监听调试 HTTP 请求的端口。
+- `port`: The port to listen on for debug HTTP requests on localhost.
 
-  **示例：** `6060`
+  **Example:** `6060`
 
-- `enabled`：是否启用调试。
+- `enabled`: Whether or not the debug profiling is enabled.
 
-  **示例：** `true`
+  **Example:** `true`
 
 [pkg-pprof]: https://golang.org/pkg/net/http/pprof
 
 ## `log` {#log}
 
-`log` 对象配置日志记录。它包含以下属性：
+The `log` object configures the logging. 它包含以下属性：
 
-- `output`：指定日志记录的输出位置。
+- `output`: The output to which logs are written.
 
   :::note
 
-  写入系统日志的日志条目采用 `text` 文本格式（如下），并使用系统时间戳。
+  Log entries written to the system log are in `text` format (see below) and use the system timestamp.
 
   :::
 
-  可能的选项值如下：
+  Possible values:
 
-  - `syslog` 表示使用特定于平台的系统日志，对于 Linux 是 syslog，对于 Windows 是 Event Log。
+  - `syslog` means that the platform-specific system log is used, which is syslog for Linux and Event Log for Windows.
 
-  - `stdout` 表示标准输出流。
+  - `stdout` for standard output stream.
 
-  - `stderr` 表示标准错误流。
+  - `stderr` for standard error stream.
 
-  - 日志文件的绝对路径。
+  - Absolute path to the log file.
 
-  **示例：** `/home/user/logs`
+  **Example:** `/home/user/logs`
 
-  **示例：** `C:\Users\user\logs.txt`
+  **Example:** `C:\Users\user\logs.txt`
 
-  **示例：** `syslog`
+  **Example:** `syslog`
 
-- `format`：指定日志条目的格式。
+- `format`: Specifies the format of the log entries.
 
-  可能的选项值如下：
+  Possible values:
 
-  - `default`：简单格式。 Example:
+  - `default`: A simple format. Example:
 
     ```none
     INFO service started prefix=program addr=127.0.0.1:53
     ```
 
-  - `json`：结构化 JSON 格式。 Example:
+  - `json`: A structured JSON format. Example:
 
     ```json
     {"level":"INFO","msg":"service started","prefix":"program","addr":"127.0.0.1:53"}
     ```
 
-  - `jsonhybrid`：与 `json` 相同，但字段数量有限。 Example:
+  - `jsonhybrid`: Same as `json` but with a limited number of fields. Example:
 
     ```json
     {"level":"INFO","msg":"service started, attrs: prefix=program addr=127.0.0.1:53"}
     ```
 
-  - `text`：结构化文本格式。 Example:
+  - `text`: A structured text format. Example:
 
     ```none
     level=INFO msg="service started" prefix=program addr=127.0.0.1:53
     ```
 
-  **示例：** `default`
+  **Example:** `default`
 
-- `timestamp`：指定是否在日志条目中包含时间戳。
+- `timestamp`: Specifies whether to include a timestamp in the log entries.
 
-  **示例：** `false`
+  **Example:** `false`
 
-- `verbose`：指定是否启用详细日志输出。
+- `verbose`: Specifies whether the log should be more informative.
 
-  **示例：** `false`
+  **Example:** `false`
