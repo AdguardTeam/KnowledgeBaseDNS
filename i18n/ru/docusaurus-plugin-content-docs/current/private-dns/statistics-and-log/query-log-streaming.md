@@ -1,77 +1,77 @@
 ---
-title: Query log streaming
+title: Стриминг журнала запросов
 sidebar_position: 6
 ---
 
 :::info
 
-_Query log streaming_ is currently in beta testing. During this phase, configuration and setup are semi-manual and performed in coordination with the AdGuard team.
+_Стриминг журнала запросов_ сейчас находится на стадии бета-тестирования. На этом этапе конфигурация и настройка выполняются в полуавтоматическом режиме и по согласованию с командой AdGuard.
 
 :::
 
-This article describes how to set up and use _Query log streaming_ in AdGuard DNS. This feature allows AdGuard DNS Enterprise users to automatically export raw DNS query events to external storage for security, analysis, or compliance purposes.
+В этой статье рассказано, как настроить и использовать _Стриминг журнала запросов_ в AdGuard DNS. С данной функцией пользователи с Корпоративной подпиской AdGuard DNS могут автоматически экспортировать необработанные события DNS-запросов во внешнее хранилище в целях обеспечения безопасности, анализа или соблюдения нормативных требований.
 
-## What is Query log streaming?
+## Что такое Стриминг журнала запросов?
 
-_Query log streaming_ lets AdGuard DNS Enterprise users automatically export raw DNS query events to their own external, S3-compatible storage — without relying on manual API polling. Once exported, these logs can be ingested into SIEM systems, SOC platforms, data lakes, or internal analytics pipelines, giving you programmatic access to raw query data for security monitoring, auditing, and compliance.
+_Стриминг журнала запросов_ даёт возможность пользователям корпоративной подписки AdGuard DNS автоматически экспортировать необработанные события DNS-запросов в собственное внешнее S3-совместимое хранилище — без необходимости вручную опрашивать API. Экспортированные логи можно передавать в SIEM-системы, SOC-платформы, озёра данных или внутренние аналитические пайплайны. Это обеспечивает программный доступ к необработанным данным запросов для мониторинга безопасности, аудита и соответствия нормативным требованиям.
 
-Events are collected and delivered in periodic, compressed batches; delivery timing depends on traffic volume (see the [_Delivery guarantees and limitations_](#delivery-guarantees-and-limitations) section for details).
+События собираются и доставляются периодическими сжатыми пакетами; время доставки зависит от объёма трафика (подробнее в разделе [_Гарантии и ограничения доставки_](#delivery-guarantees-and-limitations)).
 
-## Availability and requirements
+## Доступность и требования
 
-To use _Query log streaming_, the following requirements must be met:
+Для использования _Стриминга журнала запросов_, должны быть соблюдены следующие требования:
 
-- **Enterprise plan:** This feature is strictly available to AdGuard DNS Enterprise users. If the account is no longer on an Enterprise plan, the log streaming service will be deactivated. For voluntary deactivation, see the FAQ below.
-- **Active Query log:** Your AdGuard DNS configuration must have query logging enabled.
-- **S3-compatible bucket:** You must have an active, writeable bucket on Amazon S3 or another S3-compatible cloud storage provider (e.g., Cloudflare R2, Backblaze B2, Wasabi, or MinIO).
-- **Access credentials:** You must provide the connection parameters and credentials required for AdGuard DNS to write objects to your bucket.
+- **Корпоративная подписка:** эта функция доступна только корпоративным пользователям AdGuard DNS. Без активной Корпоративной подписки сервис стриминга журнала логов отключается. О том, как отключить функцию по собственной инициативе, читайте в разделе FAQ ниже.
+- **Включённый Журнал запросов:** в настройках AdGuard DNS должна быть активна функция логирования запросов.
+- **S3-совместимое хранилище:** У вас должно быть активное хранилище с возможностью записи в Amazon S3 или другом облачном хранилище, совместимом с S3 (например, Cloudflare R2, Backblaze B2, Wasabi или MinIO).
+- **Данные для доступа:** вам потребуется предоставить параметры подключения и учётные данные, необходимые AdGuard DNS для записи объектов в ваше хранилище.
 
-## How to request setup
+## Как запросить настройку
 
-Since configuration is currently handled manually by our infrastructure team, please follow these steps to request log streaming:
+Поскольку сейчас настройка выполняется вручную нашей командой инфраструктуры, выполните следующие шаги, чтобы запросить подключение стриминга журнала:
 
-### Step 1: Prepare your S3 bucket
+### Шаг 1: Подготовьте S3-бакет
 
-1. Create a dedicated bucket or path/prefix within your S3-compatible storage.
-2. Grant the minimum required permissions to the credentials you will share with AdGuard. At a minimum, the credentials must have write permissions (`s3:PutObject`) on the designated path.
+1. Создайте отдельный бакет или путь/префикс в вашем S3-совместимом хранилище.
+2. Предоставьте минимально необходимые права доступа учётным данным, которые вы передадите AdGuard. Как минимум, они должны обладать правами на запись (`s3:PutObject`) по указанному пути.
 
-### Step 2: Contact your account manager or AdGuard support team
+### Шаг 2: Свяжитесь со своим аккаунт-менеджером или командой поддержки AdGuard
 
-Reach out to your dedicated AdGuard account manager or contact AdGuard support team at `support@adguard-dns.io`, and provide the target account or organization for which logs should be streamed.
+Обратитесь к вашему персональному аккаунт-менеджеру AdGuard или напишите команде поддержки по адресу `support@adguard-dns.io`, указав целевой аккаунт или организацию, для которых требуется настроить стриминг журнала.
 
-### Step 3: Provide configuration details
+### Шаг 3: Предоставьте данные конфигурации
 
-Once the request is approved, the support team will provide further instructions and request the specific configuration parameters required to establish the log stream.
+После одобрения запроса команда поддержки предоставит дальнейшие инструкции и запросит параметры конфигурации, необходимые для запуска стриминга журнала.
 
-### Step 4: Wait for the log stream to be activated
+### Шаг 4: Дождитесь активации стриминга журнала
 
-Once the log stream is activated, a `.healthcheck` file containing `ok` is automatically written to the destination bucket. If any connection or write errors occur during setup, you will be notified. No further action is required once the stream is enabled.
+После активации стриминга в целевой бакет будет автоматически записан файл `.healthcheck` со значением `ok`. Если в процессе настройки возникнут ошибки подключения или записи, вы получите уведомление. После успешного запуска стрима никаких дополнительных действий с вашей стороны не потребуется.
 
-## Log format and S3 object structure
+## Формат логов и структура S3-объектов
 
-Logs are delivered as **minified JSON files containing an array of objects**, where each object within the array represents a single DNS query event.
+Логи доставляются в виде **минифицированных JSON-файлов, содержащих массив объектов**, где каждый объект внутри массива представляет собой отдельное событие DNS-запроса.
 
-### Compression and encoding
+### Сжатие и кодировка
 
-- **Encoding:** UTF-8
-- **Compression:** Gzip compression is mandatory and automatically applied to all exported log files.
+- **Кодировка:** UTF-8
+- **Сжатие:** сжатие Gzip обязательно и автоматически применяется ко всем экспортируемым файлам логов.
 
-### S3 object layout and naming
+### Структура и именование S3-объектов
 
-Log files are written to the S3-compatible bucket using a structured folder hierarchy and a specific timestamp-based naming convention to facilitate efficient partition-based querying and ingestion.
+Файлы логов записываются в S3-совместимый бакет с использованием структурированной иерархии каталогов и специального соглашения об именовании на основе временных меток. Это обеспечивает эффективный приём данных и выполнение запросов по разделам.
 
-- **Object prefix (Path):** `/logs/%Y/%m/%d/` (organized by Year, Month, and Day)
-- **Filename pattern:** `%H-%M-%S-%3f.json.gz` (Hour-Minute-Second-Millisecond of the batch generation)
+- **Префикс объекта (путь):** `/logs/%Y/%m/%d/` (структурировано по году, месяцу и дню)
+- **Шаблон имени файла:** `%H-%M-%S-%3f.json.gz` (часы-минуты-секунды-миллисекунды генерации пакета)
 
-**Example S3 object key:**
+**Пример ключа S3-объекта:**
 
 `logs/2026/08/24/14-02-02-123.json.gz`
 
-### File schema structure
+### Структура схемы файла
 
-Unlike JSON Lines (JSONL), the delivered file is a standard, single-line minified JSON array.
+В отличие от JSON Lines (JSONL), доставляемый файл представляет собой стандартный однострочный минифицированный JSON-массив.
 
-**Example of the delivered minified file structure (uncompressed representation):**
+**Пример структуры передаваемого минифицированного файла (в несжатом виде):**
 
 ```json
 
@@ -98,161 +98,161 @@ Unlike JSON Lines (JSONL), the delivered file is a standard, single-line minifie
 }
 ```
 
-## Fields reference {#fields-reference}
+## Справочник полей {#fields-reference}
 
-The table below describes the schema for the exported DNS query logs.
+В таблице ниже описана схема экспортированных логов DNS-запросов.
 
-| Field             | Type          | Обязательно | Описание                                                                                                                                                                                                                                                                                                            | Example                |
-| :---------------- | :------------ | :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------- |
-| `AccountId`       | integer       | Нет         | Detected account ID, if any.                                                                                                                                                                                                                                                                        | `1234`                 |
-| `DnsServerId`     | string        | Нет         | Detected profile ID, also known as DNS ID or DNS Server ID, if any.                                                                                                                                                                                                                                 | `"prof1234"`           |
-| `DeviceId`        | string        | Нет         | Detected device ID, if any.                                                                                                                                                                                                                                                                         | `"dev1234"`            |
-| `ClientCountry`   | string        | Нет         | Country of the client’s IP address as an ISO 3166-1 alpha-2 code. Absent if it could not be detected. `XK` is used for Kosovo.                                                                                                                                      | `"AU"`                 |
-| `ResponseCountry` | string        | Нет         | Country of the first IP address in the response as an ISO 3166-1 alpha-2 code. Absent if it could not be detected. `XK` is used for Kosovo; `QN` means “Not Applicable” when the response type contains no IP address information.                                  | `"US"`                 |
-| `DomainFQDN`      | string        | Да          | Requested DNS resource name (FQDN).                                                                                                                                                                                                                                              | `"example.com."`       |
-| `FilterListId`    | string        | Нет         | ID of the first filter whose rules matched the query. Omitted if no rule matched. Reserved values include `adult_blocking`, `blocked_service`, `category`, `custom`, `general_safe_search`, `newly_registered_domains`, `safe_browsing`, and `youtube_safe_search`. | `"adguard_dns_filter"` |
-| `FilterRule`      | string        | Нет         | First rule that matched the query. For `blocked_service`, contains the blocked service ID. For `category`, contains the category ID. Omitted if no rule matched.                                                                                    | `"example.com^"`       |
-| `TimeAddedMs`     | integer       | Да          | Unix timestamp when the request was received, in milliseconds.                                                                                                                                                                                                                                      | `1629974298000`        |
-| `ASN`             | integer       | Нет         | Autonomous System Number (ASN) detected from the client’s IP address, if any.                                                                                                                                                                                                    | `1234`                 |
-| `ElapsedMs`       | integer       | Да          | Time elapsed since the beginning of request processing, in milliseconds.                                                                                                                                                                                                                            | `3`                    |
-| `RequestType`     | integer       | Да          | Numeric DNS resource-record type of the query, for example `1` for an `A` record.                                                                                                                                                                                                                   | `1`                    |
-| `RequestIdNum`    | integer       | Да          | Random unsigned 16-bit integer used to simplify deduplication when the old `u` field is not used.                                                                                                                                                                                                   | `12345`                |
-| `Action`          | integer       | Да          | Filtering action: `0` unknown, `1` no filtering, `2` request blocked, `3` response blocked, `4` request allowed by allowlist, `5` response allowed by allowlist, `6` request or response modified/rewritten.                                                                        | `2`                    |
-| `DNSSEC`          | integer       | Да          | Whether the response was validated with DNSSEC: `0` = no, `1` = yes.                                                                                                                                                                                                                | `1`                    |
-| `Protocol`        | integer       | Да          | DNS protocol: `0` unknown, `3` DNS-over-HTTPS, `4` DNS-over-QUIC, `5` DNS-over-TLS, `8` Plain DNS, `9` DNSCrypt.                                                                                                                                                                    | `3`                    |
-| `ResponseCode`    | integer       | Да          | DNS response code (`RCODE`) sent to the client.                                                                                                                                                                                                                                  | `0`                    |
-| `IpAddress`       | string        | Нет         | Client IP address. Omitted when IP logging is disabled for the corresponding profile.                                                                                                                                                                                               | `"1.2.3.4"`            |
-| `TrackerId`       | string / null | Да          | Tracker ID found by matching the requested domain against the `dns-trackers` enrichment table. Set to `null` if no tracker is found.                                                                                                                                                | `"google"`             |
-| `CategoryId`      | string / null | Да          | Tracker category ID returned by the `dns-trackers` enrichment lookup. Set to `null` if no tracker is found.                                                                                                                                                                         | `"search_engines"`     |
+| Поле              | Тип           | Обязательно | Описание                                                                                                                                                                                                                                                                                                                                              | Пример                 |
+| :---------------- | :------------ | :---------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------- |
+| `AccountId`       | integer       | Нет         | Обнаруженный ID аккаунта, если есть.                                                                                                                                                                                                                                                                                                  | `1234`                 |
+| `DnsServerId`     | string        | Нет         | Обнаруженный ID профиля, также известный как DNS ID или ID DNS-сервера, если есть.                                                                                                                                                                                                                                                    | `"prof1234"`           |
+| `DeviceId`        | string        | Нет         | Обнаруженный ID устройства, если есть.                                                                                                                                                                                                                                                                                                | `"dev1234"`            |
+| `ClientCountry`   | string        | Нет         | Страна IP-адреса клиента в виде кода ISO 3166-1 alpha-2. Отсутствует, если не удалось обнаружить. `XK` используется для Косово.                                                                                                                                                                       | `"AU"`                 |
+| `ResponseCountry` | string        | Нет         | Страна первого IP-адреса в ответе в виде кода ISO 3166-1 alpha-2. Отсутствует, если не удалось обнаружить. `XK` используется для Косово; `QN` означает «Неприменимо», когда тип ответа не содержит информации об IP-адресе.                                                                           | `"US"`                 |
+| `DomainFQDN`      | string        | Да          | Запрошенное имя DNS-ресурса (FQDN).                                                                                                                                                                                                                                                                                | `"example.com."`       |
+| `FilterListId`    | string        | Нет         | ID первого фильтра, правила которого соответствовали запросу. Опускается, если ни одно правило не совпало. Зарезервированные значения включают `adult_blocking`, `blocked_service`, `category`, `custom`, `general_safe_search`, `newly_registered_domains`, `safe_browsing` и `youtube_safe_search`. | `"adguard_dns_filter"` |
+| `FilterRule`      | string        | Нет         | Первое правило, совпавшее с запросом. Для `blocked_service` содержит ID заблокированного сервиса. Для `category` содержит ID категории. Опускается, если ни одно правило не совпало.                                                                                                  | `"example.com^"`       |
+| `TimeAddedMs`     | integer       | Да          | Временная метка Unix, когда был получен запрос, в миллисекундах.                                                                                                                                                                                                                                                                      | `1629974298000`        |
+| `ASN`             | integer       | Нет         | Номер автономной системы (ASN), определённый по IP-адресу клиента, если есть.                                                                                                                                                                                                                                      | `1234`                 |
+| `ElapsedMs`       | integer       | Да          | Время, прошедшее с начала обработки запроса, в миллисекундах.                                                                                                                                                                                                                                                                         | `3`                    |
+| `RequestType`     | integer       | Да          | Числовой тип ресурсной записи DNS запроса, например, `1` для записи `A`.                                                                                                                                                                                                                                                              | `1`                    |
+| `RequestIdNum`    | integer       | Да          | Случайное 16-битное целое число без знака, используемое для упрощения дедупликации, когда старое поле `u` не используется.                                                                                                                                                                                                            | `12345`                |
+| `Action`          | integer       | Да          | Действие фильтрации: `0` неизвестно, `1` без фильтрации, `2` запрос заблокирован, `3` ответ заблокирован, `4` запрос разрешён белым списком, `5` ответ разрешён белым списком, `6` запрос или ответ изменён/переписан.                                                                                                | `2`                    |
+| `DNSSEC`          | integer       | Да          | Был ли ответ проверен с помощью DNSSEC: `0` = нет, `1` = да.                                                                                                                                                                                                                                                          | `1`                    |
+| `Protocol`        | integer       | Да          | DNS-протокол: `0` неизвестный, `3` DNS-over-HTTPS, `4` DNS-over-QUIC, `5` DNS-over-TLS, `8` незашифрованный DNS, `9` DNSCrypt.                                                                                                                                                                                        | `3`                    |
+| `ResponseCode`    | integer       | Да          | Код ответа DNS (`RCODE`), отправленный клиенту.                                                                                                                                                                                                                                                                    | `0`                    |
+| `IpAddress`       | string        | Нет         | IP-адрес клиента. Опускается, когда логирование IP отключено для соответствующего профиля.                                                                                                                                                                                                                            | `"1.2.3.4"`            |
+| `TrackerId`       | string / null | Да          | ID трекера, найденный путем сопоставления запрошенного домена с таблицей обогащения `dns-trackers`. Устанавливается в `null`, если трекер не найден.                                                                                                                                                                  | `"google"`             |
+| `CategoryId`      | string / null | Да          | ID категории трекера, возвращаемый при поиске с использованием функции обогащения данных `dns-trackers`. Устанавливается в `null`, если трекер не найден.                                                                                                                                                             | `"search_engines"`     |
 
-## Delivery guarantees and limitations {#delivery-guarantees-and-limitations}
+## Гарантии доставки и ограничения {#delivery-guarantees-and-limitations}
 
-Understanding how logs are batched and delivered is critical for designing your SIEM ingestion pipeline.
+Понимание того, как логи группируются в пакеты и доставляются, имеет решающее значение для правильного проектирования пайплайна приёма данных в вашу SIEM-систему.
 
-- **Batch-only delivery:** Logs are exported strictly in batches, not in real time. To keep the system stable and adapt to different traffic levels, both batch sizes and delivery intervals are flexible. Exact file sizes and upload times are not fixed and may vary as the system is optimized.
-- **Expected latency and potential delays:** While we strive for minimal latency, there is an expected delivery latency. Occasional delays are possible due to high network traffic, system load, or processing queues.
-- **At-least-once delivery:** Log delivery is guaranteed on an at-least-once basis. While this ensures that all events are successfully delivered, duplicate log entries may occasionally be written to the destination bucket (for example, during network retries or recovery from transient connection drops). Exactly-once delivery is not guaranteed.
-- **Client-side deduplication required:** The client must be capable of deduplicating events within their SIEM or data lake. Deduplication should be handled using a combination of the event `timestamp` and other unique identifiers.
-- **No order guarantees:** Due to the distributed nature of our global DNS infrastructure, the chronological order of events is not guaranteed. Events may arrive out of order within a single log file or across different batches.
-- **Unreachable destination (retries or drops):** If your S3 endpoint or bucket becomes unreachable (e.g., due to expired credentials or network outages on your provider’s side), AdGuard DNS may attempt retries. However, depending on backend limits, log events generated during the outage might be dropped (skipped) to prevent buffer overflow.
-- **No historical backfill:** Log streaming is strictly forward-looking. Exporting historical logs generated before the streaming feature was activated is not supported.
+- **Только пакетная доставка:** логи экспортируются строго пакетами, а не в режиме реального времени. Для обеспечения стабильности системы и адаптации к разным объёмам трафика размер пакетов и интервалы отправки динамически меняются. Точные размеры файлов и время выгрузки не зафиксированы и могут варьироваться по мере оптимизации системы.
+- **Ожидаемая задержка и возможное замедление:** хотя мы стремимся к минимальной задержке, существует ожидаемая задержка доставки. В редких случаях возможны дополнительные задержки из-за всплесков сетевого трафика, высокой нагрузки на систему или очередей обработки.
+- **Доставка «как минимум один раз»:** доставка логов осуществляется по модели «как минимум один раз». Это гарантирует доставку всех событий, однако в целевой бакет могут периодически попадать дублирующиеся записи (например, при повторных попытках отправки из-за сетевых сбоев или кратковременных обрывов связи). Доставка по принципу «строго один раз» не гарантируется.
+- **Необходимость дедупликации на стороне клиента:** на стороне принимающей системы (в SIEM или озере данных) должна быть реализована дедупликация событий. Дедупликацию следует выполнять с использованием комбинации `timestamp` события и других уникальных идентификаторов.
+- **Порядок не гарантирован:** из-за распределённого характера нашей глобальной DNS-инфраструктуры хронологический порядок событий не гарантируется. События могут поступать не по порядку в пределах одного файла логов или между различными пакетами.
+- \*\*Недоступность целевого хранилища (повторные попытки или сброс): \*\* если ваш S3-эндпоинт или бакет становится недоступен (например, из-за истечения срока действия учётных данных или сетевых сбоев на стороне вашего провайдера), AdGuard DNS будет предпринимать повторные попытки отправки. Однако из-за внутренних лимитов бэкенда события, сгенерированные во время сбоя, могут быть сброшены (пропущены) во избежание переполнения буфера.
+- **Отсутствие ретроспективной выгрузки:** стриминг логов работает исключительно для будущих событий. Экспорт исторических данных, созданных до включения функции стриминга, не поддерживается.
 
-## Security and privacy
+## Безопасность и конфиденциальность
 
-DNS query logs contain highly sensitive network and metadata. To ensure the safety of your organization’s data, please observe the following security principles:
+Журналы DNS-запросов содержат конфиденциальные сетевые и метаданные. Чтобы обеспечить безопасность данных вашей организации, соблюдайте следующие правила:
 
-- **Sensitive DNS data:** Be aware that streamed logs can contain sensitive DNS metadata, including queried domains, device identifiers, client IP addresses, and geographic details of your clients.
-- **Client responsibility:** The client is solely responsible for the overall security of their S3-compatible bucket, including configuring and maintaining secure bucket policies and access control lists (ACLs).
-- **Restrict access:** We highly recommend restricting access to the bucket to the absolute minimum necessary.
-- **Credential rotation:** Credentials (access keys and secrets) provided to AdGuard DNS for bucket access should be regularly rotated in accordance with your organization’s internal security policies. However, because changing keys on the cloud provider side immediately revokes AdGuard’s write permissions, new credentials must be updated in AdGuard at the same time to prevent log delivery disruption.
-- **Dashboard logging settings impact:** If certain types of logging are disabled in your AdGuard DNS account settings, this will directly affect the schema of your exported logs. For example, if you disable specific device metadata logging, those fields will be omitted (or populated with null values) in the streamed JSON files.
-- **No bypass of privacy settings:** AdGuard DNS strictly respects your configuration. Under no circumstances will AdGuard bypass, override, or circumvent your account’s privacy and data-anonymization settings when exporting events to your external storage.
+- **Конфиденциальность данных DNS:** учитывайте, что передаваемые логи могут содержать чувствительные метаданные DNS, включая запрашиваемые домены, идентификаторы устройств, IP-адреса клиентов и данные об их географическом местоположении.
+- **Зона ответственности клиента:** клиент несёт единоличную ответственность за общую безопасность своего S3-совместимого бакета, включая настройку и поддержание политик безопасности бакета и списков контроля доступа (ACL).
+- **Ограничение доступа:** мы настоятельно рекомендуем ограничить доступ к бакету до строго необходимого минимума.
+- **Ротация учётных данных:** учётные данные (ключи доступа и секретные ключи), предоставленные AdGuard DNS для доступа к бакету, должны регулярно ротироваться в соответствии с внутренними политиками безопасности вашей организации. Однако учитывайте, что смена ключей на стороне облачного провайдера мгновенно отзывает права AdGuard на запись, поэтому новые учётные данные необходимо одновременно передать в AdGuard, чтобы не допустить перебоев в доставке логов.
+- **Влияние настроек логирования в панели управления:** если в настройках вашего аккаунта AdGuard DNS отключены определённые типы логирования, это напрямую повлияет на схему экспортируемых логов. Например, если отключить логирование метаданных устройств, эти поля будут отсутствовать в передаваемых JSON-файлах (либо будут содержать значение null).
+- **Строгое соблюдение настроек приватности:** AdGuard DNS строго следует вашей конфигурации. Ни при каких обстоятельствах AdGuard не будет обходить, переопределять или игнорировать настройки приватности и анонимизации данных вашего аккаунта при экспорте событий во внешнее хранилище.
 
-## How to ingest logs into SIEM
+## Как передавать логи в SIEM
 
-Since AdGuard DNS streams query logs to S3-compatible storage, configuring the ingestion pipeline into your SIEM platform is handled entirely on your side.
+Поскольку AdGuard DNS выполняет стриминг журнала запросов в S3-совместимое хранилище, настройка пайплайна приёма данных в вашу SIEM-платформу осуществляется полностью на вашей стороне.
 
-- **S3-compatible destination:** AdGuard DNS delivers raw log files directly to your designated S3 bucket, which serves as the central landing zone for your security data.
-- **Custom ingestion pipeline:** You can connect and ingest these log files into your SIEM or analytics system using your own data pipelines, custom scripts, or ETL processes.
-- **Standard S3 connectors:** For major platforms such as **Splunk**, **Microsoft Sentinel**, and **Elastic**, you typically utilize their respective native S3 connectors, inputs, or log collectors.
-- **Infrastructure-dependent setup:** The exact configuration, index mapping, and parsing rules inside your SIEM depend heavily on your organization’s specific infrastructure, data schemas, and retention policies.
+- **Целевое S3-совместимое хранилище:** AdGuard DNS доставляет исходные файлы логов напрямую в указанный вами S3-бакет, который выступает в качестве центральной зоны сбора данных для вашей инфраструктуры безопасности.
+- **Собственный пайплайн приёма данных:** вы можете подключить и загружать эти файлы логов в свою SIEM или аналитическую систему с помощью собственных пайплайнов данных, пользовательских скриптов или ETL-процессов.
+- **Стандартные S3-коннекторы:** для популярных платформ, таких как Splunk, Microsoft Sentinel и Elastic, обычно используются их штатные коннекторы S3, источники входящих данных или сборщики логов.
+- **Индивидуальная специфика инфраструктуры:** точная конфигурация, маппинг индексов и правила парсинга внутри вашей SIEM напрямую зависят от особенностей инфраструктуры вашей организации, используемых схем данных и политик хранения.
 
-## Troubleshooting
+## Устранение неполадок
 
-This section details common integration issues you may encounter when setting up or running the query log stream, along with steps to resolve them.
+В этом разделе описаны типичные проблемы интеграции, с которыми вы можете столкнуться при настройке или использовании стриминга журнала запросов, а также способы их устранения.
 
-### Logs are not appearing in the bucket
+### Логи не появляются в бакете
 
-**Potential cause:** Configuration on the AdGuard side is not yet complete, or incorrect connection parameters were provided.
+**Возможная причина:** конфигурация на стороне AdGuard ещё не завершена или указаны неверные параметры подключения.
 
-**Resolution:** Verify that you received a confirmation email from your AdGuard account manager stating that the stream configuration is complete. Double-check all shared parameters (bucket name, endpoint, region).
+**Решение:** Убедитесь, что вы получили подтверждение по почте от вашего аккаунт-менеджера AdGuard о том, что конфигурация потока завершена. Перепроверьте все общие параметры (имя бакета, эндпоинт, регион).
 
-### Incorrect bucket permissions
+### Некорректные права доступа к бакету
 
-**Potential cause:** The credentials shared with AdGuard do not have sufficient permissions to write objects to the bucket.
+**Возможная причина:** переданные AdGuard учётные данные не обладают достаточными правами для записи объектов в бакет.
 
-**Resolution:** Ensure that the AWS IAM policy (or your provider’s equivalent) associated with the provided access keys explicitly grants `s3:PutObject` permission for the target bucket and prefix.
+Решение: убедитесь, что политика AWS IAM (или её аналог у вашего провайдера), связанная с предоставленными ключами доступа, явно разрешает действие `s3:PutObject` для целевого бакета и префикса.
 
-### S3 credentials expired
+### Срок действия учётных данных S3 истёк
 
-**Potential cause:** The credentials have expired, or they were rotated/revoked in accordance with your organization’s internal security policies.
+**Возможная причина:** срок действия учётных данных истёк либо они были сменены/отозваны в соответствии с внутренними политиками безопасности вашей организации.
 
-**Resolution:** Generate a new set of access and secret keys, and share them securely with your AdGuard account manager to update your stream configuration.
+**Решение:** сгенерируйте новый набор ключей доступа и секретных ключей и безопасно передайте их вашему аккаунт-менеджеру AdGuard, чтобы обновить конфигурацию стрима.
 
-### Duplicates appeared in the log destination
+### В целевом хранилище появились дубликаты логов
 
-**Potential cause:** Network retries triggered by the “at-least-once” delivery model during transient network interruptions.
+**Возможная причина:** повторные попытки отправки, вызванные моделью доставки «как минимум один раз» при кратковременных сбоях сети.
 
-**Resolution:** This is expected behavior in distributed logging pipelines. Configure deduplication rules in your SIEM or database using a combination of the `timestamp`, `domain`, and `device_id` (or other unique event identifiers).
+**Решение:** это ожидаемое поведение в распределённых конвейерах логирования. Настройте правила дедупликации в вашей SIEM-системе или базе данных по комбинации временной метки (`timestamp`), домена (`DomainFQDN`), идентификатора устройства (`DeviceId`) или других уникальных идентификаторов события.
 
-### Latency is higher than expected
+### Задержка выше ожидаемой
 
-**Potential cause:** Temporary network congestion, system load, or buffering delays on the cloud provider’s side.
+**Возможная причина:** временная перегрузка сети, нагрузка на систему или задержки буферизации на стороне облачного провайдера.
 
-**Resolution:** Check the operational status of your S3-compatible cloud provider. If log delivery delays consistently exceed your expected batch interval (e.g., more than 15–30 minutes), contact AdGuard support to check the status of our outbound delivery queues.
+**Решение:** проверьте статус доступности сервисов вашего провайдера S3-совместимого хранилища. Если задержка доставки логов систематически превышает ожидаемый интервал формирования пакетов (например, составляет более 15–30 минут), свяжитесь с командой поддержки AdGuard для проверки состояния очередей исходящей доставки.
 
-### Missing fields in the logs
+### В логах отсутствуют определённые поля
 
-**Potential cause:** Specific logging or privacy features (such as client IP logging or device metadata collection) are disabled in your AdGuard DNS dashboard settings.
+**Возможная причина:** определённые функции логирования или приватности (например, сохранение IP-адресов клиентов или сбор метаданных устройств) отключены в настройках панели управления AdGuard DNS.
 
-**Resolution:** Review your privacy and logging settings within the AdGuard DNS dashboard. The log streaming export strictly respects these settings and will not bypass your data-minimization preferences.
+**Решение:** проверьте настройки приватности и логирования в панели управления AdGuard DNS. Экспорт стриминга логов строго следует этим параметрам и не обходит заданные вами настройки минимизации данных.
 
-### Enterprise status changed
+### Изменился статус Корпоративной подписки
 
-**Potential cause:** Your Enterprise subscription has expired, was cancelled, or your account was downgraded.
+**Возможная причина:** срок действия вашей Корпоративной подписки истёк, она была отменена или уровень вашего аккаунта был понижен.
 
-**Resolution:** Log streaming is deactivated automatically if the account loses Enterprise status. Contact your AdGuard account manager to restore your subscription and reactivate the stream.
+**Решение:** стриминг журналов деактивируется автоматически, если аккаунт теряет Корпоративный статус. Свяжитесь с вашим аккаунт-менеджером AdGuard, чтобы восстановить подписку и повторно активировать стрим.
 
-### SIEM fails to parse or split the JSON array
+### SIEM-система не может распарсить или разделить JSON-массив
 
-**Potential Cause:** Many S3 log collectors expect Newline Delimited JSON (NDJSON/JSONL) by default. Since the exported logs are formatted as a minified JSON array (`[...]`), the collector may fail to parse the file or ingest the entire array as a single, massive log event instead of splitting it into individual query records.
+многие сборщики логов для S3 по умолчанию ожидают формат Newline Delimited JSON (NDJSON/JSONL). Поскольку экспортируемые файлы представляют собой минифицированный JSON-массив (`[...]`), сборщик может не справиться с разбором файла или принять весь массив целиком как одно гигантское событие вместо разделения на отдельные записи запросов.
 
-**Resolution:** Configure the S3 connector, log shipper, or SIEM parser to handle standard JSON arrays. The ingestion pipeline must be set to unpack the array and split its elements into separate log entries before indexing.
+**Решение:** настройте S3-коннектор, агент доставки логов или парсер SIEM на обработку стандартных JSON-массивов. Пайплайн приёма данных должен распаковывать массив и разделять его элементы на отдельные записи логов перед индексацией.
 
-### Compressed files do not decompress
+### Сжатые файлы не распаковываются
 
-**Potential cause:** The compression format (e.g., `.gz`) used during export is either unsupported or misconfigured in your SIEM’s ingestion connector.
+**Возможная причина:** формат сжатия (например, `.gz`), используемый при экспорте, либо не поддерживается, либо неправильно настроен в коннекторе приема данных вашей SIEM.
 
-**Resolution:** Verify the decompression settings on your SIEM connector (e.g., ensure automatic gzip decompression is enabled for S3 object retrieval).
+**Решение:** проверьте настройки распаковки в коннекторе вашей SIEM (например, убедитесь, что при получении объектов из S3 включена автоматическая распаковка Gzip).
 
 ## FAQ
 
-### Can logs be streamed directly to Splunk or Microsoft Sentinel?
+### Можно ли передавать логи потоком напрямую в Splunk или Microsoft Sentinel?
 
-No. In the current MVP version, direct streaming to SIEM endpoints or APIs (such as Splunk HEC) is not supported. Logs must be written to an S3-compatible bucket first, which the SIEM can then monitor and ingest from using standard S3 connectors.
+Нет. В текущей MVP-версии прямой стриминг на эндпоинты SIEM или через API (например, Splunk HEC) не поддерживается. Сначала логи должны быть записаны в S3-совместимый бакет, откуда SIEM-система сможет отслеживать и забирать их с помощью стандартных S3-коннекторов.
 
-### Can storage options other than S3 be used?
+### Можно ли использовать другие типы хранилищ, кроме S3?
 
-No. Currently, only S3-compatible storage is supported. Standard options include Amazon S3 or compatible offerings from other cloud providers (e.g., Cloudflare R2, Backblaze B2, Wasabi, or MinIO). Native integration with other storage types (such as direct Azure Blob or SFTP) is not available at this time.
+Нет. Сейчас поддерживается только S3-совместимое хранилище. Стандартные варианты включают Amazon S3 или совместимые предложения от других облачных провайдеров (например, Cloudflare R2, Backblaze B2, Wasabi или MinIO). Нативная интеграция с другими типами хранилищ (такими как прямой Azure Blob или SFTP) в настоящее время недоступна.
 
-### Is it possible to retrieve historical logs?
+### Можно ли выгрузить исторические логи?
 
-No. Log streaming is strictly forward-looking. Only DNS query events generated _after_ the streaming feature has been successfully activated and configured will be exported. Historical backfill of logs is not supported.
+Нет. Стриминг логов работает исключительно для будущих событий. Будут экспортированы только события DNS-запросов, сгенерированные _после того, как_ функция стриминга была успешно активирована и настроена. Ретроспективная выгрузка данных за прошлые периоды не поддерживается.
 
-### How quickly are logs delivered?
+### Как быстро доставляются логи?
 
-Logs are delivered in compressed batches rather than in real-time. For more details on batching intervals and delivery mechanics, refer to the [Delivery guarantees and limitations](#delivery-guarantees-and-limitations) section.
+Логи доставляются сжатыми пакетами, а не в режиме реального времени. Подробнее об интервалах пакетирования и механизмах доставки читайте в разделе [Гарантии и ограничения доставки](#delivery-guarantees-and-limitations).
 
-### Is the delivery of every single event guaranteed?
+### Гарантируется ли доставка каждого отдельного события?
 
-Yes, under normal operating conditions. However, if the destination bucket becomes unreachable, log events may eventually be dropped once the retry buffer limit is exceeded. Refer to the [Delivery guarantees and limitations](#delivery-guarantees-and-limitations) section for details.
+Да, в штатном режиме работы. Однако если целевой бакет станет недоступен, события логов могут быть сброшены при превышении лимита буфера повторных попыток отправки. Подробнее в разделе [Гарантии доставки и ограничения](#delivery-guarantees-and-limitations).
 
-### Are duplicate events possible in the destination?
+### Возможно ли появление дубликатов событий в целевом хранилище?
 
-Yes. Under the “at-least-once” delivery model, network retries triggered by transient outages can cause duplicate log events to be written to the bucket. The ingestion pipeline or SIEM must be configured to handle deduplication.
+Да. В рамках модели доставки «как минимум один раз» повторные сетевые попытки, вызванные кратковременными сбоями связи, могут приводить к повторной записи событий в бакет. Пайплайн приёма данных или SIEM-система должны быть настроены на дедупликацию записей.
 
-### What fields are included in the logs?
+### Какие поля включены в логи?
 
-The logs include essential DNS query fields such as `TimeAddedMs` (timestamp), `DomainFQDN`, `RequestType`, `Action`, and `ClientCountry`. For the full list of fields and data types, refer to the [Fields reference](#fields-reference) section. Account privacy settings directly affect these logs; sensitive fields (such as `IpAddress`) will be omitted or set to `null` if logging is disabled in the dashboard.
+Логи содержат основные поля DNS-запросов, такие как `TimeAddedMs` (временная метка), `DomainFQDN`, `RequestType`, `Action` и `ClientCountry`. Полный список полей и типов данных приведён в разделе [Справочник полей](#fields-reference). Настройки приватности аккаунта напрямую влияют на эти логи; конфиденциальные поля (такие как `IpAddress`) будут опущены или для них будет установлено значение `null`, если логирование отключено в панели управления.
 
-### What happens if the Enterprise status is lost?
+### Что произойдет, если будет утрачен статус Корпоративной подписки?
 
-Log streaming is strictly an Enterprise-tier feature. If the account is no longer on an Enterprise plan or the subscription lapses, the streaming service will be deactivated automatically.
+Стриминг журнала запросов — это функция, доступная только с Корпоративной подпиской. Если аккаунт больше подключён к Корпоративной подписке или истёк срок её действия, сервис стриминга отключится автоматически.
 
-### Can log streaming be deactivated?
+### Можно ли деактивировать стриминг журнала запросов?
 
-Yes. The log stream can be deactivated at any time upon request. To do so, please contact the dedicated AdGuard account manager or reach out to the AdGuard support team at `support@adguard-dns.io`.
+Да. Стриминг логов можно отключить в любой момент по запросу. Для этого свяжитесь с вашим персональным аккаунт-менеджером AdGuard или обратитесь к команде поддержки по адресу `support@adguard-dns.io`.
 
-### Can multiple S3 streaming destinations be configured?
+### Можно ли настроить несколько целевых S3-хранилищ для стриминга?
 
-No. The current version only supports configuring a single S3-compatible streaming destination per Enterprise organization.
+Нет. В текущей версии для одной организации с Корпоративной подпиской поддерживается настройка только одного S3-совместимого целевого хранилища.

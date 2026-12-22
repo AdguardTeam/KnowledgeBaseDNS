@@ -246,25 +246,25 @@ L'objet `log` configure la journalisation. Il a les propriétés suivantes :
 
   Valeurs possibles :
 
-  - `default`: Un format simple. Exemple :
+  - `default`: Un format simple. Example:
 
     ```none
     INFO service started prefix=program addr=127.0.0.1:53
     ```
 
-  - `json`: Un format JSON structuré. Exemple :
+  - `json`: Un format JSON structuré. Example:
 
     ```json
     {"level":"INFO","msg":"service started","prefix":"program","addr":"127.0.0.1:53"}
     ```
 
-  - `jsonhybrid`: Identique à `json` mais avec un nombre limité de champs. Exemple :
+  - `jsonhybrid`: Identique à `json` mais avec un nombre limité de champs. Example:
 
     ```json
     {"level":"INFO","msg":"service started, attrs: prefix=program addr=127.0.0.1:53"}
     ```
 
-  - `text`: Un format textuel structuré. Exemple :
+  - `text`: Un format textuel structuré. Example:
 
     ```none
     level=INFO msg="service started" prefix=program addr=127.0.0.1:53

@@ -24,14 +24,14 @@ Als je AdGuard configureert op meerdere beheerde apparaten, overweeg dan om behe
 1. Ga naar _Dashboard_ → [_Servers_](https://adguard-dns.io/dashboard/servers).
 2. Selecteer de gewenste server.
 3. Scroll naar beneden en klik op _Installatie-ID_.
-   ![Installatie-ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/server_settings_setup_ID.png)
+  ![Installatie-ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/server_settings_setup_ID.png)
 4. Kopieer de **installatie-ID**.
-   ![Serverinstallatie-ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/settings_setup_ID.png)
+  ![Serverinstallatie-ID \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/settings_setup_ID.png)
 5. Open de app en plak de **installatie-ID**.
-   ![Installatie-ID plakken \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/SetupIDMobile.png)
+  ![Installatie-ID plakken \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/SetupIDMobile.png)
 6. Kies een apparaatnaam.
 7. Klik **Verbinden**.
-   ![Verbinden \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/ConnectMobile.png)
+  ![Verbinden \*mobile_border](https://cdn.adtidy.org/content/release_notes/dns/dns-app-v1-0/ConnectMobile.png)
 
 Voltooid! Je bent nu verbonden en het apparaat wordt automatisch aangemaakt in het Dashboard.
 
