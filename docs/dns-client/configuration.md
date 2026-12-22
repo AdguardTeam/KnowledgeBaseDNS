@@ -41,17 +41,9 @@ The `arp` object configures client discovery using the operating system’s ARP 
         'refresh_interval': '1m'
 ```
 
-:::caution
-
 ARP-based client discovery is best-effort. A client can only be matched by `discovered_mac` if its IP address is currently present in the operating system’s ARP table. For example, this may not be the case if the device has not sent traffic recently, is on another network segment, or is behind a router.
 
-:::
-
-:::note
-
-Some phones use randomized (private) MAC addresses that can change over time, for example, after reconnecting to a Wi-Fi network. If the MAC address changes, a `discovered_mac` rule may stop matching the device.
-
-:::
+Even when the device is in the ARP table, the rule may stop matching if its MAC address changes. Some phones use randomized (private) MAC addresses that can change over time, for example, after reconnecting to a Wi-Fi network.
 
 ### `rdns` {#client-discovery-rdns}
 
@@ -227,18 +219,14 @@ The `upstream` object configures the actual resolving of requests. It has the fo
 
           A matching `discovered_mac` rule takes precedence over a matching `client` rule for the same request, regardless of the order of entries in the configuration. If multiple `discovered_mac` entries match, the one with the more specific `question_domain` is used.
 
+          Note that matching by MAC address is best-effort because it depends on the client’s IP address being present in the ARP table.
+
           **Property example:**
 
           ```yaml
           'match':
               - discovered_mac: '00:1a:2b:3c:4d:5e'
           ```
-
-          :::note
-
-          Matching by MAC address is best-effort because it depends on the client’s IP address being present in the ARP table.
-
-          :::
 
         - `question_domain`: The domain or a suffix of the domain that the set of upstream servers should be used to resolve.
 
@@ -262,7 +250,7 @@ The `upstream` object configures the actual resolving of requests. It has the fo
 
   :::info
 
-  `groups` must contain a `default` group. The `private` group is required when [rDNS client discovery](#client-discovery-rdns) is enabled and optional otherwise. Neither group may have a `match` property. The `private` group is also used to define the HumanID for clients created by `autodevice` feature. If it is not defined, an alternative generation method is used, whereby the HumanID is formed from the IP address.
+  `groups` must contain a `default` group. The `private` group is required when [rDNS client discovery](#client-discovery-rdns) is enabled and optional otherwise. Both `default` and `private` groups must not have a `match` property. The `private` group is also used to define the HumanID for clients created by `autodevice` feature. If it is not defined, an alternative generation method is used, whereby the HumanID is formed from the IP address.
 
   :::
 
